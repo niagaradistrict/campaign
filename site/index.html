@@ -167,8 +167,7 @@ h2 { font-size: clamp(30px, 4.4vw, 44px); max-width: 18em; }
 .way h3 { font-size: 21px; }
 .way p { margin: 8px 0 0; color: var(--muted); }
 
-.join-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 56px; align-items: start; margin-top: 44px; }
-@media (min-width: 761px) { .join-grid .rally { order: -1; justify-self: start; } }
+.join-grid { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 56px; align-items: start; margin-top: 44px; }
 .signup { max-width: 560px; display: grid; gap: 16px; }
 .rally { margin: 0; border-bottom: var(--bar) solid var(--blue); max-width: 400px; justify-self: end; }
 .rally img { display: block; width: 100%; height: auto; }
