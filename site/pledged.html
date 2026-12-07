@@ -139,6 +139,26 @@ footer a { color: var(--cream); }
 /* Short pages: keep the footer at the bottom of the window */
 body { min-height: 100vh; display: flex; flex-direction: column; }
 body > main { flex: 1 0 auto; width: 100%; }
+
+/* Share the pledge */
+.share { margin-top: 36px; padding-top: 24px; border-top: 2px solid var(--navy); max-width: 640px; }
+.share h2 { font-size: clamp(24px, 3vw, 30px); }
+.share > p { margin: 8px 0 0; color: var(--muted); }
+.share-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.sh { display: inline-flex; align-items: center; padding: 10px 16px; border: 1.5px solid var(--navy); border-radius: 6px; background: #fff; color: var(--navy); font: 600 15px var(--sans); text-decoration: none; cursor: pointer; }
+.sh:hover { background: var(--cream); }
+.sh:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.sh-main { background: var(--red); border-color: var(--red); color: #fff; }
+.sh-main:hover { background: var(--red-dark); }
+.share-ig { margin: 16px 0 0; font-size: 15px; color: var(--muted); }
+.share-ig a { font-weight: 600; }
+.pl-why { margin: 18px 0 0; max-width: 40em; }
+.pl-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+.pl-grid .signup { margin-top: 0; }
+.j-note { margin: 0; font-size: 14px; color: var(--muted); max-width: 36em; }
+.signup .check { align-items: flex-start; }
+.signup .check input { flex: none; margin-top: 4px; }
+@media (max-width: 760px) { .pl-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; } }
 </style>
 </head>
 <body>
@@ -158,17 +178,30 @@ body > main { flex: 1 0 auto; width: 100%; }
       <summary class="btn btn-red">Get involved <svg width="11" height="7" viewBox="0 0 11 7" aria-hidden="true"><path d="M1 1l4.5 4.5L10 1" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="gi-menu">
         <a href="/#join">Join the campaign<span>Get updates and volunteer</span></a>
-        <a href="/?pledge=1#join">Pledge to sign<span>Commit to signing the petition in 2027</span></a>
+        <a href="/pledge">Pledge to sign<span>Commit to signing the petition in 2027</span></a>
         <a href="donate.html">Donate<span>Give to West Side for Zayas</span></a>
       </div>
     </details>
   </nav>
 </header>
 <main class="wrap">
-  <p class="eyebrow">Pledge</p>
   <h1 style="font-size:clamp(34px,5vw,52px)">Thank you</h1>
   <p class="lead">Your pledge is in. The campaign will bring the petition to you when signing opens in 2027.</p>
-  <p style="margin-top:28px"><a class="btn btn-red" href="/">Back to the site</a></p>
+  <div class="share" data-url="https://westside2027.com/pledge" data-text="I pledged to sign the petition to put Zayas on the ballot for Buffalo Common Council, Niagara District. If you are an enrolled Democrat in the district, you can pledge too.">
+    <h2>Ask your neighbors to pledge</h2>
+    <p>Zayas needs signatures from enrolled Democrats who live in the Niagara District. Every person you send this to is one more the campaign can reach.</p>
+    <div class="share-row">
+      <button type="button" class="sh sh-main" data-k="native" hidden>Share</button>
+      <a class="sh" data-k="sms" hidden>Text message</a>
+      <a class="sh" data-k="wa" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="sh" data-k="fb" target="_blank" rel="noopener">Facebook</a>
+      <a class="sh" data-k="x" target="_blank" rel="noopener">X</a>
+      <a class="sh" data-k="mail">Email</a>
+      <button type="button" class="sh" data-k="copy">Copy link</button>
+    </div>
+    <p class="share-ig">For Instagram: <a href="/pledge-story.png" data-k="ig" download="zayas-pledge-story.png">save the story image</a> and add the link westside2027.com/pledge as a link sticker.</p>
+  </div>
+  <p style="margin-top:32px"><a href="/">Back to the site</a></p>
 </main>
 <footer>
   <div class="wrap foot">
@@ -182,6 +215,43 @@ body > main { flex: 1 0 auto; width: 100%; }
   var d = document.querySelector('details.gi'); if (!d) return;
   document.addEventListener('click', function (e) { if (d.open && (!d.contains(e.target) || e.target.closest('.gi-menu a'))) d.open = false; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } });
+})();
+</script>
+<script>
+(function () {
+  var box = document.querySelector('.share'); if (!box) return;
+  var url = box.getAttribute('data-url'), text = box.getAttribute('data-text'), e = encodeURIComponent;
+  var links = {
+    sms: 'sms:?&body=' + e(text + ' ' + url),
+    wa: 'https://wa.me/?text=' + e(text + ' ' + url),
+    fb: 'https://www.facebook.com/sharer/sharer.php?u=' + e(url),
+    x: 'https://twitter.com/intent/tweet?text=' + e(text) + '&url=' + e(url),
+    mail: 'mailto:?subject=' + e('Pledge to sign the petition for Zayas') + '&body=' + e(text + '\n\n' + url)
+  };
+  [].forEach.call(box.querySelectorAll('a[data-k]'), function (a) { var k = a.getAttribute('data-k'); if (links[k]) a.href = links[k]; });
+  var phone = window.matchMedia('(pointer: coarse)').matches;
+  if (phone) box.querySelector('[data-k="sms"]').hidden = false;
+  var nat = box.querySelector('[data-k="native"]');
+  if (navigator.share) {
+    nat.hidden = false;
+    nat.addEventListener('click', function () { navigator.share({ title: 'Pledge to sign for Zayas', text: text, url: url }).catch(function () {}); });
+  }
+  var copy = box.querySelector('[data-k="copy"]');
+  copy.addEventListener('click', function () {
+    function done() { copy.textContent = 'Link copied'; setTimeout(function () { copy.textContent = 'Copy link'; }, 2500); }
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { prompt('Copy this link', url); });
+    else prompt('Copy this link', url);
+  });
+  var ig = box.querySelector('[data-k="ig"]');
+  ig.addEventListener('click', function (ev) {
+    if (!(phone && navigator.canShare && window.File)) return;
+    ev.preventDefault();
+    fetch(ig.href).then(function (r) { return r.blob(); }).then(function (b) {
+      var f = new File([b], 'zayas-pledge-story.png', { type: 'image/png' });
+      if (navigator.canShare({ files: [f] })) return navigator.share({ files: [f] });
+      location.href = ig.href;
+    }).catch(function () {});
+  });
 })();
 </script>
 </body>
