@@ -56,6 +56,26 @@ function page(res, status, title, text, back = "/#join") {
 // ── News ────────────────────────────────────────────────────────────────────
 const MEDIA_DIR = path.resolve(process.env.MEDIA_DIR || path.join(__dirname, "media"));
 const STATIC_DIR = process.env.STATIC_DIR ? path.resolve(process.env.STATIC_DIR) : "";
+// The office's "Public site" switch. nginx shows the coming-soon page unless the site-open file exists.
+const SITE_STATE_DIR = path.resolve(process.env.SITE_STATE_DIR || path.join(__dirname, "site-state"));
+function siteState() {
+  let last = {};
+  try { last = JSON.parse(fs.readFileSync(path.join(SITE_STATE_DIR, "site-state.json"), "utf8")); } catch {}
+  return { open: fs.existsSync(path.join(SITE_STATE_DIR, "site-open")), by: last.by || "", at: last.at || "" };
+}
+async function siteRoute(req, res, who) {
+  if (req.method === "GET") return json(res, 200, siteState());
+  if (req.method !== "PUT") return json(res, 405, { error: "Not allowed." });
+  if (who.role !== "admin") return json(res, 403, { error: "Only an admin can open or close the site." });
+  let b = {}; try { b = JSON.parse(await readBody(req)) || {}; } catch {}
+  if (typeof b.open !== "boolean") return json(res, 400, { error: "Say whether the site should be open." });
+  fs.mkdirSync(SITE_STATE_DIR, { recursive: true });
+  const flag = path.join(SITE_STATE_DIR, "site-open");
+  if (b.open) fs.writeFileSync(flag, "open\n"); else fs.rmSync(flag, { force: true });
+  fs.writeFileSync(path.join(SITE_STATE_DIR, "site-state.json"), JSON.stringify({ open: b.open, by: who.email, at: new Date().toISOString() }));
+  console.log("[site]", b.open ? "opened" : "closed", "by", who.email);
+  return json(res, 200, siteState());
+}
 const NEWS_KINDS = ["update", "article", "event", "link"];   // link: a story from elsewhere, linked out
 function json(res, status, body) {
   res.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
@@ -199,6 +219,7 @@ const server = http.createServer(async (req, res) => {
       if (!who) return json(res, 401, { error: "Sign in again." });
       if (!auth.sameSite(req)) return json(res, 403, { error: "Not allowed." });
       if (req.method === "GET" && url.pathname === "/api/office/me") return json(res, 200, { user: who });
+      if (url.pathname === "/api/office/site") return siteRoute(req, res, who);
       if (/^\/api\/office\/map(\/|$)/.test(url.pathname)) return mapProxy(req, res, url);
       return await officeRoute(req, res, url);
     }
