@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review reports | West Side Buffalo</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root { --blue: #1F6FB2; --red: #C8102E; --cream: #FBF8F1; --navy: #12233F; --muted: #4c5a72; --line: #e4ded0; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--navy); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 32px 20px 60px; }
+h1 { font: 700 32px Georgia, serif; margin: 0; }
+h2 { font: 700 20px Georgia, serif; margin: 0; }
+button { font: 600 14px inherit; font-family: inherit; cursor: pointer; border-radius: 6px; padding: 8px 14px; border: 1.5px solid var(--navy); background: #fff; color: var(--navy); }
+button.go { background: var(--blue); border-color: var(--blue); color: #fff; }
+button.no { border-color: var(--red); color: var(--red); }
+input, textarea, select { font: 15px inherit; font-family: inherit; padding: 8px 10px; border: 1px solid #b9c1cf; border-radius: 6px; width: 100%; color: var(--navy); }
+.gate { max-width: 420px; display: grid; gap: 12px; margin-top: 20px; }
+.tabs { display: flex; gap: 8px; margin: 22px 0 6px; }
+.tabs button[aria-pressed=true] { background: var(--navy); color: #fff; }
+.card { border-top: 2px solid var(--navy); padding: 16px 0 22px; display: grid; gap: 10px; }
+.meta { font-size: 13px; color: var(--muted); margin: 0; }
+.tag { display: inline-block; padding: 2px 9px; border-radius: 3px; background: var(--navy); color: #fff; font: 700 12px inherit; font-family: inherit; letter-spacing: .05em; text-transform: uppercase; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; }
+.who { background: var(--cream); padding: 8px 12px; font-size: 14px; margin: 0; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.err { color: var(--red); font-weight: 600; }
+[hidden] { display: none !important; }
+@media (max-width: 600px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Review reports</h1>
+  <form class="gate" id="gate">
+    <label>Review key <input type="password" id="key" autocomplete="off" required></label>
+    <button class="go" type="submit">Open</button>
+    <p class="err" id="g-err" hidden></p>
+  </form>
+  <div id="app" hidden>
+    <div class="tabs" id="tabs">
+      <button type="button" data-s="pending" aria-pressed="true">Waiting</button>
+      <button type="button" data-s="approved" aria-pressed="false">On the map</button>
+      <button type="button" data-s="rejected" aria-pressed="false">Turned down</button>
+    </div>
+    <div id="list"></div>
+  </div>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+  var KIND = { add: 'Missing business', fix: 'Correction', closed: 'Closed', empty: 'Empty storefront', note: 'Note' };
+  var key = sessionStorage.getItem('wsb-review') || '', status = 'pending', names = {};
+  fetch('data.json').then(function (r) { return r.json(); }).then(function (d) { d.places.forEach(function (p) { names[p.id] = p.name; }); }).catch(function () {});
+
+  async function api(path, body) {
+    var r = await fetch(path, { method: body ? 'POST' : 'GET', headers: Object.assign({ 'x-review-key': key }, body ? { 'Content-Type': 'application/json' } : {}), body: body ? JSON.stringify(body) : undefined });
+    if (r.status === 401) throw new Error('key');
+    return r.json();
+  }
+  async function load() {
+    var d;
+    try { d = await api('/api/review?status=' + status); }
+    catch (e) { sessionStorage.removeItem('wsb-review'); $('app').hidden = true; $('gate').hidden = false; $('g-err').textContent = 'That key was not accepted.'; $('g-err').hidden = false; return; }
+    sessionStorage.setItem('wsb-review', key); $('gate').hidden = true; $('app').hidden = false;
+    var c = d.counts || {};
+    [].forEach.call($('tabs').children, function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.s === status));
+      b.textContent = { pending: 'Waiting', approved: 'On the map', rejected: 'Turned down' }[b.dataset.s] + ' (' + (c[b.dataset.s] || 0) + ')';
+    });
+    $('list').innerHTML = d.reports.length ? d.reports.map(card).join('') : '<p>Nothing here.</p>';
+  }
+  function card(r) {
+    var about = r.place_id ? '<p class="meta">About the listing: <b>' + esc(names[r.place_id] || r.place_id) + '</b></p>' : '';
+    var edit = (r.kind === 'add' || r.kind === 'fix') ?
+      '<div class="grid"><label>Name <input data-f="name" value="' + esc(r.name) + '"></label>' +
+      '<label>Kind <select data-f="cat">' + ['', 'food', 'shop', 'service', 'community'].map(function (c) { return '<option' + (c === r.cat ? ' selected' : '') + '>' + c + '</option>'; }).join('') + '</select></label>' +
+      '<label>In a word or two <input data-f="type_label" value="' + esc(r.type_label) + '"></label>' +
+      '<label>Address <input data-f="address" value="' + esc(r.address) + '"></label></div>' :
+      (r.place_id ? '' : '<label>Address <input data-f="address" value="' + esc(r.address) + '"></label>');
+    var who = (r.contact_name || r.contact) ? '<p class="who">From ' + esc(r.contact_name || 'no name') + (r.contact ? ', ' + esc(r.contact) : '') + ' (not shown on the map)</p>' : '';
+    var acts = '';
+    if (r.status !== 'approved') acts += '<button class="go" data-set="approved">Approve</button>';
+    if (r.status !== 'rejected') acts += '<button class="no" data-set="rejected">Turn down</button>';
+    if (r.status !== 'pending') acts += '<button data-set="pending">Back to waiting</button>';
+    return '<section class="card" data-id="' + r.id + '"><div><span class="tag">' + KIND[r.kind] + '</span></div>' + about +
+      '<p class="meta">' + new Date(r.created_at).toLocaleString() + ' · <a href="/?at=' + r.lat + ',' + r.lon + '" target="_blank" rel="noopener">See the spot on the map</a></p>' +
+      edit + '<label>What they wrote (shown on the map for notes and empty storefronts) <textarea data-f="note" rows="3">' + esc(r.note) + '</textarea></label>' + who +
+      '<div class="acts">' + acts + '</div></section>';
+  }
+  $('gate').addEventListener('submit', function (e) { e.preventDefault(); key = $('key').value.trim(); $('g-err').hidden = true; load(); });
+  $('tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; status = b.dataset.s; load(); });
+  $('list').addEventListener('click', async function (e) {
+    var b = e.target.closest('button[data-set]'); if (!b) return;
+    var cardEl = b.closest('.card'), body = { status: b.dataset.set };
+    [].forEach.call(cardEl.querySelectorAll('[data-f]'), function (f) { body[f.dataset.f] = f.value; });
+    b.disabled = true; await api('/api/review/' + cardEl.dataset.id, body); load();
+  });
+  if (key) load();
+})();
+</script>
+</body>
+</html>

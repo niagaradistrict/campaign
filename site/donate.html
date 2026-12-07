@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Donate | Zayas for Niagara</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-23.5 0 115 115'%3E%3Crect width='68' height='96' fill='%231F6FB2'/%3E%3Crect y='99' width='68' height='16' fill='%23C8102E'/%3E%3Cpolygon points='34,30 37.9,42.1 50.6,42.1 40.4,49.6 44.3,61.7 34,54.2 23.7,61.7 27.6,49.6 17.4,42.1 30.1,42.1' fill='%23FBF8F1'/%3E%3C/svg%3E">
+<style>
+:root {
+  --blue: #1F6FB2;
+  --blue-dark: #185a92;
+  --red: #C8102E;
+  --red-dark: #a50d26;
+  --cream: #FBF8F1;
+  --navy: #12233F;
+  --muted: #4c5a72;
+  --line: #e4ded0;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --bar: 14px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #fff; color: var(--navy); font-family: var(--sans); font-size: 17px; line-height: 1.6; }
+h1, h2, h3 { font-family: var(--serif); line-height: 1.15; margin: 0; }
+em { font-style: italic; font-weight: 400; }
+a { color: var(--blue); }
+.wrap { max-width: 1060px; margin: 0 auto; padding: 72px 24px; }
+section[id] { scroll-margin-top: 72px; }
+
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 24px; background: #fff; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-weight: 700; font-size: 21px; color: var(--navy); text-decoration: none; }
+.top nav { display: flex; align-items: center; gap: 22px; }
+.top nav a:not(.btn) { color: var(--navy); text-decoration: none; font-size: 15px; }
+.top nav a:not(.btn):hover { color: var(--blue); }
+.top nav a[aria-current="page"] { color: var(--blue); font-weight: 700; }
+
+.btn { display: inline-block; border: 0; border-radius: 6px; padding: 10px 18px; font: 600 15px var(--sans); text-decoration: none; cursor: pointer; }
+.btn-red { background: var(--red); color: #fff; }
+.btn-red:hover { background: var(--red-dark); }
+.btn-white { background: var(--cream); color: var(--red); }
+.btn-white:hover { background: #fff; }
+
+.hero { display: grid; grid-template-columns: minmax(90px, 24%) 1fr; gap: var(--bar); background: #fff; }
+.hero > div { color: var(--cream); }
+.h-star { background: var(--blue); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.h-star svg { width: min(70%, 200px); }
+.h-main { background: var(--blue); padding: clamp(40px, 8vw, 96px) clamp(24px, 5vw, 64px); }
+.h-main h1 { font-size: clamp(54px, 11vw, 136px); letter-spacing: -0.01em; }
+.h-main h1 em { display: block; font-size: 0.42em; margin-top: 0.12em; }
+.h-theme { font-family: var(--serif); font-size: clamp(19px, 2.4vw, 26px); line-height: 1.35; max-width: 22em; margin: 28px 0 0; }
+.h-red { background: var(--red); }
+.h-band { background: var(--red); padding: 22px clamp(24px, 5vw, 64px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+.h-band p { margin: 0; font-weight: 600; letter-spacing: 0.02em; }
+
+.eyebrow { display: none; margin: 0 0 8px; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); }
+h2 { font-size: clamp(30px, 4.4vw, 44px); max-width: 18em; }
+.lead { font-size: 19px; color: var(--muted); max-width: 40em; margin: 18px 0 0; }
+
+.planks { list-style: none; counter-reset: plank; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; }
+.planks li { counter-increment: plank; position: relative; padding: 26px 0 26px 56px; border-top: 2px solid var(--navy); }
+.planks li::before { content: counter(plank); position: absolute; left: 0; top: 22px; font: 700 30px var(--serif); color: var(--red); }
+.planks h3 { font-size: 23px; }
+.planks p { margin: 10px 0 0; color: var(--muted); }
+
+.band-cream { background: var(--cream); border-top: var(--bar) solid var(--blue); }
+.two { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 56px; align-items: start; }
+.two h2 { margin-bottom: 20px; }
+.bio p { margin: 0 0 14px; max-width: 34em; }
+
+.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 36px; }
+.way { border-top: 6px solid var(--blue); padding-top: 14px; }
+.way h3 { font-size: 21px; }
+.way p { margin: 8px 0 0; color: var(--muted); }
+
+.signup { margin-top: 44px; max-width: 560px; display: grid; gap: 16px; }
+.signup label { display: grid; gap: 6px; font-size: 15px; font-weight: 600; }
+.signup input[type=text], .signup input[type=email], .signup input[type=tel], .signup textarea { font: 17px var(--sans); padding: 11px 12px; border: 1px solid #b9c1cf; border-radius: 6px; color: var(--navy); }
+.signup input:focus-visible, .btn:focus-visible, a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.hp { position: absolute; left: -9999px; }
+.opt { font-weight: 400; color: var(--muted); font-size: 14px; }
+.signup textarea { resize: vertical; width: 100%; }
+.h-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.h-link { color: var(--cream); font-weight: 600; font-size: 15px; }
+.signup fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.signup legend { font-size: 15px; font-weight: 600; padding: 0; margin-bottom: 6px; }
+.signup .check { display: flex; justify-self: start; align-items: center; gap: 8px; font-weight: 400; font-size: 16px; }
+.signup .check input { width: 18px; height: 18px; accent-color: var(--blue); }
+.signup .btn { justify-self: start; padding: 12px 26px; font-size: 16px; }
+
+footer { background: var(--navy); color: var(--cream); border-top: var(--bar) solid var(--red); }
+.foot { padding-top: 40px; padding-bottom: 40px; display: grid; gap: 12px; }
+footer .brand { color: var(--cream); }
+footer a { color: var(--cream); }
+.contact { margin: 0; }
+.paid { font-size: 14px; }
+
+/* Draft markers: content still to be written. Remove before publishing. */
+.tbd { background: #fff3a6; color: #4a3d00; border: 1px dashed #b89b00; border-radius: 4px; padding: 8px 12px; font: 400 14px var(--sans); margin: 12px 0 0; justify-self: start; }
+
+@media (max-width: 760px) {
+  :root { --bar: 9px; }
+  .wrap { padding: 52px 20px; }
+  .top { padding: 8px 16px; }
+  .top nav a:not(.btn) { display: none; }
+  .top { flex-wrap: wrap; row-gap: 6px; }
+  .top nav { display: contents; }
+  .top nav .btn { order: 1; margin-left: auto; }
+  .top nav a.nav-key:not(.btn) { display: block; order: 2; flex: 1 1 40%; text-align: center; padding: 4px 0 2px; font-size: 14px; font-weight: 600; }
+  .brand { font-size: 16px; gap: 8px; white-space: nowrap; }
+  .brand svg { width: 17px; height: 28px; }
+  .top .btn { padding: 8px 11px; font-size: 13px; white-space: nowrap; }
+  .hero { grid-template-columns: 64px 1fr; }
+  .h-star { padding: 10px; align-items: flex-start; padding-top: 44px; }
+  .h-star svg { width: 100%; }
+  .planks, .two, .ways { grid-template-columns: minmax(0, 1fr); }
+  .two { gap: 36px; }
+  .ways { gap: 24px; }
+  .planks li { padding-left: 44px; }
+}
+.amts { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.amts legend { font-size: 15px; font-weight: 600; padding: 0; margin-bottom: 8px; }
+.amts label { display: block; position: relative; font-weight: 700; }
+.amts input[type=radio] { position: absolute; opacity: 0; }
+.amts span { display: block; min-width: 76px; text-align: center; padding: 12px 14px; border: 2px solid var(--blue); border-radius: 6px; color: var(--blue); font: 700 18px var(--serif); cursor: pointer; }
+.amts input:checked + span { background: var(--blue); color: #fff; }
+.amts input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+.signup .btn[disabled] { background: #b9c1cf; cursor: not-allowed; }
+.pl-notes { max-width: 560px; margin-top: 40px; border-top: 2px solid var(--navy); padding-top: 6px; }
+.pl-notes p { margin: 14px 0 0; font-size: 15px; color: var(--muted); }
+.pl-notes b { color: var(--navy); }
+.tbd { max-width: 560px; margin: 24px 0 0; padding: 12px 14px; background: #fff3a6; border: 1.5px dashed #b89b00; color: #4a3d00; font-size: 15px; }
+
+/* Eight menu items: tighten the header between phone and wide desktop */
+@media (min-width: 761px) and (max-width: 1080px) { .top nav { gap: 14px; } .top nav a:not(.btn) { font-size: 14px; } .brand, .top .btn { white-space: nowrap; } }
+
+/* Get involved menu */
+.gi { position: relative; }
+.gi > summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.gi > summary::-webkit-details-marker { display: none; }
+.gi > summary svg { transition: transform .15s; }
+.gi[open] > summary svg { transform: rotate(180deg); }
+.gi-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 10; width: 270px; display: grid; padding: 6px; background: #fff; border: 1px solid #e4ded0; border-top: 3px solid #C8102E; box-shadow: 0 10px 28px rgba(18,35,63,.18); }
+.top nav .gi-menu a:not(.btn) { display: block; padding: 10px 12px; border-radius: 4px; color: #12233F; font-size: 15px; font-weight: 700; line-height: 1.3; text-decoration: none; }
+.top nav .gi-menu a:not(.btn) span { display: block; margin-top: 2px; color: #4c5a72; font-size: 13px; font-weight: 400; }
+.top nav .gi-menu a:not(.btn):hover, .top nav .gi-menu a:not(.btn):focus-visible { background: #FBF8F1; color: #12233F; }
+.top nav .gi-menu a[aria-current="page"] { color: #1F6FB2; }
+@media (max-width: 760px) { .top nav .gi { order: 1; margin-left: auto; } .gi-menu { width: min(270px, calc(100vw - 32px)); } }
+
+/* Short pages: keep the footer at the bottom of the window */
+body { min-height: 100vh; display: flex; flex-direction: column; }
+body > main { flex: 1 0 auto; width: 100%; }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/" aria-label="Zayas for Niagara, home">
+    <svg viewBox="0 0 68 115" width="20" height="34" aria-hidden="true"><rect width="68" height="96" fill="#1F6FB2"/><rect y="99" width="68" height="16" fill="#C8102E"/><polygon points="34,30 37.9,42.1 50.6,42.1 40.4,49.6 44.3,61.7 34,54.2 23.7,61.7 27.6,49.6 17.4,42.1 30.1,42.1" fill="#FBF8F1"/></svg>
+    <span>Zayas <em>for Niagara</em></span>
+  </a>
+  <nav aria-label="Main">
+    <a href="/#district">District</a>
+    <a href="/#about">About</a>
+    <a href="/#platform">Agenda</a>
+    <a href="/#experience">Experience</a>
+    <a href="news.html">News</a>
+    <a href="endorsements.html">Endorsements</a>
+    <details class="gi">
+      <summary class="btn btn-red">Get involved <svg width="11" height="7" viewBox="0 0 11 7" aria-hidden="true"><path d="M1 1l4.5 4.5L10 1" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+      <div class="gi-menu">
+        <a href="/#join">Join the campaign<span>Get updates and volunteer</span></a>
+        <a href="/?pledge=1#join">Pledge to sign<span>Commit to signing the petition in 2027</span></a>
+        <a href="donate.html" aria-current="page">Donate<span>Give to West Side for Zayas</span></a>
+      </div>
+    </details>
+  </nav>
+</header>
+<main class="wrap">
+  <p class="eyebrow">Donate</p>
+  <h1 style="font-size:clamp(34px,5vw,52px)">Give to the campaign</h1>
+  <p class="lead">This campaign is paid for by neighbors. A gift of any size pays for petitions, yard signs, and printing.</p>
+
+  <p class="tbd">Draft: online giving is not switched on. This page cannot take money until the committee has its bank account, its registration is on file, and a card processor is chosen. The button below does nothing yet.</p>
+
+  <form class="signup" aria-label="Give to the campaign" onsubmit="return false">
+    <fieldset class="amts"><legend>Amount</legend><label><input type="radio" name="amount" value="10"><span>$10</span></label><label><input type="radio" name="amount" value="25"><span>$25</span></label><label><input type="radio" name="amount" value="50" checked><span>$50</span></label><label><input type="radio" name="amount" value="100"><span>$100</span></label><label><input type="radio" name="amount" value="250"><span>$250</span></label></fieldset>
+    <label><span>Another amount <span class="opt">optional</span></span> <input type="text" name="other" inputmode="decimal" placeholder="$"></label>
+    <label>Name <input type="text" name="name" autocomplete="name" required placeholder="First and last name"></label>
+    <label>Home address <input type="text" name="address" autocomplete="street-address" required placeholder="Number and street"></label>
+    <label>Email <input type="email" name="email" autocomplete="email" required placeholder="Email address"></label>
+    <label class="check"><input type="checkbox" name="own" required> This gift is from my own money and in my own name</label>
+    <label class="check"><input type="checkbox" name="citizen" required> I am a U.S. citizen or a lawful permanent resident</label>
+    <button class="btn btn-red" type="submit" disabled>Continue to payment</button>
+  </form>
+
+  <div class="pl-notes">
+    <p><b>Who can give.</b> Gifts must come from your own money and be made in your own name. People who are not U.S. citizens or lawful permanent residents cannot give.</p>
+    <p><b>Limits.</b> New York limits how much one person can give to a candidate. For this race the limit is $1,000 for the primary and $1,000 for the general election.</p>
+    <p><b>Not tax deductible.</b> Gifts to a political campaign cannot be deducted on your taxes.</p>
+    <p><b>Public record.</b> The campaign reports gifts to the New York State Board of Elections, and those reports are public.</p>
+  </div>
+</main>
+<footer>
+  <div class="wrap foot">
+    <div class="brand"><span>Zayas <em>for Niagara</em></span></div>
+    <p class="contact">Contact: <a href="mailto:niagaradistrict@westside2027.com">niagaradistrict@westside2027.com</a></p>
+    <p class="paid">Paid for by West Side for Zayas</p>
+  </div>
+</footer>
+<script>
+(function () {
+  var a = new URLSearchParams(location.search).get('amount'); if (!a || !/^\d{1,5}$/.test(a)) return;
+  var r = document.querySelector('.amts input[value="' + a + '"]');
+  if (r) r.checked = true; else document.querySelector('input[name=other]').value = a;
+})();
+</script>
+<script>
+(function () {
+  var d = document.querySelector('details.gi'); if (!d) return;
+  document.addEventListener('click', function (e) { if (d.open && (!d.contains(e.target) || e.target.closest('.gi-menu a'))) d.open = false; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Only what runs the site goes in git. Everything else in this folder (committee papers, costs,
+# photos, print files, the court data download, working maps) stays on this Mac.
+/*
+!/.gitignore
+!/site/
+!/server/
+!/deploy/
+!/westsidebuffalo/
+/westsidebuffalo/*
+!/westsidebuffalo/site/
+!/westsidebuffalo/server/
+!/westsidebuffalo/sync_to_campaign.sh
+
+node_modules/
+*.env
+dev.env
+media/
+media-dev/
+.DS_Store

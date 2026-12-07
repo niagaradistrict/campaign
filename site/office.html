@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campaign office | Zayas for Niagara</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-23.5 0 115 115'%3E%3Crect width='68' height='96' fill='%231F6FB2'/%3E%3Crect y='99' width='68' height='16' fill='%23C8102E'/%3E%3Cpolygon points='34,30 37.9,42.1 50.6,42.1 40.4,49.6 44.3,61.7 34,54.2 23.7,61.7 27.6,49.6 17.4,42.1 30.1,42.1' fill='%23FBF8F1'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="corridor-map/vendor/leaflet.css">
+<style>
+:root {
+  --blue: #1F6FB2; --red: #C8102E; --red-dark: #a50d26; --cream: #FBF8F1; --navy: #12233F;
+  --muted: #4c5a72; --line: #e4ded0; --ground: #f6f4ee; --green: #1f6b3a; --green-bg: #dcefe0;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--ground); color: var(--navy); font: 16px/1.5 var(--sans); }
+h1, h2, h3 { font-family: var(--serif); line-height: 1.15; margin: 0; }
+a { color: var(--blue); }
+button { font: inherit; }
+input, select, textarea { font: 15px var(--sans); color: var(--navy); }
+
+/* Top bar */
+.of-top { display: flex; align-items: center; gap: 8px 24px; flex-wrap: wrap; padding: 0 24px; background: var(--navy); color: var(--cream); border-bottom: 4px solid var(--red); }
+.of-brand { display: flex; align-items: center; gap: 10px; padding: 12px 0; font: 700 18px var(--serif); white-space: nowrap; }
+.of-brand em { font-weight: 400; }
+.of-tabs { display: flex; flex-wrap: wrap; gap: 2px; flex: 1; }
+.of-tabs a { color: var(--cream); text-decoration: none; padding: 16px 12px 14px; font-weight: 600; font-size: 15px; border-bottom: 3px solid transparent; margin-bottom: -4px; display: inline-flex; gap: 6px; align-items: center; }
+.of-tabs a:hover { background: rgba(255,255,255,.06); }
+.of-tabs a[aria-current="page"] { border-bottom-color: var(--cream); }
+.of-badge { background: var(--red); color: #fff; border-radius: 999px; font-size: 12px; padding: 0 7px; line-height: 18px; }
+.of-out { background: none; border: 1.5px solid var(--cream); color: var(--cream); border-radius: 6px; padding: 6px 12px; cursor: pointer; font-weight: 600; font-size: 14px; }
+
+/* Gate */
+.gate { max-width: 420px; margin: 12vh auto; background: #fff; padding: 28px; border-radius: 8px; border: 1px solid var(--line); display: grid; gap: 14px; }
+.gate input { font-size: 17px; padding: 10px 12px; border: 1px solid #b9c1cf; border-radius: 6px; }
+.err { color: var(--red); font-weight: 600; margin: 0; font-size: 15px; }
+.fine { margin: 0; font-size: 14px; color: var(--muted); }
+
+/* Page */
+main { max-width: 1320px; margin: 0 auto; padding: 24px; }
+.ph { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 18px; }
+.ph h1 { font-size: 32px; }
+.ph p { margin: 6px 0 0; color: var(--muted); max-width: 46em; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { font-weight: 600; font-size: 14px; border: 1.5px solid var(--navy); background: #fff; color: var(--navy); border-radius: 6px; padding: 8px 13px; cursor: pointer; text-decoration: none; white-space: nowrap; }
+.btn:hover { background: var(--cream); }
+.btn.red { background: var(--red); border-color: var(--red); color: #fff; }
+.btn.red:hover { background: var(--red-dark); }
+.btn.navy { background: var(--navy); color: #fff; }
+.btn.quiet { border-color: transparent; background: none; color: var(--blue); padding-left: 6px; padding-right: 6px; }
+.btn[disabled] { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+
+/* Tiles */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.tile { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; text-decoration: none; color: inherit; display: block; }
+a.tile:hover { border-color: var(--navy); }
+.tile small { display: block; font-size: 13px; font-weight: 600; color: var(--muted); }
+.tile b { display: block; font: 700 30px/1.15 var(--serif); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.tile span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.tile.warn { border-left: 5px solid var(--red); }
+.feed { list-style: none; margin: 0; padding: 0; }
+.feed li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 15px; }
+.feed li:first-child { border-top: 0; }
+.feed time { color: var(--muted); font-size: 13px; padding-top: 2px; }
+.h2 { font-size: 21px; margin: 28px 0 10px; }
+
+/* Filters + tables */
+.bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 12px; }
+.bar input[type=search], .bar input[type=date], .bar select { padding: 8px 10px; border: 1px solid #b9c1cf; border-radius: 6px; background: #fff; }
+.bar input[type=search] { min-width: 240px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { border: 1px solid rgba(18,35,63,.3); background: #fff; color: var(--navy); border-radius: 999px; padding: 6px 12px; font-weight: 600; font-size: 14px; cursor: pointer; }
+.chips button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.count { color: var(--muted); font-size: 14px; }
+.tw { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+th { text-align: left; font-size: 12.5px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); font-weight: 700; padding: 10px 12px; border-bottom: 2px solid var(--line); white-space: nowrap; background: #fff; position: sticky; top: 0; }
+td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tbody tr.click { cursor: pointer; }
+tbody tr.click:hover { background: var(--cream); }
+td .sub { display: block; color: var(--muted); font-size: 13px; }
+.tag { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: .03em; border-radius: 999px; padding: 1px 8px; margin: 0 4px 3px 0; white-space: nowrap; background: #eef2f7; color: var(--navy); }
+.tag.volunteer { background: #e3eefa; color: #164f80; } .tag.pledged { background: #fbe3e7; color: #8e0b21; } .tag.carrier { background: #f7e9d2; color: #6b4a0f; }
+.tag.donor { background: var(--green-bg); color: var(--green); } .tag.endorser { background: #ece6f6; color: #4b2d7f; } .tag.signed { background: var(--navy); color: #fff; }
+.tag.pending, .tag.new { background: #fff3a6; color: #4a3d00; } .tag.approved, .tag.listed { background: var(--green-bg); color: var(--green); } .tag.rejected, .tag.declined { background: #eee; color: #555; } .tag.confirmed { background: #e3eefa; color: #164f80; }
+.empty { padding: 36px 16px; text-align: center; color: var(--muted); }
+
+/* Drawer */
+.drawer { position: fixed; inset: 0 0 0 auto; width: min(560px, 100vw); background: #fff; box-shadow: -12px 0 30px rgba(18,35,63,.18); z-index: 1000; display: flex; flex-direction: column; }
+.drawer-h { display: flex; justify-content: space-between; align-items: start; gap: 12px; padding: 18px 22px; border-bottom: 1px solid var(--line); }
+.drawer-h h2 { font-size: 24px; }
+.drawer-b { padding: 18px 22px 28px; overflow: auto; display: grid; gap: 18px; align-content: start; }
+.scrim { position: fixed; inset: 0; background: rgba(18,35,63,.35); z-index: 999; }
+.x { border: 0; background: none; font-size: 26px; line-height: 1; cursor: pointer; color: var(--navy); padding: 0 4px; }
+.kv { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 6px 12px; margin: 0; font-size: 15px; }
+.kv dt { color: var(--muted); font-size: 13.5px; font-weight: 600; padding-top: 1px; }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+.box { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: grid; gap: 10px; }
+.box h3 { font: 700 13px var(--sans); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.quote { margin: 0; padding-left: 12px; border-left: 3px solid var(--blue); font-family: var(--serif); white-space: pre-wrap; }
+
+/* Forms */
+.form { display: grid; gap: 12px; }
+.form label { display: grid; gap: 5px; font-size: 13.5px; font-weight: 600; }
+.form label .opt { font-weight: 400; color: var(--muted); }
+.form input[type=text], .form input[type=email], .form input[type=tel], .form input[type=date], .form input[type=number], .form select, .form textarea {
+  padding: 8px 10px; border: 1px solid #b9c1cf; border-radius: 6px; background: #fff; width: 100%; }
+.form textarea { resize: vertical; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.check { display: flex !important; align-items: center; gap: 8px; font-weight: 400 !important; font-size: 15px !important; }
+.msg { font-size: 14px; color: var(--muted); }
+.seg { display: inline-flex; border: 1.5px solid var(--navy); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; background: #fff; color: var(--navy); padding: 5px 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.seg button + button { border-left: 1.5px solid var(--navy); }
+.seg button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+
+/* Donations */
+.sum { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.sub-tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--line); margin-bottom: 0; }
+.sub-tabs button { border: 0; background: none; padding: 10px 14px; font-weight: 700; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+.sub-tabs button[aria-selected="true"] { color: var(--navy); border-bottom-color: var(--red); }
+.note { background: var(--cream); border-left: 4px solid var(--blue); padding: 10px 14px; font-size: 14px; color: var(--navy); margin: 0 0 14px; }
+.flag { color: var(--red); font-weight: 700; font-size: 12.5px; white-space: nowrap; }
+.map-table td:first-child { width: 44%; }
+
+/* Map */
+.mp { display: grid; grid-template-columns: 420px minmax(0, 1fr); gap: 16px; align-items: start; }
+.mp-list { max-height: calc(100vh - 220px); overflow: auto; }
+.mp-item { border-top: 1px solid var(--line); padding: 12px 14px; display: grid; gap: 6px; cursor: pointer; }
+.mp-item:first-child { border-top: 0; }
+.mp-item[aria-current="true"] { background: var(--cream); box-shadow: inset 4px 0 0 var(--red); }
+.mp-item b { font-size: 15.5px; }
+.mp-item p { margin: 0; font-size: 14px; }
+.mp-item .meta { color: var(--muted); font-size: 13px; }
+#mp-map { height: calc(100vh - 220px); min-height: 420px; border-radius: 8px; border: 1px solid var(--line); }
+.mp-card { position: absolute; z-index: 500; left: 54px; top: 12px; width: min(380px, calc(100% - 66px)); max-height: calc(100% - 24px); overflow: auto; background: #fff; border-radius: 8px; box-shadow: 0 8px 24px rgba(18,35,63,.22); padding: 16px; }
+.mp-hint { position: absolute; z-index: 500; right: 12px; bottom: 24px; background: var(--navy); color: #fff; padding: 7px 12px; border-radius: 6px; font-size: 14px; font-weight: 600; pointer-events: none; }
+.pin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(18,35,63,.5); }
+
+@media (max-width: 980px) { .mp { grid-template-columns: minmax(0, 1fr); } .mp-list { max-height: 360px; } #mp-map { height: 460px; } }
+@media (max-width: 640px) { main { padding: 16px; } .of-top { padding: 0 14px; } .bar input[type=search] { min-width: 0; flex: 1; } .kv { grid-template-columns: 96px minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<header class="of-top">
+  <div class="of-brand"><svg viewBox="0 0 68 115" width="15" height="26" aria-hidden="true"><rect width="68" height="96" fill="#1F6FB2"/><rect y="99" width="68" height="16" fill="#C8102E"/><polygon points="34,30 37.9,42.1 50.6,42.1 40.4,49.6 44.3,61.7 34,54.2 23.7,61.7 27.6,49.6 17.4,42.1 30.1,42.1" fill="#FBF8F1"/></svg><span>Zayas <em>for Niagara</em> · Office</span></div>
+  <nav class="of-tabs" id="tabs" aria-label="Office" hidden>
+    <a href="#overview">Overview</a>
+    <a href="#people">People</a>
+    <a href="#donations">Donations</a>
+    <a href="#endorsements">Endorsements <span class="of-badge" id="b-end" hidden></span></a>
+    <a href="#map">Map <span class="of-badge" id="b-map" hidden></span></a>
+    <a href="news-editor.html">News</a>
+  </nav>
+  <button class="of-out" id="out" type="button" hidden>Sign out</button>
+</header>
+
+<form class="gate" id="gate">
+  <h1 style="font-size:26px">Campaign office</h1>
+  <label style="display:grid;gap:6px;font-weight:600;font-size:15px">Email <input type="email" id="g-email" autocomplete="username" required></label>
+  <label style="display:grid;gap:6px;font-weight:600;font-size:15px">Password <input type="password" id="g-pw" autocomplete="current-password" required></label>
+  <p class="err" id="g-err" hidden></p>
+  <button class="btn red" type="submit" style="justify-self:start;padding:10px 20px;font-size:15px">Sign in</button>
+  <p class="fine">For the campaign team. A sign-in lasts 12 hours.</p>
+</form>
+
+<main id="app" hidden>
+
+<!-- Overview -->
+<section data-view="overview" hidden>
+  <div class="ph"><div><h1>Overview</h1><p>Everything the website has collected, in one place.</p></div></div>
+  <div class="tiles" id="ov-tiles"></div>
+  <h2 class="h2">Latest</h2>
+  <div class="panel"><ul class="feed" id="ov-feed"></ul></div>
+</section>
+
+<!-- People -->
+<section data-view="people" hidden>
+  <div class="ph">
+    <div><h1>People</h1><p>Everyone who joined, pledged, gave or endorsed, joined up by email address. Click a person for everything they sent and to add notes.</p></div>
+    <div class="acts"><button class="btn" type="button" id="pe-csv">Download this list (CSV)</button></div>
+  </div>
+  <div class="bar">
+    <input type="search" id="pe-q" placeholder="Search name, email, street" aria-label="Search people">
+    <div class="chips" id="pe-chips">
+      <button type="button" data-t="" aria-pressed="true">Everyone</button>
+      <button type="button" data-t="volunteer" aria-pressed="false">Volunteers</button>
+      <button type="button" data-t="pledged" aria-pressed="false">Pledged to sign</button>
+      <button type="button" data-t="carrier" aria-pressed="false">Can collect signatures</button>
+      <button type="button" data-t="donor" aria-pressed="false">Donors</button>
+      <button type="button" data-t="endorser" aria-pressed="false">Endorsers</button>
+    </div>
+    <span class="count" id="pe-n"></span>
+  </div>
+  <div class="panel tw"><table>
+    <thead><tr><th>Name</th><th>Contact</th><th>Address</th><th>What they did</th><th class="num">Given</th><th>Last heard</th></tr></thead>
+    <tbody id="pe-rows"></tbody>
+  </table></div>
+</section>
+
+<!-- Donations -->
+<section data-view="donations" hidden>
+  <div class="ph">
+    <div><h1>Donations</h1><p>Every gift, with what a filing needs: date, amount, fee, who gave and their address, employer and occupation.</p></div>
+    <div class="acts">
+      <button class="btn red" type="button" id="dn-new">Record a gift</button>
+      <button class="btn" type="button" id="dn-imp">Import a CSV</button>
+      <button class="btn" type="button" id="dn-csv">Download for this period (CSV)</button>
+    </div>
+  </div>
+  <div class="bar">
+    <span style="font-weight:600;font-size:14px">Period</span>
+    <select id="dn-preset" aria-label="Period">
+      <option value="all">All time</option><option value="month">This month</option><option value="lastmonth">Last month</option>
+      <option value="year">This year</option><option value="custom">Choose dates</option>
+    </select>
+    <input type="date" id="dn-from" aria-label="From"> <span class="count">to</span> <input type="date" id="dn-to" aria-label="To">
+    <input type="search" id="dn-q" placeholder="Search donor, receipt, employer" aria-label="Search donations">
+  </div>
+  <div class="sum" id="dn-sum"></div>
+  <div class="panel">
+    <div class="sub-tabs" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-sub="gifts">Gifts</button>
+      <button type="button" role="tab" aria-selected="false" data-sub="donors">By donor</button>
+    </div>
+    <div class="tw" id="dn-gifts"><table>
+      <thead><tr><th>Received</th><th>From</th><th>Address</th><th>Employer · occupation</th><th>Method</th><th class="num">Amount</th><th class="num">Fee</th><th class="num">Net</th></tr></thead>
+      <tbody id="dn-rows"></tbody>
+    </table></div>
+    <div class="tw" id="dn-donors" hidden>
+      <p class="note" style="margin:14px">Totals per donor for the period, and for the whole campaign. Gifts from one donor that add up to more than $99 are flagged; check your state's itemizing rule and contribution limits with your treasurer before each filing.</p>
+      <table>
+        <thead><tr><th>Donor</th><th>Address</th><th>Employer · occupation</th><th class="num">Gifts</th><th class="num">This period</th><th class="num">Whole campaign</th><th></th></tr></thead>
+        <tbody id="dn-drows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Endorsements -->
+<section data-view="endorsements" hidden>
+  <div class="ph"><div><h1>Endorsements</h1><p>Sent from the Endorsements page. Confirm each one with the person in writing, then list it: it appears on the site as soon as its status is Listed.</p></div></div>
+  <div class="bar"><div class="chips" id="en-chips">
+    <button type="button" data-s="" aria-pressed="true">All</button>
+    <button type="button" data-s="new" aria-pressed="false">New</button>
+    <button type="button" data-s="confirmed" aria-pressed="false">Confirmed</button>
+    <button type="button" data-s="listed" aria-pressed="false">Listed</button>
+    <button type="button" data-s="declined" aria-pressed="false">Declined</button>
+  </div><span class="count" id="en-n"></span></div>
+  <div class="panel tw"><table>
+    <thead><tr><th>Who</th><th>Sent by</th><th>Their words</th><th>Status</th><th>Received</th></tr></thead>
+    <tbody id="en-rows"></tbody>
+  </table></div>
+</section>
+
+<!-- Map -->
+<section data-view="map" hidden>
+  <div class="ph">
+    <div><h1>Map</h1><p>Reports sent from the corridor map, and pins the campaign adds itself. Nothing sent by the public shows on the map until it is approved here.</p></div>
+    <div class="acts"><button class="btn red" type="button" id="mp-add">Add to the map</button><a class="btn" href="/#district" target="_blank" rel="noopener">See the map</a></div>
+  </div>
+  <p class="note" id="mp-down" hidden></p>
+  <div class="mp" id="mp-app" hidden>
+    <div class="panel">
+      <div class="sub-tabs" role="tablist" id="mp-tabs" style="padding:0 6px">
+        <button type="button" role="tab" aria-selected="true" data-st="pending">Waiting <span id="mp-n-pending"></span></button>
+        <button type="button" role="tab" aria-selected="false" data-st="approved">On the map <span id="mp-n-approved"></span></button>
+        <button type="button" role="tab" aria-selected="false" data-st="rejected">Turned down <span id="mp-n-rejected"></span></button>
+      </div>
+      <div class="mp-list" id="mp-list"></div>
+    </div>
+    <div style="position:relative">
+      <div id="mp-map" role="region" aria-label="Map of the Niagara District"></div>
+      <div class="mp-card form" id="mp-card" hidden></div>
+      <div class="mp-hint" id="mp-hint" hidden></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dr-title">
+  <div class="drawer-h"><div><h2 id="dr-title"></h2><div id="dr-sub" class="fine"></div></div><button class="x" type="button" id="dr-x" aria-label="Close">×</button></div>
+  <div class="drawer-b" id="dr-body"></div>
+</aside>
+<input type="file" id="file" accept=".csv,text/csv" hidden>
+
+<script src="corridor-map/vendor/leaflet.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var TZ = 'America/New_York';
+  var signedIn = false;
+  var usd = function (n) { return (n < 0 ? '−$' : '$') + Math.abs(Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var usd0 = function (n) { return '$' + Math.round(Number(n) || 0).toLocaleString('en-US'); };
+  var day = function (d) { if (!d) return ''; var s = String(d); if (/^\d{4}-\d{2}-\d{2}$/.test(s)) s += 'T12:00:00'; return new Date(s).toLocaleDateString('en-US', { timeZone: TZ, month: 'short', day: 'numeric', year: 'numeric' }); };
+  var ago = function (d) {
+    var t = new Date(d), mins = (Date.now() - t) / 60000;
+    if (mins < 60) return Math.max(1, Math.round(mins)) + ' min ago';
+    if (mins < 1440) return Math.round(mins / 60) + ' h ago';
+    return day(d);
+  };
+  var isoDay = function (d) { return d.toLocaleDateString('en-CA', { timeZone: TZ }); };
+
+  async function api(path, method, body) {
+    var r = await fetch(path, { method: method || 'GET', credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined });
+    var d = await r.json().catch(function () { return {}; });
+    if (r.status === 401) { lock(signedIn ? 'Your sign-in ended. Sign in again.' : ''); throw new Error('locked'); }
+    if (!r.ok) throw new Error(d.error || 'Something went wrong.');
+    return d;
+  }
+  function lock(err) {
+    signedIn = false;
+    $('app').hidden = true; $('tabs').hidden = true; $('out').hidden = true; $('gate').hidden = false;
+    $('g-err').textContent = err || ''; $('g-err').hidden = !err; closeDrawer();
+  }
+  async function open() {
+    try { await api('/api/office/me'); } catch (e) { return; }
+    signedIn = true;
+    $('gate').hidden = true; $('app').hidden = false; $('tabs').hidden = false; $('out').hidden = false;
+    route();
+  }
+  $('gate').addEventListener('submit', async function (e) {
+    e.preventDefault(); $('g-err').hidden = true;
+    var r = await fetch('/api/office/login', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: $('g-email').value, password: $('g-pw').value }) });
+    var d = await r.json().catch(function () { return {}; });
+    $('g-pw').value = '';
+    if (!r.ok) { $('g-err').textContent = d.error || 'That didn\'t work. Try again.'; $('g-err').hidden = false; return; }
+    var next = new URLSearchParams(location.search).get('next');
+    if (next === 'news-editor.html') { location.href = 'news-editor.html'; return; }
+    open();
+  });
+  $('out').addEventListener('click', async function () { await fetch('/api/office/logout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } }); lock(); });
+
+  // ── Routing ────────────────────────────────────────────────────────────────
+  var VIEWS = { overview: overview, people: people, donations: donations, endorsements: endorsements, map: mapView };
+  function route() {
+    if (!signedIn) return;
+    var v = location.hash.slice(1); if (!VIEWS[v]) v = 'overview';
+    [].forEach.call(document.querySelectorAll('[data-view]'), function (s) { s.hidden = s.dataset.view !== v; });
+    [].forEach.call(document.querySelectorAll('#tabs a'), function (a) { if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    closeDrawer();
+    VIEWS[v]().catch(function (e) { if (e.message !== 'locked') alert(e.message); });
+  }
+  window.addEventListener('hashchange', route);
+
+  // ── Drawer ─────────────────────────────────────────────────────────────────
+  var lastFocus = null;
+  function openDrawer(title, sub, html) {
+    lastFocus = document.activeElement;
+    $('dr-title').textContent = title; $('dr-sub').innerHTML = sub || ''; $('dr-body').innerHTML = html;
+    $('drawer').hidden = false; $('scrim').hidden = false; $('dr-x').focus();
+  }
+  function closeDrawer() { $('drawer').hidden = true; $('scrim').hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); lastFocus = null; }
+  $('dr-x').addEventListener('click', closeDrawer); $('scrim').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('drawer').hidden) closeDrawer(); });
+
+  function csv(name, head, rows) {
+    var q = function (v) { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var text = [head].concat(rows).map(function (r) { return r.map(q).join(','); }).join('\r\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + text], { type: 'text/csv' })); a.download = name; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  // ── Overview ───────────────────────────────────────────────────────────────
+  var mapCounts = null;
+  async function overview() {
+    var d = await api('/api/office/summary'), t = d.totals;
+    var tiles = [
+      ['donations', 'Raised', usd0(t.raised), usd0(t.fees) + ' in fees · ' + t.gifts + ' gifts'],
+      ['donations', 'Donors', t.donors, ''],
+      ['people', 'Signed up', t.signups, t.volunteers + ' can volunteer'],
+      ['people', 'Pledged to sign', t.pledges, t.carriers + ' can collect signatures' + (t.signed ? ' · ' + t.signed + ' signed' : '')],
+      ['endorsements', 'Endorsements', t.endorse_listed + ' listed', t.endorse_new ? t.endorse_new + ' waiting for you' : 'None waiting', t.endorse_new],
+    ];
+    badge('b-end', t.endorse_new);
+    var mc = await mapCountsLoad();
+    if (mc) tiles.push(['map', 'Map reports', (mc.pending || 0) + ' waiting', (mc.approved || 0) + ' on the map', mc.pending]);
+    $('ov-tiles').innerHTML = tiles.map(function (x) {
+      return '<a class="tile' + (x[4] ? ' warn' : '') + '" href="#' + x[0] + '"><small>' + x[1] + '</small><b>' + esc(x[2]) + '</b>' + (x[3] ? '<span>' + esc(x[3]) + '</span>' : '') + '</a>';
+    }).join('');
+    $('ov-feed').innerHTML = d.recent.map(function (r) {
+      return '<li><time datetime="' + esc(r.at) + '">' + esc(ago(r.at)) + '</time><span><b>' + esc(r.name || 'Someone') + '</b> · ' + esc(r.what) + '</span></li>';
+    }).join('') || '<li class="empty" style="display:block">Nothing yet. Sign-ups, pledges, gifts and endorsements show up here.</li>';
+  }
+  function badge(id, n) { $(id).textContent = n || ''; $(id).hidden = !n; }
+
+  // ── People ─────────────────────────────────────────────────────────────────
+  var PEOPLE = [], peTag = '', TAGS = { volunteer: 'Volunteer', pledged: 'Pledged', carrier: 'Can collect', signed: 'Signed', donor: 'Donor', endorser: 'Endorser', joined: 'Joined' };
+  async function people() { PEOPLE = (await api('/api/office/people')).people; peShow(); }
+  function peList() {
+    var q = $('pe-q').value.trim().toLowerCase();
+    return PEOPLE.filter(function (p) {
+      return (!peTag || p.tags[peTag]) && (!q || (p.name + ' ' + p.email + ' ' + p.address + ' ' + p.phone).toLowerCase().indexOf(q) >= 0);
+    });
+  }
+  function tagsHtml(p) { return Object.keys(TAGS).filter(function (k) { return p.tags[k] && !(k === 'joined' && Object.keys(p.tags).length > 1); }).map(function (k) { return '<span class="tag ' + k + '">' + TAGS[k] + '</span>'; }).join(''); }
+  function peShow() {
+    var list = peList();
+    $('pe-n').textContent = list.length + (list.length === 1 ? ' person' : ' people');
+    $('pe-rows').innerHTML = list.map(function (p) {
+      return '<tr class="click" tabindex="0" data-k="' + esc(p.key) + '"><td><b>' + esc(p.name || '(no name)') + '</b>' + (p.notes ? '<span class="sub">Has notes</span>' : '') + '</td>' +
+        '<td>' + esc(p.email) + (p.phone ? '<span class="sub">' + esc(p.phone) + '</span>' : '') + '</td><td>' + esc(p.address) + '</td>' +
+        '<td>' + tagsHtml(p) + '</td><td class="num">' + (p.given ? usd(p.given) : '') + '</td><td>' + esc(day(p.last)) + '</td></tr>';
+    }).join('') || '<tr><td colspan="6" class="empty">' + (PEOPLE.length ? 'No one matches.' : 'No one yet. People show up here when they use a form on the site.') + '</td></tr>';
+  }
+  $('pe-q').addEventListener('input', peShow);
+  $('pe-chips').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; peTag = b.dataset.t;
+    [].forEach.call(this.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); }); peShow();
+  });
+  $('pe-rows').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-k]'); if (tr) person(tr.dataset.k); });
+  $('pe-rows').addEventListener('keydown', function (e) { var tr = e.target.closest('tr[data-k]'); if (tr && e.key === 'Enter') person(tr.dataset.k); });
+  $('pe-csv').addEventListener('click', function () {
+    csv('people-' + isoDay(new Date()) + '.csv', ['Name', 'Email', 'Phone', 'Address', 'Volunteer', 'Pledged to sign', 'Can collect signatures', 'Signed', 'Donor', 'Given', 'Endorser', 'First heard', 'Last heard', 'About their block', 'Notes'],
+      peList().map(function (p) { var y = function (k) { return p.tags[k] ? 'yes' : ''; };
+        return [p.name, p.email, p.phone, p.address, y('volunteer'), y('pledged'), y('carrier'), y('signed'), y('donor'), p.given || '', y('endorser'), isoDay(new Date(p.first)), isoDay(new Date(p.last)), p.block.join(' | '), p.notes]; }));
+  });
+
+  function person(k) {
+    var p = PEOPLE.find(function (x) { return x.key === k; }); if (!p) return;
+    var tri = function (name, v) {
+      return '<span class="seg" data-f="' + name + '">' + [['', 'Not checked'], ['true', 'Yes'], ['false', 'No']].map(function (o) {
+        return '<button type="button" data-v="' + o[0] + '" aria-pressed="' + (String(v == null ? '' : v) === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span>';
+    };
+    var h = '<dl class="kv"><dt>Email</dt><dd>' + (p.email ? '<a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>' : '—') + '</dd>' +
+      '<dt>Phone</dt><dd>' + (p.phone ? '<a href="tel:' + esc(p.phone) + '">' + esc(p.phone) + '</a>' : '—') + '</dd>' +
+      '<dt>Address</dt><dd>' + esc(p.address || '—') + '</dd><dt>First heard</dt><dd>' + esc(day(p.first)) + '</dd></dl>';
+    if (p.block.length) h += '<div class="box"><h3>About their block</h3>' + p.block.map(function (b) { return '<p class="quote">' + esc(b) + '</p>'; }).join('') + '</div>';
+    p.pledges.forEach(function (pl) {
+      h += '<div class="box form" data-pledge="' + pl.id + '"><h3>Pledge · ' + esc(day(pl.created_at)) + '</h3>' +
+        '<p style="margin:0;font-size:15px">' + (pl.says_democrat ? 'Pledged to sign. Says they are an enrolled Democrat in the district.' : 'Did not tick the pledge.') + (pl.can_carry ? ' Can collect signatures.' : '') + '</p>' +
+        '<div class="row"><div><div class="fine" style="font-weight:600;margin-bottom:4px">In the district?</div>' + tri('in_district', pl.in_district) + '</div>' +
+        '<div><div class="fine" style="font-weight:600;margin-bottom:4px">Enrolled Democrat?</div>' + tri('enrolled_dem', pl.enrolled_dem) + '</div></div>' +
+        '<label>Signed the petition on <span class="opt">leave empty until they sign</span><input type="date" name="signed_at" value="' + esc(pl.signed_at ? String(pl.signed_at).slice(0, 10) : '') + '"></label>' +
+        '<div class="acts"><button class="btn navy" type="button" data-save-pledge>Save</button><span class="msg"></span></div></div>';
+    });
+    p.signups.forEach(function (s) { h += '<div class="box"><h3>Joined · ' + esc(day(s.created_at)) + '</h3><p style="margin:0;font-size:15px">' + (s.volunteer ? 'Can volunteer.' : 'Wants updates.') + '</p></div>'; });
+    if (p.donations.length) h += '<div class="box"><h3>Gifts · ' + usd(p.given) + '</h3><table><tbody>' + p.donations.map(function (d) {
+      return '<tr><td>' + esc(day(d.received_on)) + '</td><td>' + esc([d.employer, d.occupation].filter(Boolean).join(' · ')) + '</td><td class="num">' + usd(d.amount) + (d.refunded ? ' <span class="tag">Refunded</span>' : '') + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+    p.endorsements.forEach(function (e) { h += '<div class="box"><h3>Endorsement · ' + esc(day(e.created_at)) + '</h3><p style="margin:0;font-size:15px">' + esc(e.org ? e.org + ' (' + e.kind + ')' : 'As themselves') + (e.title ? ', ' + esc(e.title) : '') + ' <span class="tag ' + esc(e.status) + '">' + esc(e.status) + '</span></p><a href="#endorsements">Open in Endorsements</a></div>'; });
+    h += '<div class="box form"><h3>Campaign notes</h3><textarea rows="5" id="pn-text" placeholder="Calls, follow-ups, what they can help with"' + (p.email ? '' : ' disabled') + '>' + esc(p.notes) + '</textarea>' +
+      (p.email ? '<div class="acts"><button class="btn navy" type="button" id="pn-save">Save notes</button><span class="msg" id="pn-msg"></span></div>' : '<p class="fine">Notes are kept by email address, and this person has none.</p>') + '</div>';
+    openDrawer(p.name || '(no name)', tagsHtml(p), h);
+
+    $('dr-body').querySelectorAll('.seg').forEach(function (seg) {
+      seg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; [].forEach.call(seg.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); }); });
+    });
+    $('dr-body').querySelectorAll('[data-save-pledge]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        var box = btn.closest('[data-pledge]'), id = box.dataset.pledge, msg = box.querySelector('.msg');
+        var val = function (f) { var v = box.querySelector('[data-f="' + f + '"] [aria-pressed="true"]').dataset.v; return v === '' ? null : v === 'true'; };
+        var body = { in_district: val('in_district'), enrolled_dem: val('enrolled_dem'), signed_at: box.querySelector('[name=signed_at]').value || null };
+        try {
+          await api('/api/office/pledges/' + id, 'PUT', body);
+          var pl = p.pledges.find(function (x) { return String(x.id) === id; }); Object.assign(pl, body);
+          p.tags.signed = p.pledges.some(function (x) { return x.signed_at; }) ? 1 : 0; if (!p.tags.signed) delete p.tags.signed;
+          msg.textContent = 'Saved.'; peShow();
+        } catch (e) { if (e.message !== 'locked') msg.textContent = e.message; }
+      });
+    });
+    if ($('pn-save')) $('pn-save').addEventListener('click', async function () {
+      try { await api('/api/office/notes', 'PUT', { email: p.email, notes: $('pn-text').value }); p.notes = $('pn-text').value; $('pn-msg').textContent = 'Saved.'; peShow(); }
+      catch (e) { if (e.message !== 'locked') $('pn-msg').textContent = e.message; }
+    });
+  }
+
+  // ── Donations ──────────────────────────────────────────────────────────────
+  var GIFTS = [], dnSub = 'gifts';
+  var METHOD = { actblue: 'ActBlue', check: 'Check', cash: 'Cash', card: 'Card', in_kind: 'In-kind', other: 'Other' };
+  var CTYPE = { individual: 'Individual', organization: 'Organization', llc: 'LLC', pac: 'PAC or committee', union: 'Union', other: 'Other' };
+  async function donations() { GIFTS = (await api('/api/office/donations')).donations; dnShow(); }
+  var who = function (d) { return d.contributor_type === 'individual' ? (d.first_name + ' ' + d.last_name).trim() : d.org_name; };
+  var donorKey = function (d) { return (d.email || '').toLowerCase() || who(d).toLowerCase() + '|' + (d.zip || ''); };
+  var addr = function (d) { return [d.address, d.city, [d.state, d.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '); };
+  function period() { return { from: $('dn-from').value, to: $('dn-to').value }; }
+  function setPreset(v) {
+    var now = new Date(), y = Number(isoDay(now).slice(0, 4)), m = Number(isoDay(now).slice(5, 7));
+    var pad = function (n) { return String(n).padStart(2, '0'); }, last = function (yy, mm) { return new Date(yy, mm, 0).getDate(); };
+    if (v === 'all') { $('dn-from').value = ''; $('dn-to').value = ''; }
+    if (v === 'month') { $('dn-from').value = y + '-' + pad(m) + '-01'; $('dn-to').value = y + '-' + pad(m) + '-' + last(y, m); }
+    if (v === 'lastmonth') { var ly = m === 1 ? y - 1 : y, lm = m === 1 ? 12 : m - 1; $('dn-from').value = ly + '-' + pad(lm) + '-01'; $('dn-to').value = ly + '-' + pad(lm) + '-' + last(ly, lm); }
+    if (v === 'year') { $('dn-from').value = y + '-01-01'; $('dn-to').value = y + '-12-31'; }
+  }
+  $('dn-preset').addEventListener('change', function () { setPreset(this.value); dnShow(); });
+  ['dn-from', 'dn-to'].forEach(function (id) { $(id).addEventListener('change', function () { $('dn-preset').value = 'custom'; dnShow(); }); });
+  $('dn-q').addEventListener('input', dnShow);
+  document.querySelector('[data-view=donations] .sub-tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; dnSub = b.dataset.sub;
+    [].forEach.call(this.children, function (x) { x.setAttribute('aria-selected', String(x === b)); });
+    $('dn-gifts').hidden = dnSub !== 'gifts'; $('dn-donors').hidden = dnSub !== 'donors';
+  });
+  function inPeriod(d) { var p = period(), r = String(d.received_on).slice(0, 10); return (!p.from || r >= p.from) && (!p.to || r <= p.to); }
+  function dnList() {
+    var q = $('dn-q').value.trim().toLowerCase();
+    return GIFTS.filter(function (d) { return inPeriod(d) && (!q || [who(d), d.email, d.source_ref, d.employer, d.occupation, addr(d)].join(' ').toLowerCase().indexOf(q) >= 0); });
+  }
+  function dnShow() {
+    var list = dnList(), kept = list.filter(function (d) { return !d.refunded; });
+    var sum = function (a, k) { return a.reduce(function (s, d) { return s + Number(d[k]); }, 0); };
+    var gross = sum(kept, 'amount'), fees = sum(kept, 'fee'), refunds = list.filter(function (d) { return d.refunded; });
+    var donors = {}; kept.forEach(function (d) { donors[donorKey(d)] = 1; });
+    $('dn-sum').innerHTML = [['Received', usd(gross), kept.length + ' gifts'], ['Fees', usd(fees), 'Kept by the processor'], ['Net', usd(gross - fees), 'What reaches the bank'],
+      ['Donors', Object.keys(donors).length, ''], ['Refunded', usd(sum(refunds, 'amount')), refunds.length + ' gifts']].map(function (t) {
+      return '<div class="tile"><small>' + t[0] + '</small><b>' + esc(t[1]) + '</b>' + (t[2] ? '<span>' + esc(t[2]) + '</span>' : '') + '</div>';
+    }).join('');
+    $('dn-rows').innerHTML = list.map(function (d) {
+      return '<tr class="click" tabindex="0" data-id="' + d.id + '"><td>' + esc(day(d.received_on)) + '</td><td><b>' + esc(who(d)) + '</b>' +
+        (d.contributor_type !== 'individual' ? '<span class="sub">' + esc(CTYPE[d.contributor_type]) + '</span>' : '') + (d.refunded ? ' <span class="tag">Refunded</span>' : '') + '</td>' +
+        '<td>' + esc(addr(d)) + '</td><td>' + esc([d.employer, d.occupation].filter(Boolean).join(' · ')) + '</td>' +
+        '<td>' + esc(METHOD[d.method]) + (d.source_ref ? '<span class="sub">' + esc(d.source_ref) + '</span>' : '') + '</td>' +
+        '<td class="num">' + usd(d.amount) + '</td><td class="num">' + (Number(d.fee) ? usd(d.fee) : '') + '</td><td class="num">' + usd(d.amount - d.fee) + '</td></tr>';
+    }).join('') || '<tr><td colspan="8" class="empty">' + (GIFTS.length ? 'No gifts in this period.' : 'No gifts recorded yet. Record one, or import the processor\'s export.') + '</td></tr>';
+    // By donor: this period, and the whole campaign.
+    var all = {}, per = {};
+    GIFTS.forEach(function (d) { if (d.refunded) return; var k = donorKey(d); (all[k] = all[k] || []).push(d); });
+    kept.forEach(function (d) { var k = donorKey(d); (per[k] = per[k] || []).push(d); });
+    var rows = Object.keys(per).map(function (k) {
+      var g = per[k], first = g[g.length - 1], latest = g[0];
+      return { d: latest, n: g.length, p: sum(g, 'amount'), t: sum(all[k], 'amount'), first: first };
+    }).sort(function (a, b) { return b.p - a.p; });
+    $('dn-drows').innerHTML = rows.map(function (r) {
+      return '<tr><td><b>' + esc(who(r.d)) + '</b>' + (r.d.email ? '<span class="sub">' + esc(r.d.email) + '</span>' : '') + '</td><td>' + esc(addr(r.d)) + '</td>' +
+        '<td>' + esc([r.d.employer, r.d.occupation].filter(Boolean).join(' · ')) + '</td><td class="num">' + r.n + '</td><td class="num">' + usd(r.p) + '</td><td class="num">' + usd(r.t) + '</td>' +
+        '<td>' + (r.t > 99 ? '<span class="flag">Over $99</span>' : '') + '</td></tr>';
+    }).join('') || '<tr><td colspan="7" class="empty">No gifts in this period.</td></tr>';
+  }
+  $('dn-rows').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-id]'); if (tr) gift(GIFTS.find(function (d) { return String(d.id) === tr.dataset.id; })); });
+  $('dn-rows').addEventListener('keydown', function (e) { var tr = e.target.closest('tr[data-id]'); if (tr && e.key === 'Enter') gift(GIFTS.find(function (d) { return String(d.id) === tr.dataset.id; })); });
+  $('dn-new').addEventListener('click', function () { gift(null); });
+  $('dn-csv').addEventListener('click', function () {
+    var p = period();
+    csv('donations-' + (p.from || 'start') + '-to-' + (p.to || isoDay(new Date())) + '.csv',
+      ['Date received', 'Amount', 'Fee', 'Net', 'Method', 'Receipt or check number', 'Contributor type', 'First name', 'Last name', 'Organization', 'Address', 'City', 'State', 'ZIP', 'Email', 'Phone', 'Employer', 'Occupation', 'In-kind description', 'Refunded', 'Refunded on', 'Notes'],
+      dnList().slice().reverse().map(function (d) {
+        return [String(d.received_on).slice(0, 10), Number(d.amount).toFixed(2), Number(d.fee).toFixed(2), (d.amount - d.fee).toFixed(2), METHOD[d.method], d.source_ref, CTYPE[d.contributor_type], d.first_name, d.last_name, d.org_name,
+          d.address, d.city, d.state, d.zip, d.email, d.phone, d.employer, d.occupation, d.in_kind_description, d.refunded ? 'yes' : '', d.refunded_on ? String(d.refunded_on).slice(0, 10) : '', d.notes];
+      }));
+  });
+
+  function gift(d) {
+    var n = !d; d = d || { received_on: isoDay(new Date()), amount: '', fee: 0, method: 'check', contributor_type: 'individual', state: 'NY' };
+    var v = function (k) { return esc(d[k] == null ? '' : (k === 'received_on' || k === 'refunded_on') ? String(d[k]).slice(0, 10) : d[k]); };
+    var opt = function (map, cur) { return Object.keys(map).map(function (k) { return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + map[k] + '</option>'; }).join(''); };
+    var h = '<form class="form" id="gf">' +
+      '<div class="row"><label>Date received <input type="date" name="received_on" value="' + v('received_on') + '" required></label>' +
+      '<label>Amount <input type="number" name="amount" min="0.01" step="0.01" value="' + v('amount') + '" required></label>' +
+      '<label>Fee <span class="opt">kept by the processor</span><input type="number" name="fee" min="0" step="0.01" value="' + v('fee') + '"></label></div>' +
+      '<div class="row"><label>Method <select name="method">' + opt(METHOD, d.method) + '</select></label>' +
+      '<label>Receipt or check number <span class="opt">optional</span><input type="text" name="source_ref" value="' + v('source_ref') + '"></label></div>' +
+      '<label>From <select name="contributor_type">' + opt(CTYPE, d.contributor_type) + '</select></label>' +
+      '<div class="row" data-ind><label>First name <input type="text" name="first_name" value="' + v('first_name') + '"></label><label>Last name <input type="text" name="last_name" value="' + v('last_name') + '"></label></div>' +
+      '<label data-org>Name of the organization <input type="text" name="org_name" value="' + v('org_name') + '"></label>' +
+      '<label>Street address <input type="text" name="address" value="' + v('address') + '"></label>' +
+      '<div class="row"><label>City <input type="text" name="city" value="' + v('city') + '"></label><label>State <input type="text" name="state" value="' + v('state') + '" maxlength="20"></label><label>ZIP <input type="text" name="zip" value="' + v('zip') + '"></label></div>' +
+      '<div class="row"><label>Email <span class="opt">optional</span><input type="email" name="email" value="' + v('email') + '"></label><label>Phone <span class="opt">optional</span><input type="tel" name="phone" value="' + v('phone') + '"></label></div>' +
+      '<div class="row" data-ind><label>Employer <input type="text" name="employer" value="' + v('employer') + '"></label><label>Occupation <input type="text" name="occupation" value="' + v('occupation') + '"></label></div>' +
+      '<label data-ik>What was given <span class="opt">in-kind: the goods or services, at fair market value in Amount</span><textarea name="in_kind_description" rows="2">' + v('in_kind_description') + '</textarea></label>' +
+      '<label class="check"><input type="checkbox" name="refunded"' + (d.refunded ? ' checked' : '') + '> Refunded</label>' +
+      '<label data-rf>Refunded on <input type="date" name="refunded_on" value="' + v('refunded_on') + '"></label>' +
+      '<label>Notes <span class="opt">optional</span><textarea name="notes" rows="3">' + v('notes') + '</textarea></label>' +
+      '<div class="acts"><button class="btn red" type="submit">' + (n ? 'Record the gift' : 'Save changes') + '</button>' + (n ? '' : '<button class="btn quiet" type="button" id="gf-del" style="margin-left:auto;color:var(--red)">Delete</button>') + '<span class="msg" id="gf-msg"></span></div></form>';
+    openDrawer(n ? 'Record a gift' : who(d), n ? 'Checks, cash, in-kind gifts, or anything the processor export missed.' : esc(day(d.received_on)) + ' · ' + usd(d.amount), h);
+    var f = $('gf');
+    function shape() {
+      var ind = f.contributor_type.value === 'individual';
+      f.querySelectorAll('[data-ind]').forEach(function (x) { x.hidden = !ind; });
+      f.querySelector('[data-org]').hidden = ind; f.querySelector('[data-ik]').hidden = f.method.value !== 'in_kind'; f.querySelector('[data-rf]').hidden = !f.refunded.checked;
+    }
+    f.addEventListener('change', shape); shape();
+    f.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var b = {}; [].forEach.call(f.elements, function (el) { if (el.name) b[el.name] = el.type === 'checkbox' ? el.checked : el.value; });
+      try { await api('/api/office/donations' + (n ? '' : '/' + d.id), n ? 'POST' : 'PUT', b); closeDrawer(); await donations(); }
+      catch (x) { if (x.message !== 'locked') $('gf-msg').textContent = x.message; }
+    });
+    if ($('gf-del')) $('gf-del').addEventListener('click', async function () {
+      if (!confirm('Delete this gift from the records? This cannot be undone. If the money was returned, tick Refunded instead.')) return;
+      try { await api('/api/office/donations/' + d.id, 'DELETE'); closeDrawer(); await donations(); } catch (x) { if (x.message !== 'locked') $('gf-msg').textContent = x.message; }
+    });
+  }
+
+  // Import: read the processor's CSV export here, match its columns, show what was found, then send.
+  function parseCsv(t) {
+    var rows = [], row = [], f = '', q = false;
+    t = t.replace(/^﻿/, '');
+    for (var i = 0; i < t.length; i++) {
+      var c = t[i];
+      if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(f); f = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+      else f += c;
+    }
+    if (f || row.length) { row.push(f); rows.push(row); }
+    return rows.filter(function (r) { return r.some(function (x) { return x.trim(); }); });
+  }
+  var FIELDS = [
+    ['received_on', 'Date', ['date', 'paidat', 'receiptdate', 'contributiondate', 'dategiven', 'createdat', 'datereceived']],
+    ['amount', 'Amount', ['amount', 'contributionamount', 'giftamount', 'total', 'totalamount']],
+    ['fee', 'Fee', ['fee', 'fees', 'processingfee', 'actbluefee', 'totalfees', 'feeamount']],
+    ['source_ref', 'Receipt ID', ['receiptid', 'lineitemid', 'contributionid', 'transactionid', 'orderid', 'checknumber', 'id']],
+    ['first_name', 'First name', ['donorfirstname', 'firstname', 'first']],
+    ['last_name', 'Last name', ['donorlastname', 'lastname', 'last']],
+    ['address', 'Address', ['donoraddr1', 'addr1', 'address1', 'donoraddress', 'address', 'streetaddress']],
+    ['address2', 'Address line 2', ['donoraddr2', 'addr2', 'address2']],
+    ['city', 'City', ['donorcity', 'city']], ['state', 'State', ['donorstate', 'state']], ['zip', 'ZIP', ['donorzip', 'zip', 'zipcode', 'postalcode', 'donorpostalcode']],
+    ['email', 'Email', ['donoremail', 'email', 'emailaddress']], ['phone', 'Phone', ['donorphone', 'phone', 'phonenumber']],
+    ['employer', 'Employer', ['donoremployer', 'employer']], ['occupation', 'Occupation', ['donoroccupation', 'occupation']],
+  ];
+  var norm = function (s) { return String(s).toLowerCase().replace(/[^a-z0-9]/g, ''); };
+  function toDay(s) {
+    s = String(s || '').trim(); var m;
+    if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})/))) return m[1] + '-' + m[2] + '-' + m[3];
+    if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/))) return (m[3].length === 2 ? '20' + m[3] : m[3]) + '-' + m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0');
+    var d = new Date(s); return isNaN(d) ? '' : isoDay(d);
+  }
+  $('dn-imp').addEventListener('click', function () { $('file').click(); });
+  $('file').addEventListener('change', async function () {
+    var file = this.files[0]; this.value = ''; if (!file) return;
+    var rows = parseCsv(await file.text()); if (rows.length < 2) return alert('That file has no rows to import.');
+    var head = rows[0].map(norm), map = {};
+    FIELDS.forEach(function (f) { for (var i = 0; i < f[2].length; i++) { var j = head.indexOf(f[2][i]); if (j >= 0 && Object.values(map).indexOf(j) < 0) { map[f[0]] = j; return; } } });
+    var body = rows.slice(1).map(function (r) {
+      var g = function (k) { return map[k] == null ? '' : (r[map[k]] || '').trim(); };
+      return { received_on: toDay(g('received_on')), amount: g('amount'), fee: g('fee') || 0, source_ref: g('source_ref'), first_name: g('first_name'), last_name: g('last_name'),
+        address: [g('address'), g('address2')].filter(Boolean).join(', '), city: g('city'), state: g('state'), zip: g('zip'), email: g('email'), phone: g('phone'),
+        employer: g('employer'), occupation: g('occupation'), contributor_type: 'individual' };
+    });
+    var h = '<p style="margin:0">' + body.length + ' rows in <b>' + esc(file.name) + '</b>. Check that each column below landed in the right place before importing.</p>' +
+      '<div class="box"><h3>Columns</h3><dl class="kv">' + FIELDS.map(function (f) {
+        return '<dt>' + f[1] + '</dt><dd>' + (map[f[0]] != null ? esc(rows[0][map[f[0]]]) : '<span style="color:var(--muted)">not found</span>') + '</dd>'; }).join('') + '</dl></div>' +
+      '<div class="box"><h3>First rows</h3><table><tbody>' + body.slice(0, 5).map(function (b) {
+        return '<tr><td>' + esc(b.received_on) + '</td><td>' + esc((b.first_name + ' ' + b.last_name).trim()) + '<span class="sub">' + esc([b.city, b.state].filter(Boolean).join(', ')) + '</span></td><td class="num">' + esc(b.amount) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      '<form class="form" id="imf"><label>These gifts came through <select name="method">' + Object.keys(METHOD).map(function (k) { return '<option value="' + k + '"' + (k === 'actblue' ? ' selected' : '') + '>' + METHOD[k] + '</option>'; }).join('') + '</select></label>' +
+      '<p class="fine">Gifts already recorded with the same receipt ID are skipped, so importing the same export twice is safe.</p>' +
+      '<div class="acts"><button class="btn red" type="submit"' + (map.amount == null || map.received_on == null ? ' disabled' : '') + '>Import ' + body.length + ' gifts</button><span class="msg" id="im-msg"></span></div></form>';
+    openDrawer('Import gifts', '', h);
+    $('imf').addEventListener('submit', async function (e) {
+      e.preventDefault(); var m = this.method.value; $('im-msg').textContent = 'Importing…';
+      try {
+        var r = await api('/api/office/donations/import', 'POST', { rows: body.map(function (b) { return Object.assign({ method: m }, b); }) });
+        $('im-msg').innerHTML = esc(r.added + ' added, ' + r.skipped + ' already recorded' + (r.errorCount ? ', ' + r.errorCount + ' could not be read:' : '.')) +
+          (r.errors.length ? '<br>' + r.errors.map(esc).join('<br>') : '');
+        GIFTS = (await api('/api/office/donations')).donations; dnShow();
+      } catch (x) { if (x.message !== 'locked') $('im-msg').textContent = x.message; }
+    });
+  });
+
+  // ── Endorsements ───────────────────────────────────────────────────────────
+  var ENDS = [], enS = '';
+  var GROUP = { org: 'Organizations', biz: 'Small businesses in the district', people: 'Community leaders and neighbors' };
+  async function endorsements() { ENDS = (await api('/api/office/endorsements')).endorsements; badge('b-end', ENDS.filter(function (e) { return e.status === 'new'; }).length); enShow(); }
+  function enShow() {
+    var list = ENDS.filter(function (e) { return !enS || e.status === enS; });
+    $('en-n').textContent = list.length + ' shown';
+    $('en-rows').innerHTML = list.map(function (e) {
+      return '<tr class="click" tabindex="0" data-id="' + e.id + '"><td><b>' + esc(e.org || e.name) + '</b><span class="sub">' + esc(e.kind === 'individual' ? 'As themselves' : e.kind === 'business' ? 'Business' : 'Organization') + '</span></td>' +
+        '<td>' + esc(e.name) + (e.title ? '<span class="sub">' + esc(e.title) + '</span>' : '') + '</td><td>' + esc(e.statement.length > 140 ? e.statement.slice(0, 140) + '…' : e.statement) + '</td>' +
+        '<td><span class="tag ' + esc(e.status) + '">' + esc(e.status) + '</span>' + (!e.may_list ? '<span class="sub">Did not agree to be listed</span>' : '') + '</td><td>' + esc(day(e.created_at)) + '</td></tr>';
+    }).join('') || '<tr><td colspan="5" class="empty">Nothing here.</td></tr>';
+  }
+  $('en-chips').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; enS = b.dataset.s;
+    [].forEach.call(this.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); }); enShow();
+  });
+  $('en-rows').addEventListener('click', function (e) { var tr = e.target.closest('tr[data-id]'); if (tr) endorsement(ENDS.find(function (x) { return String(x.id) === tr.dataset.id; })); });
+  $('en-rows').addEventListener('keydown', function (e) { var tr = e.target.closest('tr[data-id]'); if (tr && e.key === 'Enter') endorsement(ENDS.find(function (x) { return String(x.id) === tr.dataset.id; })); });
+  function endorsement(e) {
+    var g = e.list_group || (e.kind === 'organization' ? 'org' : e.kind === 'business' ? 'biz' : 'people');
+    var h = '<dl class="kv"><dt>Endorsing as</dt><dd>' + esc(e.kind === 'individual' ? 'Themselves' : (e.org + ' (' + e.kind + ')')) + '</dd>' +
+      '<dt>Sent by</dt><dd>' + esc(e.name) + (e.title ? ', ' + esc(e.title) : '') + '</dd>' +
+      '<dt>Email</dt><dd><a href="mailto:' + esc(e.email) + '">' + esc(e.email) + '</a></dd>' + (e.phone ? '<dt>Phone</dt><dd>' + esc(e.phone) + '</dd>' : '') +
+      (e.address ? '<dt>Address</dt><dd>' + esc(e.address) + '</dd>' : '') + '<dt>May be listed</dt><dd>' + (e.may_list ? 'Yes' : 'No') + '</dd>' +
+      (e.kind !== 'individual' ? '<dt>Can speak for it</dt><dd>' + (e.authorized ? 'Says yes' : 'Did not say') + '</dd>' : '') + '<dt>Received</dt><dd>' + esc(day(e.created_at)) + '</dd></dl>' +
+      (e.statement ? '<div class="box"><h3>Their words</h3><p class="quote">' + esc(e.statement) + '</p></div>' : '') +
+      '<form class="form box" id="ef"><h3>On the site</h3>' +
+      '<label>Status <select name="status">' + ['new', 'confirmed', 'listed', 'declined'].map(function (s) { return '<option value="' + s + '"' + (s === e.status ? ' selected' : '') + '>' + { new: 'New', confirmed: 'Confirmed with them', listed: 'Listed on the site', declined: 'Declined' }[s] + '</option>'; }).join('') + '</select></label>' +
+      '<label>Group <select name="list_group">' + Object.keys(GROUP).map(function (k) { return '<option value="' + k + '"' + (k === g ? ' selected' : '') + '>' + GROUP[k] + '</option>'; }).join('') + '</select></label>' +
+      '<label>Name shown <input type="text" name="list_name" value="' + esc(e.list_name || e.org || e.name) + '"></label>' +
+      '<label>Line under the name <span class="opt">what they are, e.g. "Coffee shop, Grant Street"</span><input type="text" name="list_what" value="' + esc(e.list_what || (e.kind === 'individual' ? e.title : '')) + '"></label>' +
+      '<label>Quote <span class="opt">optional; only words they agreed to share</span><textarea name="list_quote" rows="3">' + esc(e.list_quote || e.statement) + '</textarea></label>' +
+      '<label>Campaign notes <span class="opt">never shown</span><textarea name="notes" rows="3">' + esc(e.notes) + '</textarea></label>' +
+      '<div class="acts"><button class="btn red" type="submit">Save</button><span class="msg" id="ef-msg"></span></div></form>';
+    openDrawer(e.org || e.name, '<span class="tag ' + esc(e.status) + '">' + esc(e.status) + '</span>', h);
+    $('ef').addEventListener('submit', async function (ev) {
+      ev.preventDefault(); var f = this, b = {}; ['status', 'list_group', 'list_name', 'list_what', 'list_quote', 'notes'].forEach(function (k) { b[k] = f[k].value; });
+      try { await api('/api/office/endorsements/' + e.id, 'PUT', b); Object.assign(e, b); $('dr-sub').innerHTML = '<span class="tag ' + esc(e.status) + '">' + esc(e.status) + '</span>'; $('ef-msg').textContent = b.status === 'listed' ? 'Saved. It is on the Endorsements page now.' : 'Saved.'; enShow(); badge('b-end', ENDS.filter(function (x) { return x.status === 'new'; }).length); }
+      catch (x) { if (x.message !== 'locked') $('ef-msg').textContent = x.message; }
+    });
+  }
+
+  // ── Map ────────────────────────────────────────────────────────────────────
+  // Reports live in the map's own service (/api/review), which has its own key.
+  var REPORTS = [], mpSt = 'pending', cur = null, lmap = null, layer = null, pinMark = null, placing = false, DATA = null;
+  var MKIND = { add: 'New business', fix: 'Correction', closed: 'Closed', empty: 'Empty storefront', note: 'Note' };
+  var CATS = { food: 'Food and drink', shop: 'Shop', service: 'Service', community: 'Community' };
+  var COLOR = { add: '#1F6FB2', fix: '#7a5a00', closed: '#555', empty: '#C8102E', note: '#12233F' };
+  // Through the campaign server, which holds the map service's key.
+  function mapi(path, body) { return api(path.replace(/^\/api\/review/, '/api/office/map'), body ? 'POST' : 'GET', body); }
+  var mapErr = '';
+  async function mapCountsLoad() {
+    try { var d = await mapi('/api/review?status=pending'); mapCounts = d.counts; badge('b-map', d.counts.pending); mapErr = ''; return d.counts; }
+    catch (e) { if (e.message === 'locked') throw e; mapErr = e.message; return null; }
+  }
+  async function mapView() {
+    var c = await mapCountsLoad();
+    if (!c) { $('mp-down').textContent = 'The map reports could not be loaded. ' + mapErr; $('mp-down').hidden = false; $('mp-app').hidden = true; $('mp-add').hidden = true; return; }
+    $('mp-down').hidden = true; $('mp-app').hidden = false; $('mp-add').hidden = false;
+    if (!DATA) DATA = await fetch('corridor-map/data.json').then(function (r) { return r.json(); }).catch(function () { return { places: [], boundary: [] }; });
+    if (!lmap) {
+      lmap = L.map('mp-map', { zoomControl: true }).setView([42.912, -78.893], 14);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(lmap);
+      lmap.attributionControl.setPrefix(false);
+      if (DATA.boundary && DATA.boundary.length) { var b = L.polygon(DATA.boundary, { color: '#1F6FB2', weight: 3, fill: false, interactive: false }).addTo(lmap); lmap.fitBounds(b.getBounds(), { padding: [10, 10] }); }
+      layer = L.layerGroup().addTo(lmap);
+      lmap.on('click', function (e) { if (placing) setPin(e.latlng); });
+    }
+    setTimeout(function () { lmap.invalidateSize(); }, 50);
+    await mpLoad();
+  }
+  async function mpLoad() {
+    var d = await mapi('/api/review?status=' + mpSt);
+    REPORTS = d.reports; mapCounts = d.counts; badge('b-map', d.counts.pending);
+    ['pending', 'approved', 'rejected'].forEach(function (s) { $('mp-n-' + s).textContent = '(' + (d.counts[s] || 0) + ')'; });
+    mpList(); mpPins();
+  }
+  $('mp-tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; mpSt = b.dataset.st;
+    [].forEach.call(this.children, function (x) { x.setAttribute('aria-selected', String(x === b)); });
+    closeCard(); mpLoad().catch(mErr);
+  });
+  var placeName = function (id) { var p = DATA && DATA.places.find(function (x) { return x.id === id; }); return p ? p.name : id; };
+  var title = function (r) { return r.name || (r.place_id ? placeName(r.place_id) : '') || r.address || MKIND[r.kind]; };
+  function mpList() {
+    $('mp-list').innerHTML = REPORTS.map(function (r) {
+      return '<div class="mp-item" tabindex="0" data-id="' + r.id + '" aria-current="' + (!!cur && String(cur.id) === String(r.id)) + '"><div><span class="tag" style="background:' + COLOR[r.kind] + ';color:#fff">' + MKIND[r.kind] + '</span>' +
+        (r.review_note === 'Added by the campaign' ? '<span class="tag">Added by you</span>' : '') + '</div><b>' + esc(title(r)) + '</b>' +
+        (r.note ? '<p>' + esc(r.note.length > 160 ? r.note.slice(0, 160) + '…' : r.note) + '</p>' : '') +
+        '<span class="meta">' + esc(ago(r.created_at)) + (r.contact_name || r.contact ? ' · from ' + esc(r.contact_name || r.contact) : '') + '</span></div>';
+    }).join('') || '<p class="empty">' + { pending: 'Nothing waiting. New reports from the map land here.', approved: 'Nothing approved yet.', rejected: 'Nothing turned down.' }[mpSt] + '</p>';
+  }
+  function icon(kind, big) { var s = big ? 24 : 16; return L.divIcon({ className: '', html: '<div class="pin" style="width:' + s + 'px;height:' + s + 'px;background:' + COLOR[kind] + '"></div>', iconSize: [s, s], iconAnchor: [s / 2, s / 2] }); }
+  function mpPins() {
+    layer.clearLayers();
+    REPORTS.forEach(function (r) {
+      L.marker([r.lat, r.lon], { icon: icon(r.kind, !!cur && String(cur.id) === String(r.id)), keyboard: false }).on('click', function () { pick(r.id); }).addTo(layer);
+    });
+  }
+  function mErr(e) { if (e.message !== 'locked') alert(e.message); }
+  $('mp-list').addEventListener('click', function (e) { var it = e.target.closest('[data-id]'); if (it) pick(it.dataset.id); });
+  $('mp-list').addEventListener('keydown', function (e) { var it = e.target.closest('[data-id]'); if (it && e.key === 'Enter') pick(it.dataset.id); });
+
+  function closeCard() { $('mp-card').hidden = true; $('mp-hint').hidden = true; placing = false; if (pinMark) { lmap.removeLayer(pinMark); pinMark = null; } cur = null; if (lmap) { mpList(); mpPins(); } }
+  function setPin(ll) {
+    if (pinMark) pinMark.setLatLng(ll);
+    else { pinMark = L.marker(ll, { draggable: true, icon: icon(($('mf') && $('mf').kind.value) || 'add', true), zIndexOffset: 1000 }).addTo(lmap); }
+    $('mp-hint').textContent = 'Drag the pin to fine-tune it';
+  }
+  function fields(r) {
+    var isFix = r.kind === 'fix' || r.kind === 'closed';
+    return (r.kind === 'add' || r.kind === 'fix' || !r.id ? '<label data-nm>Business name <input type="text" name="name" value="' + esc(r.name) + '"></label>' : '') +
+      (r.kind === 'add' || r.kind === 'fix' || !r.id ? '<div class="row" data-cat><label>Kind <select name="cat"><option value="">—</option>' + Object.keys(CATS).map(function (k) { return '<option value="' + k + '"' + (k === r.cat ? ' selected' : '') + '>' + CATS[k] + '</option>'; }).join('') + '</select></label>' +
+        '<label>Type <input type="text" name="type_label" value="' + esc(r.type_label) + '" placeholder="Bakery, barber"></label></div>' : '') +
+      '<label>Address or cross streets <input type="text" name="address" value="' + esc(r.address) + '"></label>' +
+      '<label>' + (isFix ? 'What should change' : 'Note shown on the map') + ' <span class="opt">optional</span><textarea name="note" rows="3">' + esc(r.note) + '</textarea></label>';
+  }
+  function pick(id) {
+    var r = REPORTS.find(function (x) { return String(x.id) === String(id); }); if (!r) return;
+    if (pinMark) { lmap.removeLayer(pinMark); pinMark = null; } placing = false;
+    cur = r; mpList(); mpPins(); lmap.setView([r.lat, r.lon], Math.max(lmap.getZoom(), 17));
+    var h = '<div style="display:flex;justify-content:space-between;gap:8px"><span class="tag" style="background:' + COLOR[r.kind] + ';color:#fff">' + MKIND[r.kind] + '</span><button class="x" type="button" data-close aria-label="Close">×</button></div>' +
+      '<h3 style="font-size:20px">' + esc(title(r)) + '</h3>' +
+      (r.place_id ? '<p class="fine">About the listing: <b>' + esc(placeName(r.place_id)) + '</b></p>' : '') +
+      (r.contact_name || r.contact ? '<p class="fine">Sent by ' + esc([r.contact_name, r.contact].filter(Boolean).join(', ')) + ' · never shown on the map</p>' : '<p class="fine">Sent ' + esc(ago(r.created_at)) + ', no contact left</p>') +
+      '<form id="rf" class="form">' + fields(r) +
+      '<label>Review note <span class="opt">for the campaign only</span><input type="text" name="review_note" value="' + esc(r.review_note) + '"></label>' +
+      '<p class="fine" id="rf-moved"></p>' +
+      '<div class="acts">' + (r.status !== 'approved' ? '<button class="btn red" type="submit" data-st="approved">Approve</button>' : '<button class="btn red" type="submit" data-st="approved">Save</button>') +
+      (r.status !== 'rejected' ? '<button class="btn" type="submit" data-st="rejected">' + (r.status === 'approved' ? 'Take off the map' : 'Turn down') + '</button>' : '') +
+      (r.status !== 'pending' && r.review_note !== 'Added by the campaign' ? '<button class="btn quiet" type="submit" data-st="pending">Back to waiting</button>' : '') +
+      '<button class="btn quiet" type="button" id="rf-move">Move the pin</button></div><span class="msg" id="rf-msg"></span></form>';
+    $('mp-card').innerHTML = h; $('mp-card').hidden = false;
+    $('mp-card').querySelector('[data-close]').addEventListener('click', closeCard);
+    $('rf-move').addEventListener('click', function () {
+      layer.clearLayers(); placing = true; setPin(L.latLng(r.lat, r.lon)); $('mp-hint').textContent = 'Drag the pin, or click the map where it belongs'; $('mp-hint').hidden = false;
+      $('rf-moved').textContent = 'The new spot is saved with Approve or Save.';
+    });
+    var which = 'approved';
+    $('rf').addEventListener('click', function (e) { var b = e.target.closest('[data-st]'); if (b) which = b.dataset.st; });
+    $('rf').addEventListener('submit', async function (e) {
+      e.preventDefault(); var f = this, b = { status: which, review_note: f.review_note.value, address: f.address.value, note: f.note.value };
+      if (f.name) b.name = f.name.value; if (f.cat) { b.cat = f.cat.value; b.type_label = f.type_label.value; }
+      if (pinMark) { var ll = pinMark.getLatLng(); b.lat = ll.lat; b.lon = ll.lng; }
+      try { await mapi('/api/review/' + r.id, b); closeCard(); await mpLoad(); } catch (x) { if (x.message !== 'locked') $('rf-msg').textContent = x.message; }
+    });
+  }
+  $('mp-add').addEventListener('click', function () {
+    if (!lmap) return;
+    if (pinMark) { lmap.removeLayer(pinMark); pinMark = null; } cur = null; mpList(); mpPins();
+    placing = true;
+    var h = '<div style="display:flex;justify-content:space-between;gap:8px"><h3 style="font-size:20px">Add to the map</h3><button class="x" type="button" data-close aria-label="Close">×</button></div>' +
+      '<p class="fine">Click the map where it goes. It goes up right away, marked as added by the campaign.</p>' +
+      '<form id="mf" class="form"><label>What is it <select name="kind"><option value="add">A business</option><option value="empty">An empty storefront</option><option value="note">A note about a spot</option></select></label>' +
+      fields({ kind: 'add', name: '', cat: '', type_label: '', address: '', note: '' }) +
+      '<div class="acts"><button class="btn red" type="submit">Put it on the map</button><span class="msg" id="mf-msg"></span></div></form>';
+    $('mp-card').innerHTML = h; $('mp-card').hidden = false; $('mp-hint').textContent = 'Click the map where it goes'; $('mp-hint').hidden = false;
+    $('mp-card').querySelector('[data-close]').addEventListener('click', closeCard);
+    var f = $('mf');
+    function shape() { var k = f.kind.value; f.querySelector('[data-nm]').hidden = k !== 'add'; f.querySelector('[data-cat]').hidden = k !== 'add'; if (pinMark) pinMark.setIcon(icon(k, true)); }
+    f.kind.addEventListener('change', shape); shape();
+    f.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (!pinMark) { $('mf-msg').textContent = 'Click the map to place the pin first.'; return; }
+      var ll = pinMark.getLatLng(), k = f.kind.value;
+      var b = { kind: k, lat: ll.lat, lon: ll.lng, address: f.address.value, note: f.note.value };
+      if (k === 'add') { b.name = f.name.value; b.cat = f.cat.value; b.type_label = f.type_label.value; }
+      try {
+        await mapi('/api/review/new', b); closeCard();
+        mpSt = 'approved'; [].forEach.call($('mp-tabs').children, function (x) { x.setAttribute('aria-selected', String(x.dataset.st === 'approved')); });
+        await mpLoad();
+      } catch (x) { if (x.message !== 'locked') $('mf-msg').textContent = x.message; }
+    });
+  });
+
+  open();
+})();
+</script>
+</body>
+</html>

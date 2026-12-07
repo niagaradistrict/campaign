@@ -1,0 +1,9 @@
+{
+  "name": "westsidebuffalo-map",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reports service for the West Side Buffalo corridor map",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "pg": "^8.11.0" }
+}

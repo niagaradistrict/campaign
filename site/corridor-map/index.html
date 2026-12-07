@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>West Side Buffalo: map the business corridors</title>
+<meta name="robots" content="noindex">
+<script>if (/[?&]embed\b/.test(location.search)) document.documentElement.classList.add("embed");</script>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+:root { --blue: #1F6FB2; --red: #C8102E; --red-dark: #a50d26; --cream: #FBF8F1; --navy: #12233F; --muted: #4c5a72; --line: #e4ded0;
+  --serif: Georgia, "Times New Roman", serif; --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #fff; color: var(--navy); font: 16px/1.55 var(--sans); }
+h1, h2, h3 { font-family: var(--serif); line-height: 1.15; margin: 0; }
+a { color: var(--blue); }
+button { font: inherit; color: inherit; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 24px; border-bottom: 1px solid var(--line); }
+.brand { font: 700 21px var(--serif); color: var(--navy); text-decoration: none; }
+.brand em { font-weight: 400; }
+.top span { font-size: 14px; color: var(--muted); }
+.intro { max-width: 1240px; margin: 0 auto; padding: 34px 24px 22px; }
+.intro h1 { font-size: clamp(30px, 4.4vw, 44px); max-width: 20em; }
+.intro p { max-width: 44em; margin: 14px 0 0; font-size: 18px; color: var(--muted); }
+.intro-act { display: none; margin-top: 16px !important; }
+.btn { display: inline-block; border: 0; border-radius: 6px; padding: 11px 20px; font: 600 15px var(--sans); cursor: pointer; text-decoration: none; }
+.btn-red { background: var(--red); color: #fff; }
+.btn-red:hover { background: var(--red-dark); }
+.btn-line { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); padding: 9.5px 18px; }
+.btn[disabled] { opacity: .5; cursor: default; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.work { max-width: 1240px; margin: 0 auto; padding: 0 24px 56px; display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 28px; align-items: start; }
+.mapbox { position: relative; }
+#map { height: min(76vh, 760px); min-height: 460px; border: 1px solid var(--navy); background: #eee; z-index: 0; }
+.hint { position: absolute; z-index: 500; left: 50%; top: 12px; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 14px; font-weight: 600; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.hint[hidden] { display: none; }
+#map.placing { cursor: crosshair; }
+.credit { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+
+.views { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 -10px; }
+.views button { font: 600 15px var(--sans); color: var(--navy); background: #fff; border: 1.5px solid var(--navy); border-radius: 999px; padding: 9px 18px; cursor: pointer; }
+.views button:hover { background: var(--cream); }
+.views button[aria-selected=true] { background: var(--navy); color: #fff; }
+.flt { margin-top: 20px; display: grid; gap: 8px; }
+.flt-h { margin: 10px 0 0 !important; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.flt-h:first-child { margin-top: 0 !important; }
+.flt-tip { margin: 0 !important; font-size: 13px; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips button { display: inline-flex; align-items: center; gap: 7px; border: 1.5px solid var(--navy); background: #fff; border-radius: 999px; padding: 5px 11px 5px 9px; font: 600 13.5px var(--sans); cursor: pointer; }
+.chips button small { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+.chips button i { width: 10px; height: 10px; border-radius: 50%; display: block; flex: none; }
+.chips button i.sq { border-radius: 0; background: #fff; border: 2.5px solid var(--red); }
+.chips button i.nt { border-radius: 2px; background: var(--blue); transform: rotate(45deg); width: 9px; height: 9px; }
+.chips button[aria-pressed=false] { border-color: #c9cfd9; color: #8a93a3; background: #f6f7f9; }
+.chips button[aria-pressed=false] i { opacity: .3; }
+.flt-sel { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 4px; }
+.flt-sel select { font-size: 15px; padding: 8px 10px; }
+.flt-n { margin: 6px 0 0 !important; font-size: 14px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--blue); text-decoration: underline; cursor: pointer; font-size: 14px; }
+.panel { border-top: 2px solid var(--navy); padding-top: 18px; }
+.panel h2 { font-size: 24px; }
+.panel p { margin: 10px 0 0; }
+.panel .lead { color: var(--muted); }
+.acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.cors { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.cors li { border-bottom: 1px solid var(--line); }
+.cors button { display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 10px 2px; background: none; border: 0; text-align: left; cursor: pointer; }
+.cors button[aria-pressed=false] { color: #8a93a3; }
+.cors button[aria-pressed=false] i { opacity: .25; }
+.cors .all i { background: repeating-linear-gradient(90deg, #9AA3AE 0 3px, transparent 3px 5px); }
+.cors i { display: block; width: 14px; height: 5px; border-radius: 2px; }
+.cors small { color: var(--muted); font-size: 13px; font-weight: 400; }
+.key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 16px 0 0; padding: 0; list-style: none; font-size: 13px; color: var(--muted); }
+.key span { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.key .sq { border-radius: 0; background: #fff; border: 2.5px solid var(--red); }
+.key .nt { border-radius: 2px; background: var(--blue); transform: rotate(45deg); }
+.lay { margin: 20px 0 0; padding: 0; border: 0; }
+.lay legend { font: 700 17px var(--serif); padding: 0; margin-bottom: 4px; }
+.lay label { display: grid; grid-template-columns: 18px 12px minmax(0, 1fr) auto; gap: 9px; align-items: center; font-weight: 400; font-size: 15px; padding: 7px 2px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.lay label i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+.lay label small { color: var(--muted); font-size: 13px; }
+.lay input { accent-color: var(--blue); margin: 0; width: 16px; height: 16px; }
+.gc { background: var(--cream); border-left: 4px solid var(--red); padding: 12px 14px; margin-top: 12px; font-size: 14px; }
+.gc b.t { display: block; font-size: 15px; }
+.gc .line { display: flex; gap: 6px; margin: 8px 0; }
+.gc .line button { flex: 1; border: 1.5px solid var(--navy); background: #fff; border-radius: 5px; padding: 6px 4px; font: 600 13px var(--sans); cursor: pointer; }
+.gc .line button[aria-pressed=true] { background: var(--navy); color: #fff; }
+.gc p { margin: 6px 0 0; }
+.gc .fine { margin-top: 8px; }
+.key2 { margin-top: 10px; }
+.lotkey { background: var(--cream); border-left: 4px solid #C8102E; padding: 12px 14px; margin-top: 12px; font-size: 14px; }
+.lotkey b.t { display: block; font-size: 15px; }
+.pop-k { margin: 8px 0 0 !important; font-size: 12px !important; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.pop-list { margin: 4px 0 0; padding-left: 16px; font-size: 13.5px; }
+.pop-list li { margin: 3px 0; } .pop-list span { color: var(--muted); font-size: 12.5px; }
+.pop-fine { font-size: 12px !important; color: var(--muted); }
+.key2 .ring { background: #fff; border: 2px solid #9AA3AE; }
+.steps { margin: 22px 0 0; padding: 0 0 0 20px; font-size: 15px; color: var(--muted); }
+.steps li { margin-top: 6px; }
+
+form { display: grid; gap: 14px; margin-top: 16px; }
+label { display: grid; gap: 5px; font-size: 14px; font-weight: 600; }
+label .opt { font-weight: 400; color: var(--muted); }
+input[type=text], input[type=email], select, textarea { font: 16px var(--sans); padding: 10px 11px; border: 1px solid #b9c1cf; border-radius: 6px; color: var(--navy); width: 100%; background: #fff; }
+textarea { resize: vertical; }
+/* Fields draw their focus ring inside the box: the page-wide ring sits outside it,
+   and inside the campaign site's frame the panel's edge clipped that off. */
+input[type=text]:focus-visible, input[type=email]:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-color: var(--blue); box-shadow: inset 0 0 0 2px var(--blue); }
+.kinds { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; }
+.kinds legend { font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 6px; }
+.kinds label { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 15px; padding: 10px 12px; border: 1px solid #b9c1cf; border-radius: 6px; cursor: pointer; }
+.kinds label b { display: block; }
+.kinds label small { color: var(--muted); }
+.kinds input { margin-top: 4px; accent-color: var(--blue); }
+.kinds label:has(input:checked) { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); }
+.about { background: var(--cream); border-left: 4px solid var(--blue); padding: 10px 14px; font-size: 15px; }
+.about b { display: block; }
+.fine { font-size: 13px; color: var(--muted); margin: 0; }
+.err { color: var(--red); font-weight: 600; font-size: 14px; margin: 0; }
+.hp { position: absolute; left: -9999px; }
+.done { background: var(--cream); border-left: 4px solid var(--red); padding: 14px 16px; margin-top: 16px; }
+.done h3 { font-size: 20px; }
+[hidden] { display: none !important; }
+/* Embed mode (?embed=1): the map and panel only, for showing inside another page. */
+.embed .top, .embed footer, .embed .intro h1, .embed .intro > p:not(.intro-act) { display: none; }
+.embed .intro { padding: 0; max-width: none; }
+.embed .intro-act { margin: 0 0 12px !important; }
+.embed .work { padding: 0 0 4px; max-width: none; }
+.embed .credit { display: none; }
+.embed #map { height: 640px; }
+
+.leaflet-popup-content { font: 15px/1.45 var(--sans); color: var(--navy); margin: 14px 16px; }
+.leaflet-popup-content h3 { font-size: 18px; }
+.leaflet-popup-content p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.pop-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.pop-acts button { border: 1.5px solid var(--navy); background: #fff; border-radius: 5px; padding: 5px 10px; font: 600 13px var(--sans); cursor: pointer; }
+.pop-flag { color: var(--red) !important; font-weight: 600; }
+.mk-empty { width: 14px; height: 14px; background: #fff; border: 3px solid var(--red); box-shadow: 0 0 0 1.5px #fff; }
+.mk-note { width: 12px; height: 12px; background: var(--blue); border: 2px solid #fff; transform: rotate(45deg); box-shadow: 0 0 2px rgba(0,0,0,.5); }
+.mk-pin { width: 22px; height: 22px; border-radius: 50%; background: var(--red); border: 3px solid #fff; box-shadow: 0 1px 6px rgba(0,0,0,.5); }
+
+footer { background: var(--navy); color: var(--cream); border-top: 12px solid var(--red); padding: 30px 24px; font-size: 14px; }
+footer div { max-width: 1240px; margin: 0 auto; display: grid; gap: 8px; }
+footer a { color: var(--cream); }
+footer p { margin: 0; }
+
+@media (max-width: 900px) {
+  .top { padding: 10px 16px; } .top span { display: none; }
+  .intro-act { display: block; } #p-home .acts { display: none; }
+  .embed #map { height: 460px; }
+  .intro { padding: 24px 16px 16px; } .intro p { font-size: 17px; }
+  .work { grid-template-columns: minmax(0, 1fr); padding: 0 16px 40px; gap: 20px; }
+  #map { height: 62vh; min-height: 380px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">West Side <em>Buffalo</em></a>
+  <span>Business corridor map</span>
+</header>
+
+<section class="intro">
+  <h1>Help map the West Side's business corridors</h1>
+  <p>This map shows the businesses and community places on six business corridors in Buffalo's Niagara District. It started from OpenStreetMap and has not been checked on foot. If you know these blocks, add what is missing and mark what is wrong, closed or empty.</p>
+  <p class="intro-act"><button class="btn btn-red" type="button" id="b-add2">Add to the map</button></p>
+</section>
+
+<section class="work">
+  <nav class="views" id="views" role="tablist" aria-label="Choose what the map shows">
+    <button type="button" role="tab" data-v="corridors" aria-selected="true">Business corridors</button>
+    <button type="button" role="tab" data-v="land" aria-selected="false">Land trust</button>
+    <button type="button" role="tab" data-v="goodcause" aria-selected="false">Good cause</button>
+  </nav>
+  <div class="mapbox">
+    <div id="map" role="application" aria-label="Map of business corridors on Buffalo's West Side"></div>
+    <p class="hint" id="hint" hidden>Tap the spot on the map</p>
+    <p class="credit">Map data &copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors. Being listed is not an endorsement.</p>
+  </div>
+
+  <aside class="panel" aria-live="polite">
+    <!-- Start: what the map shows and how to add to it -->
+    <div id="p-home">
+    <div id="v-corridors" class="view">
+      <h2>What do you know?</h2>
+      <p class="lead">Tap a dot to correct a listing, or add something new.</p>
+      <div class="acts"><button class="btn btn-red" type="button" id="b-add">Add to the map</button></div>
+      <div class="flt" id="cor-flt">
+        <p class="flt-h">Business corridor</p>
+        <ul class="cors" id="cors" aria-label="Business corridors"></ul>
+        <p class="flt-h">Type of business</p>
+        <div class="chips" id="cats" role="group" aria-label="Type of business"></div>
+        <p class="flt-tip">Tap one to show only it, then tap others to add them.</p>
+        <p class="flt-n"><span id="cor-n"></span><button type="button" class="linkbtn" id="cor-reset" hidden>Show everything</button></p>
+      </div>
+      <ol class="steps">
+        <li>Tap a dot, or tap <b>Add to the map</b> and then the spot.</li>
+        <li>Say what is there.</li>
+        <li>Someone checks it, and then it shows on the map.</li>
+      </ol>
+    </div>
+
+    <!-- Land trust: vacant lots by owner -->
+    <div id="v-land" class="view" hidden>
+      <h2>Land for a West Side land trust</h2>
+      <p class="lead">Every vacant lot in the district, colored by who owns it. The City's lots are the ones a pause on city sales would hold for a community land trust. Tap a lot for its owner and any permits.</p>
+      <div class="flt" id="lot-flt">
+        <p class="flt-h">Owner</p>
+        <div class="chips" id="lot-own" role="group" aria-label="Owner"></div>
+        <label class="flt-sel">Owner by name <select id="lot-who"></select></label>
+        <p class="flt-h">Permits</p>
+        <label class="flt-sel">Building permits on the lot <select id="lot-pmt"></select></label>
+        <p class="flt-n"><span id="lot-n"></span><button type="button" class="linkbtn" id="lot-reset" hidden>Show every lot</button></p>
+      </div>
+      <fieldset class="lay" id="lay-land">
+        <legend>Also show</legend>
+        <label><input type="checkbox" data-l="orgs"><i style="background:#0F8B8D;border-radius:2px"></i><span>Homes held by nonprofits and public bodies</span><small id="n-orgs"></small></label>
+        <label><input type="checkbox" data-l="plan"><i style="background:#fff;border:3px solid #1F6FB2"></i><span>New units with permits since 2023</span><small id="n-plan"></small></label>
+      </fieldset>
+      <p class="fine">From the City of Buffalo's 2026 assessment roll and building permits. Private owners who are people are not named. Proposals without a permit, such as Homestead Plan applications, are not in the city's open data.</p>
+    </div>
+
+    <!-- Good cause: rentals by whether the law would likely cover them -->
+    <div id="v-goodcause" class="view" hidden>
+      <h2>Who would good cause cover?</h2>
+      <p class="lead">Every rental property in the district. The law counts every unit a landlord owns anywhere in New York State, so a landlord who does not live in the property, or even in the city, cannot put tenants out without a reason or raise the rent by any amount. Buffalo also sets how small a landlord must be to skip it.</p>
+      <div class="gc" id="gc">
+        <b class="t">Small-landlord line</b>
+        <span>Landlords at or under it are exempt.</span>
+        <div class="line" id="gc-line" role="group" aria-label="Small landlord line">
+          <button type="button" data-n="1" aria-pressed="false">1 unit</button>
+          <button type="button" data-n="3" aria-pressed="true">3 units</button>
+          <button type="button" data-n="10" aria-pressed="false">10 units</button>
+        </div>
+        <p id="gc-sum"></p>
+        <ul class="key key2">
+          <li><span style="background:#C8102E"></span>Likely covered</li>
+          <li><span style="background:#9AA3AE"></span>Likely exempt, small landlord</li>
+          <li><span class="ring"></span>Likely exempt, owner lives there</li>
+        </ul>
+      </div>
+      <p class="fine">An estimate from the 2026 city roll and the 2025 rolls for the rest of the state. Landlords are linked by name and mailing address, so companies at different addresses are counted apart, New York City is not in the state's records, and apartment properties outside Buffalo are counted as 4 units; all three make the covered totals run low. Subsidized, condo and high-rent units are exempt and cannot be seen on the rolls. One-family houses the owner lives in are left out.</p>
+    </div>
+    </div><!-- /p-home -->
+
+    <!-- Form: one form for every kind of report -->
+    <div id="p-form" hidden>
+      <h2 id="f-title">Add to the map</h2>
+      <p class="about" id="f-about" hidden></p>
+      <form id="form" novalidate>
+        <p class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
+        <fieldset class="kinds" id="f-kinds">
+          <legend>What is at this spot?</legend>
+          <label><input type="radio" name="kind" value="add" checked><span><b>A business or place that is missing</b><small>It is open and not on the map.</small></span></label>
+          <label><input type="radio" name="kind" value="empty"><span><b>An empty storefront or building</b><small>Nothing is operating there.</small></span></label>
+          <label><input type="radio" name="kind" value="note"><span><b>Something else about this spot</b><small>A broken light, a bad crossing, an idea.</small></span></label>
+        </fieldset>
+        <label id="f-name">Name of the business <input type="text" name="name" maxlength="120" autocomplete="off"></label>
+        <label id="f-cat">What kind of place is it?
+          <select name="cat"><option value="">Choose one</option><option value="food">Food and drink</option><option value="shop">Shop</option><option value="service">Service</option><option value="community">Community or nonprofit</option></select></label>
+        <label id="f-type"><span>In a word or two <span class="opt">optional</span></span> <input type="text" name="type_label" maxlength="60" placeholder="Bakery, barber, church"></label>
+        <label id="f-addr"><span>Address or cross streets <span class="opt">optional</span></span> <input type="text" name="address" maxlength="160" autocomplete="off"></label>
+        <label id="f-note"><span id="f-note-l">Anything else</span> <textarea name="note" rows="3" maxlength="1000"></textarea></label>
+        <label><span>Your name <span class="opt">optional</span></span> <input type="text" name="contact_name" maxlength="120" autocomplete="name"></label>
+        <label><span>Email or phone <span class="opt">optional</span></span> <input type="text" name="contact" maxlength="200" autocomplete="email"></label>
+        <p class="fine">Your name and contact are never shown on the map. They are used only if someone needs to ask you about this report. Reports are held by the campaign and read by the people who review them. Once approved, what you wrote about the spot is public.</p>
+        <p class="err" id="f-err" hidden></p>
+        <div class="acts"><button class="btn btn-red" type="submit" id="f-send">Send</button><button class="btn btn-line" type="button" id="f-cancel">Cancel</button></div>
+      </form>
+    </div>
+
+    <div id="p-done" hidden>
+      <div class="done"><h3>Thank you.</h3><p>Your report is in. It will show on the map after someone checks it.</p></div>
+      <div class="acts"><button class="btn btn-red" type="button" id="d-more">Add another</button><button class="btn btn-line" type="button" id="d-back">Back to the map</button></div>
+    </div>
+  </aside>
+</section>
+
+<footer><div>
+  <p><b>West Side Buffalo</b> is a map of the Niagara District's business corridors, built with the people who live and work on them.</p>
+  <p>Questions or corrections: <a href="mailto:niagaradistrict@westside2027.com">niagaradistrict@westside2027.com</a></p>
+  <p>Paid for by West Side for Zayas</p>
+</div></footer>
+
+<script src="vendor/leaflet.js"></script>
+<script>
+(async function () {
+  var COL = { food: '#D9730D', shop: '#12233F', service: '#7A4FA3', community: '#2E7D4F' };
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
+
+  var data = await fetch('data.json').then(function (r) { return r.json(); });
+  var reports = [];
+  try { reports = (await fetch('/api/reports').then(function (r) { return r.ok ? r.json() : { reports: [] }; })).reports || []; } catch (e) {}
+
+  var map = L.map('map', { scrollWheelZoom: false, zoomSnap: .5 });
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+  map.attributionControl.setPrefix(false);
+  map.on('focus click', function () { map.scrollWheelZoom.enable(); });
+  var district = L.polygon(data.boundary, { color: '#1F6FB2', weight: 3, fill: false, interactive: false }).addTo(map);
+  var all = district.getBounds();
+  map.fitBounds(all, { padding: [10, 10] });
+
+  // Corridors, drawn as wide bands under the dots.
+  var corLayers = data.corridors.map(function (c) {
+    return L.polyline(c.lines, { color: c.color, weight: 12, opacity: .3, lineCap: 'round', interactive: false });
+  });
+  var corGroup = L.layerGroup(corLayers).addTo(map);
+
+  // Listings: the OpenStreetMap start, plus approved additions; approved fixes and closures applied on top.
+  var places = data.places.map(function (p) { return Object.assign({}, p); });
+  reports.filter(function (r) { return r.kind === 'add'; }).forEach(function (r) {
+    places.push({ id: 'r-' + r.id, name: r.name, cat: r.cat || 'shop', type: r.type_label, lat: r.lat, lon: r.lon, corridor: nearest(r.lat, r.lon), added: true });
+  });
+  var byId = {}; places.forEach(function (p) { byId[p.id] = p; });
+  reports.forEach(function (r) {
+    var p = byId[r.place_id]; if (!p) return;
+    if (r.kind === 'closed') p.closed = true;
+    if (r.kind === 'fix') { if (r.name) p.name = r.name; if (r.type_label) p.type = r.type_label; if (r.cat) p.cat = r.cat; }
+  });
+
+  function nearest(lat, lon) {
+    var best = -1, bd = 45;                                  // metres
+    data.corridors.forEach(function (c, i) {
+      c.lines.forEach(function (l) { for (var k = 0; k < l.length; k++) { var d = map.distance([lat, lon], l[k]); if (d < bd) { bd = d; best = i; } } });
+    });
+    return best;
+  }
+
+  var dots = L.layerGroup().addTo(map);
+  places.forEach(function (p) {
+    var m = L.circleMarker([p.lat, p.lon], { radius: 6, color: '#fff', weight: 1.5, fillColor: p.closed ? '#9AA3AE' : (COL[p.cat] || '#12233F'), fillOpacity: 1 });
+    m.bindPopup(function () {
+      var cor = p.corridor >= 0 ? data.corridors[p.corridor].name : '';
+      return '<h3>' + esc(p.name) + '</h3><p>' + esc([p.type, cor].filter(Boolean).join(' · ')) + '</p>' +
+        (p.closed ? '<p class="pop-flag">Reported closed</p>' : '') +
+        '<div class="pop-acts"><button type="button" data-act="fix" data-id="' + esc(p.id) + '">Details are wrong</button>' +
+        (p.closed ? '' : '<button type="button" data-act="closed" data-id="' + esc(p.id) + '">It has closed</button>') + '</div>';
+    });
+    m.addTo(dots); p.marker = m;
+  });
+  function icon(cls, size) { return L.divIcon({ className: '', html: '<div class="' + cls + '"></div>', iconSize: [size, size], iconAnchor: [size / 2, size / 2] }); }
+  var repLayer = L.layerGroup().addTo(map);
+  var empties = reports.filter(function (r) { return r.kind === 'empty'; });
+  empties.forEach(function (r) {
+    var m = L.marker([r.lat, r.lon], { icon: icon('mk-empty', 20) }); m.kind = 'empty'; m.corridor = nearest(r.lat, r.lon); m.addTo(repLayer);
+    m.bindPopup('<h3>Empty storefront</h3><p>' + esc(r.address) + '</p>' + (r.note ? '<p>' + esc(r.note) + '</p>' : ''));
+  });
+  reports.filter(function (r) { return r.kind === 'note'; }).forEach(function (r) {
+    var m = L.marker([r.lat, r.lon], { icon: icon('mk-note', 16) }); m.kind = 'note'; m.corridor = nearest(r.lat, r.lon); m.addTo(repLayer);
+    m.bindPopup('<h3>Note</h3><p>' + esc(r.address) + '</p><p>' + esc(r.note) + '</p>');
+  });
+
+  // ---- Filters for the corridors map: corridor, type of business, kind. ----
+  // Chips start all on. Tapping one while all are on shows only it; after that, taps add or remove.
+  function chipToggle(set, keys, k) {
+    if (set.size === keys.length) { set.clear(); set.add(k); }
+    else if (set.has(k)) { set.delete(k); if (!set.size) keys.forEach(function (x) { set.add(x); }); }
+    else set.add(k);
+  }
+  var corKeys = data.corridors.map(function (c, i) { return i; });
+  if (places.some(function (p) { return p.corridor < 0; })) corKeys.push(-1);
+  var catKeys = Object.keys(COL).concat(['empty', 'note']);
+  var fCor = new Set(corKeys), fCat = new Set(catKeys);
+  var repMarks = repLayer.getLayers();
+  var CATNAME = { food: 'Food and drink', shop: 'Shops', service: 'Services', community: 'Community', empty: 'Empty storefront', note: 'Note' };
+  function corName(i) { return i < 0 ? 'Elsewhere in the district' : data.corridors[i].name; }
+  $('cors').innerHTML = corKeys.map(function (i) {
+    var n = places.filter(function (p) { return p.corridor === i && !p.closed; }).length;
+    var e = repMarks.filter(function (m) { return m.kind === 'empty' && m.corridor === i; }).length;
+    return '<li' + (i < 0 ? ' class="all"' : '') + '><button type="button" aria-pressed="true" data-i="' + i + '"><i' + (i < 0 ? '' : ' style="background:' + data.corridors[i].color + '"') + '></i><span>' + esc(corName(i)) +
+      '</span><small>' + n + ' listed' + (e ? ', ' + e + ' empty' : '') + '</small></button></li>';
+  }).join('');
+  $('cats').innerHTML = catKeys.map(function (k) {
+    var n = k === 'empty' || k === 'note' ? repMarks.filter(function (m) { return m.kind === k; }).length : places.filter(function (p) { return p.cat === k && !p.closed; }).length;
+    var dot = k === 'empty' ? '<i class="sq"></i>' : k === 'note' ? '<i class="nt"></i>' : '<i style="background:' + COL[k] + '"></i>';
+    return '<button type="button" aria-pressed="true" data-k="' + k + '">' + dot + CATNAME[k] + ' <small>' + n + '</small></button>';
+  }).join('');
+  function placeOn(p) { return fCor.has(p.corridor) && fCat.has(p.cat); }
+  function applyCor(zoom) {
+    var shown = 0;
+    places.forEach(function (p) { var y = placeOn(p); if (y) shown++; y ? dots.addLayer(p.marker) : dots.removeLayer(p.marker); });
+    repMarks.forEach(function (m) { var y = fCat.has(m.kind) && fCor.has(m.corridor); y ? repLayer.addLayer(m) : repLayer.removeLayer(m); });
+    [].forEach.call($('cors').querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', String(fCor.has(Number(x.dataset.i)))); });
+    [].forEach.call($('cats').querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', String(fCat.has(x.dataset.k))); });
+    var allCor = fCor.size === corKeys.length;
+    corLayers.forEach(function (l, k) { l.setStyle({ opacity: allCor ? .3 : fCor.has(k) ? .5 : .08 }); });
+    var full = allCor && fCat.size === catKeys.length;
+    $('cor-n').textContent = full ? places.length + ' places listed' : 'Showing ' + shown + ' of ' + places.length + ' places';
+    $('cor-reset').hidden = full;
+    if (zoom) {
+      var b = null;
+      if (!allCor) corLayers.forEach(function (l, k) { if (fCor.has(k)) b = b ? b.extend(l.getBounds()) : L.latLngBounds(l.getBounds().getSouthWest(), l.getBounds().getNorthEast()); });
+      map.fitBounds(b && !fCor.has(-1) ? b : all, { padding: [30, 30] });
+    }
+  }
+  $('cors').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    chipToggle(fCor, corKeys, Number(b.dataset.i)); map.closePopup(); applyCor(true);
+  });
+  $('cats').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    chipToggle(fCat, catKeys, b.dataset.k); map.closePopup(); applyCor(false);
+  });
+  $('cor-reset').addEventListener('click', function () {
+    corKeys.forEach(function (x) { fCor.add(x); }); catKeys.forEach(function (x) { fCat.add(x); }); applyCor(true);
+  });
+  applyCor(false);
+
+  // ---- Housing and land layers, from public records. Loaded the first time one is switched on. ----
+  var H = null, HL = {}, line = 3, canvas = (map.createPane('housing').style.zIndex = 390, L.canvas({ padding: .3, pane: 'housing' }));
+  var num = function (n) { return n.toLocaleString('en-US'); };
+  var homes = function (n) { return n === 1 ? '1 unit' : n + ' units'; };
+  var rad = function () { var z = map.getZoom(); return z >= 17 ? 6 : z >= 16 ? 5 : z >= 15 ? 3.8 : 2.8; };
+  function rentStyle(b) {
+    var st = b[5];
+    if (st === 'owner') return { color: '#7b8594', weight: 1.2, fillColor: '#fff', fillOpacity: 1 };
+    var cov = typeof st === 'number' && st > line;
+    return { color: '#fff', weight: .6, fillColor: cov ? '#C8102E' : '#9AA3AE', fillOpacity: cov ? .95 : .85 };
+  }
+  function rentPop(b) {
+    var st = b[5], t = '<h3>' + esc(b[2]) + '</h3><p>' + homes(b[3]) + (b[6] ? ', with a storefront' : '') + (b[4] ? ' · built ' + b[4] : '') + '</p>';
+    if (st === 'new') return t + '<p><b>Likely exempt.</b> Built in 2009 or later.</p>';
+    if (st === 'owner') return t + '<p><b>Likely exempt.</b> The owner appears to live in the building.</p>';
+    return t + '<p><b>' + (st > line ? 'Likely covered' : 'Likely exempt') + '</b> at a line of ' + (line === 1 ? '1 unit' : line + ' units') +
+      '. The owner holds about ' + homes(st) + ' in New York State.</p>';
+  }
+  function gcSum() {
+    var bl = 0, hm = 0, all = 0;
+    H.buildings.forEach(function (b) { all += b[3]; if (typeof b[5] === 'number' && b[5] > line) { bl++; hm += b[3]; } });
+    $('gc-sum').innerHTML = 'At a line of ' + (line === 1 ? '1 unit' : line + ' units') + ': about <b>' + num(hm) + ' units</b> in ' + num(bl) + ' buildings likely covered, of ' + num(all) + ' units shown.';
+  }
+  var lotKeys = [], fOwn = new Set(), lotMarks = [], fWho = '', fPmt = '';
+  var ownKey = function (n) { return String(n || '').replace(/[\s.,]+$/, ''); };   // '84 Group Inc' and '84 Group Inc.' are one owner
+  function lotOn(r, skipWho) {
+    var k = r[5] === 'housingco' ? 'nonprofit' : (['city', 'landbank', 'nonprofit', 'public'].indexOf(r[5]) >= 0 ? r[5] : 'private');
+    if (!fOwn.has(k)) return false;
+    if (!skipWho && fWho && ownKey(r[6]) !== fWho) return false;
+    var p = r[9] || [];
+    if (fPmt === '+') return p.length > 0;
+    if (fPmt === '-') return p.length === 0;
+    if (fPmt.indexOf('t:') === 0) return p.some(function (x) { return x[1] === fPmt.slice(2); });
+    return true;
+  }
+  function lotFilter() {
+    var shown = 0;
+    lotMarks.forEach(function (m) { var y = lotOn(m.row); if (y) shown++; y ? HL.lots.addLayer(m) : HL.lots.removeLayer(m); });
+    // Named owners left under the other filters with two or more lots; people are never named.
+    var wc = {}; H.lots.forEach(function (r) { if (r[6] && lotOn(r, true)) { var w = ownKey(r[6]); wc[w] = (wc[w] || 0) + 1; } });
+    if (fWho && !wc[fWho]) { fWho = ''; return lotFilter(); }
+    $('lot-who').innerHTML = '<option value="">Any owner</option>' + Object.keys(wc).filter(function (w) { return wc[w] > 1 || w === fWho; })
+      .sort(function (a, b) { return wc[b] - wc[a] || a.localeCompare(b); })
+      .map(function (w) { return '<option value="' + esc(w) + '"' + (w === fWho ? ' selected' : '') + '>' + esc(w) + ' (' + wc[w] + ')</option>'; }).join('');
+    [].forEach.call($('lot-own').querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', String(fOwn.has(x.dataset.k))); });
+    var full = fOwn.size === lotKeys.length && !fWho && !fPmt;
+    $('lot-n').textContent = full ? num(H.lots.length) + ' vacant lots' : 'Showing ' + num(shown) + ' of ' + num(H.lots.length) + ' vacant lots';
+    $('lot-reset').hidden = full;
+  }
+  $('lot-own').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    chipToggle(fOwn, lotKeys, b.dataset.k); map.closePopup(); lotFilter();
+  });
+  $('lot-who').addEventListener('change', function () { fWho = this.value; map.closePopup(); lotFilter(); });
+  $('lot-pmt').addEventListener('change', function () { fPmt = this.value; map.closePopup(); lotFilter(); });
+  $('lot-reset').addEventListener('click', function () {
+    lotKeys.forEach(function (k) { fOwn.add(k); }); fWho = ''; fPmt = ''; $('lot-pmt').value = ''; lotFilter();
+  });
+  function build() {
+    var who = { city: 'Owned by the City of Buffalo', landbank: 'Owned by the land bank', nonprofit: 'Owned by a nonprofit', public: 'Publicly owned', private: 'Privately owned' };
+    var mk = function (rows, style, pop) {
+      var g = L.layerGroup();
+      rows.forEach(function (r) { var m = L.circleMarker([r[0], r[1]], Object.assign({ renderer: canvas, radius: rad() }, style(r))); m.bindPopup(function () { return pop(r); }); m.row = r; g.addLayer(m); });
+      return g;
+    };
+    // Vacant lots by owner: lat, lon, address, kind, size, who, owner, mailing city, owner's lots here, permits.
+    var LOT = { city: ['#C8102E', 'City of Buffalo'], landbank: ['#12233F', 'Land bank'], nonprofit: ['#0F8B8D', 'Nonprofit'],
+      housingco: ['#0F8B8D', 'Nonprofit'], public: ['#7A4FA3', 'Other public body'], private: ['#8A6D3B', 'Private owner'] };
+    var lotOwner = function (r) {
+      if (r[5] !== 'private') return '<b>' + esc(r[6] || who[r[5]]) + '</b>';
+      var t = r[6] ? '<b>' + esc(r[6]) + '</b>, a company' : '<b>A private individual</b> (people are not named on this map)';
+      if (r[7]) t += '<br>Mailing address in ' + esc(r[7]);
+      if (r[8] > 1) t += '<br>Owns ' + r[8] + ' vacant lots in the district';
+      return t;
+    };
+    var lotPermits = function (r) {
+      var p = r[9] || [];
+      if (!p.length) return '<p class="pop-fine">No building permits on this lot since 2021.</p>';
+      return '<p><b>Permits</b> (approved work)</p><ul class="pop-list">' + p.map(function (x) {
+        return '<li><b>' + esc(x[1]) + '</b>, ' + esc(x[0]) + (x[2] ? '<br><span>' + esc(x[2]) + '</span>' : '') + '</li>';
+      }).join('') + '</ul>';
+    };
+    HL.lots = mk(H.lots, function (r) { return { color: '#fff', weight: .6, fillColor: (LOT[r[5]] || LOT.private)[0], fillOpacity: .95 }; },
+      function (r) {
+        return '<h3>' + esc(r[2]) + '</h3><p>Vacant ' + esc(r[3]).toLowerCase() + (r[4] ? ' · ' + esc(r[4]) : '') + '</p>' +
+          '<p class="pop-k">Owner</p><p>' + lotOwner(r) + '</p>' + lotPermits(r) +
+          '<p class="pop-fine">Proposals without a permit, such as Homestead Plan applications or zoning cases, are not in the city\'s open data.</p>';
+      });
+    HL.rent = mk(H.buildings, rentStyle, rentPop);
+    HL.orgs = mk(H.orgs, function () { return { color: '#fff', weight: .8, fillColor: '#0F8B8D', fillOpacity: 1 }; },
+      function (r) { return '<h3>' + esc(r[2]) + '</h3><p>' + homes(r[3]) + (r[4] ? ' · built ' + r[4] : '') + '</p><p>' + esc(r[5]) + '</p>'; });
+    HL.plan = mk(H.planned, function () { return { color: '#1F6FB2', weight: 3, fillColor: '#fff', fillOpacity: 1 }; },
+      function (r) { return '<h3>' + esc(r[2]) + '</h3><p>Permit ' + esc(r[4]) + ' · adds ' + homes(r[3]) + '</p><p>' + esc(r[5]) + '</p>'; });
+    // Filters for the land map: owner type, owner by name (organizations and companies only), permits.
+    var lotKind = function (r) { return r[5] === 'housingco' ? 'nonprofit' : (LOT[r[5]] ? r[5] : 'private'); };
+    var lc = {}; H.lots.forEach(function (r) { var k = lotKind(r); lc[k] = (lc[k] || 0) + 1; });
+    lotKeys = ['city', 'landbank', 'nonprofit', 'public', 'private'].filter(function (k) { return lc[k]; });
+    fOwn = new Set(lotKeys);
+    $('lot-own').innerHTML = lotKeys.map(function (k) {
+      return '<button type="button" aria-pressed="true" data-k="' + k + '"><i style="background:' + LOT[k][0] + '"></i>' + LOT[k][1] + ' <small>' + num(lc[k]) + '</small></button>';
+    }).join('');
+    lotMarks = HL.lots.getLayers();
+    var pt = {}, withP = 0; H.lots.forEach(function (r) { var p = r[9] || []; if (p.length) withP++; var seen = {}; p.forEach(function (x) { if (!seen[x[1]]) { seen[x[1]] = 1; pt[x[1]] = (pt[x[1]] || 0) + 1; } }); });
+    $('lot-pmt').innerHTML = '<option value="">Any lot</option><option value="+">Has a permit since 2021 (' + withP + ')</option>' +
+      Object.keys(pt).sort(function (a, b) { return pt[b] - pt[a]; }).map(function (t) { return '<option value="t:' + esc(t) + '">\u2003' + esc(t) + ' (' + pt[t] + ')</option>'; }).join('') +
+      '<option value="-">No permits (' + (H.lots.length - withP) + ')</option>';
+    lotFilter();
+    $('n-orgs').textContent = num(H.orgs.length); $('n-plan').textContent = num(H.planned.length);
+    map.on('zoomend', function () { var r = rad(); lotMarks.forEach(function (m) { m.setRadius(r); }); Object.keys(HL).forEach(function (k) { if (map.hasLayer(HL[k])) HL[k].eachLayer(function (m) { m.setRadius(k === 'plan' ? r + 2 : r); }); }); });
+    gcSum();
+  }
+  // ---- Views: one issue at a time. Housing data loads the first time a housing view opens. ----
+  var VIEWS = {
+    corridors: { h1: "Help map the West Side's business corridors",
+      p: "This map shows the businesses and community places on six business corridors in Buffalo's Niagara District. It started from OpenStreetMap and has not been checked on foot. If you know these blocks, add what is missing and mark what is wrong, closed or empty." },
+    land: { h1: 'Vacant land on the West Side',
+      p: "Every vacant lot in Buffalo's Niagara District and who owns it, from the city's 2026 assessment roll, with any building permits on it. The City's lots are the ones that could be held for a community land trust." },
+    goodcause: { h1: 'Who good cause eviction would protect',
+      p: "Every rental property in Buffalo's Niagara District, and whether New York's good cause eviction law would likely cover it if Buffalo opts in. Change the small-landlord line to see the difference." },
+  };
+  var view = null, intro = { h1: document.querySelector('.intro h1'), p: document.querySelector('.intro > p:not(.intro-act)') };
+  async function setView(v, push) {
+    if (!VIEWS[v]) v = 'corridors';
+    if (v !== 'corridors' && !H) {
+      try { H = await fetch('housing.json').then(function (r) { return r.json(); }); build(); }
+      catch (x) { v = 'corridors'; }
+    }
+    view = v;
+    map.closePopup(); home();
+    [].forEach.call($('views').children, function (b) { b.setAttribute('aria-selected', String(b.dataset.v === v)); });
+    ['corridors', 'land', 'goodcause'].forEach(function (k) { $('v-' + k).hidden = k !== v; });
+    intro.h1.textContent = VIEWS[v].h1; intro.p.textContent = VIEWS[v].p;
+    $('map').setAttribute('aria-label', {corridors: "Map of business corridors on Buffalo's West Side", land: "Map of vacant lots in the Niagara District by owner", goodcause: "Map of rental properties in the Niagara District and good cause coverage"}[v]);
+    document.querySelector('.intro-act').style.visibility = v === 'corridors' ? '' : 'hidden';
+    var on = function (layer, yes) { if (!layer) return; yes ? layer.addTo(map) : map.removeLayer(layer); };
+    on(corGroup, v === 'corridors'); on(dots, v === 'corridors'); on(repLayer, v === 'corridors');
+    if (H) {
+      var r = rad();
+      ['lots', 'rent', 'orgs', 'plan'].forEach(function (k) { HL[k].eachLayer(function (m) { m.setRadius(k === 'plan' ? r + 2 : r); }); });
+      lotMarks.forEach(function (m) { m.setRadius(r); });
+      on(HL.lots, v === 'land'); on(HL.rent, v === 'goodcause');
+      on(HL.orgs, v === 'land' && document.querySelector('#lay-land [data-l=orgs]').checked);
+      on(HL.plan, v === 'land' && document.querySelector('#lay-land [data-l=plan]').checked);
+    }
+    if (push) { var u = new URL(location.href); v === 'corridors' ? u.searchParams.delete('view') : u.searchParams.set('view', v); history.replaceState(null, '', u); }
+  }
+  $('views').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b) setView(b.dataset.v, true); });
+  $('lay-land').addEventListener('change', function (ev) {
+    var k = ev.target.dataset.l; if (!k || !H) return;
+    ev.target.checked ? HL[k].addTo(map) : map.removeLayer(HL[k]);
+  });
+  $('gc-line').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    line = Number(b.dataset.n);
+    [].forEach.call($('gc-line').children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    HL.rent.eachLayer(function (m) { m.setStyle(rentStyle(m.row)); });
+    map.closePopup(); gcSum();
+  });
+
+  // ---- Reporting ----
+  var form = $('form'), pin = null, state = null;      // state: { kind, place } while the form is open
+  function show(which) { ['p-home', 'p-form', 'p-done'].forEach(function (id) { $(id).hidden = id !== which; }); }
+  function placing(on) { $('hint').hidden = !on; $('map').classList.toggle('placing', on); }
+  function clearPin() { if (pin) { map.removeLayer(pin); pin = null; } }
+  function fields() {
+    var kind = state.place ? state.kind : form.kind.value;
+    $('f-kinds').hidden = !!state.place;
+    $('f-name').hidden = !(kind === 'add' || kind === 'fix');
+    $('f-cat').hidden = $('f-type').hidden = !(kind === 'add' || kind === 'fix');
+    $('f-addr').hidden = !!state.place;
+    $('f-name').firstChild.textContent = kind === 'fix' ? 'Correct name ' : 'Name of the business ';
+    $('f-note-l').innerHTML = kind === 'fix' ? 'What is wrong?' : kind === 'closed' ? 'What do you know? <span class="opt">optional</span>' :
+      kind === 'note' ? 'What should people know about this spot?' : kind === 'empty' ? 'What do you know about it? <span class="opt">optional</span>' : 'Anything else <span class="opt">optional</span>';
+  }
+  function openForm(place, kind) {
+    state = { place: place || null, kind: kind || 'add' };
+    form.reset(); $('f-err').hidden = true;
+    $('f-title').textContent = place ? (kind === 'closed' ? 'Report a closed business' : 'Correct a listing') : 'Add to the map';
+    $('f-about').hidden = !place;
+    if (place) { $('f-about').innerHTML = '<b>' + esc(place.name) + '</b>' + esc(place.type || ''); if (kind === 'fix') { form.name.value = place.name; form.cat.value = place.cat; form.type_label.value = place.type || ''; } }
+    fields(); show('p-form');
+    $('p-form').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  form.addEventListener('change', function (e) { if (e.target.name === 'kind') fields(); });
+
+  $('b-add').addEventListener('click', function () { map.closePopup(); clearPin(); placing(true); $('map').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+  map.on('click', function (e) {
+    if ($('hint').hidden) return;
+    placing(false); clearPin();
+    pin = L.marker(e.latlng, { icon: icon('mk-pin', 28), draggable: true }).addTo(map);
+    if (map.getZoom() < 17) map.setView(e.latlng, 17);
+    openForm(null);
+  });
+  map.on('popupopen', function (e) {
+    e.popup.getElement().addEventListener('click', function (ev) {
+      var b = ev.target.closest('button[data-act]'); if (!b) return;
+      var p = byId[b.dataset.id]; map.closePopup(); clearPin(); placing(false); openForm(p, b.dataset.act);
+    });
+  });
+  function home() { state = null; clearPin(); placing(false); show('p-home'); }
+  $('f-cancel').addEventListener('click', home);
+  $('d-back').addEventListener('click', home);
+  $('d-more').addEventListener('click', function () { home(); $('b-add').click(); });
+  $('b-add2').addEventListener('click', function () { home(); $('b-add').click(); });
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var kind = state.place ? state.kind : form.kind.value, at = state.place ? { lat: state.place.lat, lng: state.place.lon } : pin.getLatLng();
+    var body = { kind: kind, lat: at.lat, lon: at.lng, place_id: state.place ? state.place.id : '', website: form.website.value,
+      name: form.name.value, cat: form.cat.value, type_label: form.type_label.value, address: form.address.value, note: form.note.value,
+      contact_name: form.contact_name.value, contact: form.contact.value };
+    var err = '';
+    if (kind === 'add' && !body.name.trim()) err = 'Enter the name of the business.';
+    if (kind === 'add' && !body.cat) err = err || 'Choose what kind of place it is.';
+    if (kind === 'note' && !body.note.trim()) err = 'Write what people should know about this spot.';
+    if (kind === 'fix' && !body.note.trim() && body.name === state.place.name && body.cat === state.place.cat && body.type_label === (state.place.type || '')) err = 'Change a detail, or write what is wrong.';
+    if (kind !== 'add' && kind !== 'fix') { body.name = ''; body.cat = ''; body.type_label = ''; }
+    if (!err) {
+      $('f-send').disabled = true;
+      try {
+        var r = await fetch('/api/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        var j = await r.json().catch(function () { return {}; });
+        if (!r.ok) err = j.error || 'That did not go through. Try again.';
+      } catch (x) { err = 'That did not go through. Check your connection and try again.'; }
+      $('f-send').disabled = false;
+    }
+    if (err) { $('f-err').textContent = err; $('f-err').hidden = false; return; }
+    clearPin(); state = null; show('p-done');
+  });
+
+  // Inside another page: tell it how tall this page is, so it can size the frame.
+  if (window.parent !== window) {
+    var tell = function () { window.parent.postMessage({ wsbHeight: Math.ceil(document.body.getBoundingClientRect().height) }, '*'); };
+    new ResizeObserver(tell).observe(document.body); tell();
+  }
+
+  // A page embedding the map can switch its view: postMessage({ wsbView: 'land' }).
+  window.addEventListener('message', function (e) { if (e.data && VIEWS[e.data.wsbView] && e.source === window.parent) setView(e.data.wsbView, false); });
+  // Open on the issue named in ?view= (corridors, land, goodcause).
+  setView(new URLSearchParams(location.search).get('view') || 'corridors');
+
+  // Reviewers open /?at=lat,lon to see where a report points.
+  var at = (new URLSearchParams(location.search).get('at') || '').split(',').map(Number);
+  if (at.length === 2 && isFinite(at[0]) && isFinite(at[1]) && at[0]) { map.setView(at, 18); pin = L.marker(at, { icon: icon('mk-pin', 28) }).addTo(map); }
+})();
+</script>
+</body>
+</html>
