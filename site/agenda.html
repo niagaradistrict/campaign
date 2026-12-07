@@ -83,7 +83,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .ask, .prog { transition: none; } #deck { scroll-behavior: auto !important; } }
 @media (max-width: 560px) { .hint { display: none; } .brand { gap: 7px; } .brand span { font-size: 15px; } .top { padding: 8px 10px; gap: 6px; } .top .btn { padding: 8px 9px; font-size: 13px; } .top .btn-line { padding: 6.5px 8px; } .s { padding: 8px; } }
 </style>
-<script defer src="/stats.js" data-website-id="578e0cf4-957c-458b-b1f6-d227dd0006be"></script>
+<script defer src="/stats.js" data-exclude-hash="true" data-website-id="578e0cf4-957c-458b-b1f6-d227dd0006be"></script>
 </head>
 <body>
 <header class="top">
@@ -142,7 +142,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   var deck = $('deck');
   var info = await fetch('img/agenda/pages.json', { cache: 'no-cache' }).then(function (r) { return r.json(); });
   var N = info.pages, cur = 0, turned = 0, visited = {}, started = Date.now();
-  var track = function (name, data) { try { if (window.umami) window.umami.track(name, data); } catch (e) {} };
+  // Sends an event to the visitor counter; waits a few seconds for the counter to load if it has not yet.
+  var track = function (name, data, n) { try { if (window.umami) window.umami.track(name, data); else if ((n || 0) < 20) setTimeout(function () { track(name, data, (n || 0) + 1); }, 250); } catch (e) {} };
 
   // ---- Build the pages and the closing page ----
   var secOf = function (p) { return info.sections.find(function (s) { return p >= s.from && p <= s.to; }); };
