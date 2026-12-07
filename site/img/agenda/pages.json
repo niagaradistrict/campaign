@@ -1,0 +1,38 @@
+{
+ "pages": 24,
+ "width": 1275,
+ "height": 1650,
+ "v": "1796674438",
+ "sections": [
+  {
+   "from": 5,
+   "to": 10,
+   "name": "Good cause eviction",
+   "href": "good-cause.html"
+  },
+  {
+   "from": 11,
+   "to": 14,
+   "name": "Community land trust",
+   "href": "land-trust.html"
+  },
+  {
+   "from": 15,
+   "to": 17,
+   "name": "Behavioral health team",
+   "href": "behavioral-health.html"
+  },
+  {
+   "from": 18,
+   "to": 20,
+   "name": "Business corridors",
+   "href": "corridors.html"
+  },
+  {
+   "from": 21,
+   "to": 23,
+   "name": "Economic development coalitions",
+   "href": "coalitions.html"
+  }
+ ]
+}

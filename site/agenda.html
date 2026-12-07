@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agenda | Zayas for Niagara</title>
+<link rel="canonical" href="https://westside2027.com/agenda">
+<meta name="description" content="Read the agenda for the Niagara District: good cause eviction, a community land trust, the behavioral health team, business corridors and economic development coalitions.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://westside2027.com/agenda">
+<meta property="og:title" content="The agenda for the Niagara District">
+<meta property="og:description" content="Five things Matthew Zayas will work on as the Niagara District's member of the Buffalo Common Council.">
+<meta property="og:image" content="https://westside2027.com/og.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-23.5 0 115 115'%3E%3Crect width='68' height='96' fill='%231F6FB2'/%3E%3Crect y='99' width='68' height='16' fill='%23C8102E'/%3E%3Cpolygon points='34,30 37.9,42.1 50.6,42.1 40.4,49.6 44.3,61.7 34,54.2 23.7,61.7 27.6,49.6 17.4,42.1 30.1,42.1' fill='%23FBF8F1'/%3E%3C/svg%3E">
+<style>
+:root { --blue: #1F6FB2; --red: #C8102E; --red-dark: #a50d26; --cream: #FBF8F1; --navy: #12233F; --muted: #4c5a72; --line: #e4ded0;
+  --serif: Georgia, "Times New Roman", serif; --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; background: #dfe3ea; color: var(--navy); font: 16px/1.5 var(--sans); overflow: hidden; }
+a { color: var(--blue); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.btn { display: inline-block; border: 0; border-radius: 6px; padding: 10px 18px; font: 600 15px var(--sans); text-decoration: none; text-align: center; }
+.btn-red { background: var(--red); color: #fff; } .btn-red:hover { background: var(--red-dark); }
+.btn-line { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); padding: 8.5px 16px; }
+
+/* Top bar */
+.top { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: #fff; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 9px; margin-right: auto; font: 700 18px var(--serif); color: var(--navy); text-decoration: none; white-space: nowrap; }
+.brand em { font-weight: 400; }
+.brand svg { width: 17px; height: 28px; flex: none; }
+.top .btn { padding: 8px 12px; font-size: 14px; white-space: nowrap; }
+.top .btn-line { padding: 6.5px 11px; }
+
+/* The pages. One page per swipe; the deck scrolls sideways and snaps. */
+#deck { flex: 1 1 0; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+#deck::-webkit-scrollbar { display: none; }
+.s { flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; overflow: hidden; padding: 12px; display: flex; align-items: center; justify-content: center; }
+.s img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; background: #fff; box-shadow: 0 2px 14px rgba(18,35,63,.22); cursor: zoom-in; }
+/* Zoomed: the page is shown large and the reader moves around it. Swiping is off until they zoom out. */
+#deck.zoomed { overflow-x: hidden; }
+.s.zoom { display: block; overflow: auto; padding: 0; -webkit-overflow-scrolling: touch; }
+.s.zoom img { max-width: none; max-height: none; width: clamp(900px, 230vw, 1275px); cursor: zoom-out; box-shadow: none; }
+
+/* Closing page */
+.end { background: var(--cream); align-items: flex-start; overflow-y: auto; padding: 0; }
+.end-in { width: 100%; max-width: 620px; margin: 0 auto; padding: 34px 22px 40px; }
+.end h2 { font: 700 clamp(28px, 6vw, 38px)/1.15 var(--serif); margin: 0; }
+.end p { margin: 10px 0 0; color: var(--muted); }
+.end-acts { display: grid; gap: 10px; margin-top: 22px; }
+.end-acts .btn { padding: 13px 18px; font-size: 16px; }
+.end h3 { font: 700 20px var(--serif); margin: 30px 0 0; padding-top: 18px; border-top: 2px solid var(--navy); }
+.end ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.end li { border-bottom: 1px solid var(--line); }
+.end li a { display: block; padding: 11px 2px; font-weight: 600; text-decoration: none; color: var(--navy); }
+.end li a::after { content: " \2192"; color: var(--blue); }
+.end .paid { font-size: 13px; margin-top: 28px; }
+
+/* Bottom bar */
+.bar { flex: none; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
+.nav { display: flex; align-items: center; gap: 4px; }
+.nav button { width: 40px; height: 40px; border: 1.5px solid var(--navy); border-radius: 6px; background: #fff; font-size: 20px; line-height: 1; }
+.nav button[disabled] { opacity: .3; cursor: default; }
+.count { min-width: 74px; text-align: center; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.ctx { min-width: 0; text-align: center; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hint { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.prog { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--red); width: 0; transition: width .2s; }
+.top { position: relative; }
+
+/* Pop-up asks: a panel that slides up from the bottom and never covers the whole page. */
+.ask { position: fixed; left: 50%; bottom: calc(68px + env(safe-area-inset-bottom)); transform: translate(-50%, 24px); width: min(460px, calc(100vw - 24px)); background: var(--navy); color: #fff;
+  border-top: 6px solid var(--red); border-radius: 8px; padding: 18px 20px 18px; box-shadow: 0 10px 34px rgba(18,35,63,.45); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 20; }
+.ask.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.ask h2 { font: 700 21px/1.2 var(--serif); margin: 0 28px 0 0; }
+.ask p { margin: 6px 0 0; font-size: 15px; color: #dfe6f1; }
+.ask-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.ask .later { background: none; border: 0; color: #fff; text-decoration: underline; padding: 8px 4px; font-size: 15px; }
+.ask .x { position: absolute; right: 8px; top: 6px; width: 36px; height: 36px; background: none; border: 0; color: #fff; font-size: 24px; line-height: 1; }
+.toast { position: fixed; left: 50%; white-space: nowrap; top: 64px; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 14px; font-weight: 600; z-index: 30; }
+@media (prefers-reduced-motion: reduce) { .ask, .prog { transition: none; } #deck { scroll-behavior: auto !important; } }
+@media (max-width: 560px) { .hint { display: none; } .brand { gap: 7px; } .brand span { font-size: 15px; } .top { padding: 8px 10px; gap: 6px; } .top .btn { padding: 8px 9px; font-size: 13px; } .top .btn-line { padding: 6.5px 8px; } .s { padding: 8px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/" aria-label="Zayas for Niagara, home">
+    <svg viewBox="0 0 68 115" aria-hidden="true"><rect width="68" height="96" fill="#1F6FB2"/><rect y="99" width="68" height="16" fill="#C8102E"/><polygon points="34,30 37.9,42.1 50.6,42.1 40.4,49.6 44.3,61.7 34,54.2 23.7,61.7 27.6,49.6 17.4,42.1 30.1,42.1" fill="#FBF8F1"/></svg>
+    <span>Zayas <em>for Niagara</em></span>
+  </a>
+  <button class="btn btn-line" type="button" id="share">Share</button>
+  <a class="btn btn-red" href="pledge.html" data-ask="top-pledge">Pledge to sign</a>
+  <div class="prog" id="prog" aria-hidden="true"></div>
+</header>
+
+<main id="deck" aria-label="The agenda, one page at a time" tabindex="0">
+  <noscript><div class="s end"><div class="end-in"><h2>The agenda</h2><p>This page needs JavaScript to show the agenda. <a href="/">Back to the site</a></p></div></div></noscript>
+</main>
+
+<footer class="bar">
+  <div class="nav">
+    <button type="button" id="prev" aria-label="Previous page">&#8249;</button>
+    <span class="count" id="count" aria-live="polite"></span>
+    <button type="button" id="next" aria-label="Next page">&#8250;</button>
+  </div>
+  <a class="ctx" id="ctx" href="#" hidden></a>
+  <span class="hint" id="hint">Tap a page to zoom</span>
+</footer>
+
+<div class="ask" id="ask" role="region" aria-label="From the campaign" aria-live="polite">
+  <button class="x" type="button" id="ask-x" aria-label="Close">&times;</button>
+  <h2 id="ask-t"></h2>
+  <p id="ask-p"></p>
+  <div class="ask-acts"><a class="btn btn-red" id="ask-b" href="#"></a><button class="later" type="button" id="ask-later">Keep reading</button></div>
+</div>
+
+<script>
+(async function () {
+  // ---------------------------------------------------------------------------------------------
+  // The pop-ups. Each shows once per visit. Add, remove or reword them here.
+  //   when.pages:   show after the reader has turned this many pages
+  //   when.seconds: show after this many seconds on the page
+  // Two pop-ups never show within GAP seconds of each other, and none shows while a page is zoomed
+  // or on the closing page. If two are due at once, the first in this list goes first.
+  // ---------------------------------------------------------------------------------------------
+  var GAP = 25;
+  var ASKS = [
+    { id: 'pledge', when: { pages: 5 },
+      title: 'Enrolled Democrat in the Niagara District?',
+      text: 'Pledge to sign the petition that puts Matthew on the June 2027 primary ballot.',
+      button: 'Pledge to sign', href: 'pledge.html' },
+    { id: 'join', when: { seconds: 60 },
+      title: 'Get updates from the campaign',
+      text: 'Leave your name and address to hear about office hours, coffee chats and the campaign.',
+      button: 'Join the campaign', href: '/#join' }
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var deck = $('deck');
+  var info = await fetch('img/agenda/pages.json', { cache: 'no-cache' }).then(function (r) { return r.json(); });
+  var N = info.pages, cur = 0, turned = 0, visited = {}, started = Date.now();
+  var track = function (name, data) { try { if (window.umami) window.umami.track(name, data); } catch (e) {} };
+
+  // ---- Build the pages and the closing page ----
+  var secOf = function (p) { return info.sections.find(function (s) { return p >= s.from && p <= s.to; }); };
+  var html = '';
+  for (var i = 1; i <= N; i++) {
+    var sec = secOf(i);
+    html += '<section class="s" aria-roledescription="page" aria-label="Page ' + i + ' of ' + N + '"><img data-src="img/agenda/p-' + String(i).padStart(2, '0') + '.webp?v=' + info.v +
+      '" width="' + info.width + '" height="' + info.height + '" alt="Agenda, page ' + i + ' of ' + N + (sec ? ': ' + sec.name : '') + '" draggable="false"></section>';
+  }
+  html += '<section class="s end" aria-label="What you can do"><div class="end-in"><h2>What you can do</h2>' +
+    '<p>Enrolled Democrats in the Niagara District can pledge to sign the petition that puts Matthew on the June 2027 primary ballot. Anyone can join the campaign or pass the agenda on.</p>' +
+    '<div class="end-acts"><a class="btn btn-red" href="pledge.html" data-ask="end-pledge">Pledge to sign</a><a class="btn btn-line" href="/#join" data-ask="end-join">Join the campaign</a>' +
+    '<button class="btn btn-line" type="button" id="share2">Share the agenda</button></div>' +
+    '<h3>How each part would work, in examples</h3><ul>' +
+    info.sections.map(function (s) { return '<li><a href="' + s.href + '" data-ask="end-examples">' + s.name + '</a></li>'; }).join('') + '</ul>' +
+    '<p class="paid">Paid for by West Side for Zayas</p></div></section>';
+  deck.innerHTML = html;
+  var slides = [].slice.call(deck.children);
+
+  function load(k) { var im = slides[k] && slides[k].querySelector('img[data-src]'); if (im) { im.src = im.dataset.src; im.removeAttribute('data-src'); } }
+  function show() {
+    for (var k = cur - 1; k <= cur + 2; k++) load(k);
+    var end = cur === N, p = cur + 1, sec = end ? null : secOf(p);
+    $('count').textContent = end ? 'The end' : p + ' of ' + N;
+    $('prev').disabled = cur === 0; $('next').disabled = end;
+    $('prog').style.width = (100 * Math.min(p, N) / N) + '%';
+    $('ctx').hidden = !sec; if (sec) { $('ctx').textContent = 'Examples: ' + sec.name; $('ctx').href = sec.href; }
+    $('hint').hidden = end;
+    history.replaceState(null, '', end ? '#end' : '#p=' + p);
+  }
+  function go(k, smooth) { k = Math.max(0, Math.min(N, k)); unzoom(); deck.scrollTo({ left: k * deck.clientWidth, behavior: smooth ? 'smooth' : 'auto' }); }
+
+  var raf = 0;
+  deck.addEventListener('scroll', function () {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(function () {
+      var k = Math.round(deck.scrollLeft / deck.clientWidth);
+      if (k === cur) return;
+      cur = k; visited[k] = 1; turned = Object.keys(visited).length; show(); due();
+      if (cur === N) { track('agenda-end'); hideAsk(); } else if ((cur + 1) % 5 === 0) track('agenda-page', { page: cur + 1 });
+    });
+  });
+  addEventListener('resize', function () { deck.scrollTo({ left: cur * deck.clientWidth }); });
+  $('prev').addEventListener('click', function () { go(cur - 1, true); });
+  $('next').addEventListener('click', function () { go(cur + 1, true); });
+  addEventListener('keydown', function (e) {
+    if (e.target.closest('input, textarea')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1, true); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1, true); }
+    if (e.key === 'Escape') { unzoom(); hideAsk(); }
+  });
+
+  // ---- Tap a page to zoom in on the spot tapped; tap again to zoom out ----
+  var zoomed = null;
+  function unzoom() { if (!zoomed) return; zoomed.classList.remove('zoom'); zoomed = null; deck.classList.remove('zoomed'); $('hint').textContent = 'Tap a page to zoom'; deck.scrollTo({ left: cur * deck.clientWidth }); due(); }
+  deck.addEventListener('click', function (e) {
+    var im = e.target.closest('.s img'); if (!im) return;
+    if (zoomed) { unzoom(); return; }
+    var r = im.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height, s = im.parentNode;
+    zoomed = s; s.classList.add('zoom'); deck.classList.add('zoomed'); $('hint').textContent = 'Tap again to zoom out'; hideAsk();
+    s.scrollTo(fx * im.offsetWidth - s.clientWidth / 2, fy * im.offsetHeight - s.clientHeight / 2);
+    track('agenda-zoom');
+  });
+
+  // ---- Share ----
+  function toast(t, ms) { var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, ms || 2200); }
+  async function share() {
+    var url = location.origin + location.pathname + (cur > 0 && cur < N ? '#p=' + (cur + 1) : '');
+    track('agenda-share');
+    if (navigator.share) { try { await navigator.share({ title: 'The agenda for the Niagara District', url: url }); } catch (e) {} return; }
+    try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch (e) { prompt('Copy this link', url); }
+  }
+  $('share').addEventListener('click', share);
+  $('share2').addEventListener('click', share);
+
+  // ---- Pop-ups ----
+  var seen = {}; try { seen = JSON.parse(sessionStorage.getItem('agenda-asks') || '{}'); } catch (e) {}
+  var open = null, last = 0;
+  function hideAsk() { if (!open) return; $('ask').classList.remove('on'); open = null; last = Date.now(); }
+  function due() {
+    if (open || zoomed || cur === N || Date.now() - last < GAP * 1000) return;
+    var secs = (Date.now() - started) / 1000;
+    var a = ASKS.find(function (x) { return !seen[x.id] && ((x.when.pages && turned >= x.when.pages) || (x.when.seconds && secs >= x.when.seconds)); });
+    if (!a) return;
+    seen[a.id] = 1; try { sessionStorage.setItem('agenda-asks', JSON.stringify(seen)); } catch (e) {}
+    $('ask-t').textContent = a.title; $('ask-p').textContent = a.text; $('ask-b').textContent = a.button; $('ask-b').href = a.href; $('ask-b').dataset.ask = 'popup-' + a.id;
+    open = a; $('ask').classList.add('on'); track('agenda-popup', { ask: a.id });
+  }
+  $('ask-x').addEventListener('click', hideAsk);
+  $('ask-later').addEventListener('click', hideAsk);
+  setInterval(due, 1000);
+  document.addEventListener('click', function (e) { var a = e.target.closest('[data-ask]'); if (a) track('agenda-click', { ask: a.dataset.ask, page: cur + 1 }); });
+
+  // ---- Start on the page in the link, if there is one ----
+  var m = /p=(\d+)/.exec(location.hash), start = location.hash === '#end' ? N : m ? Math.min(N, Math.max(1, +m[1])) - 1 : 0;
+  cur = start; show();
+  requestAnimationFrame(function () { deck.scrollTo({ left: start * deck.clientWidth }); });
+  if (matchMedia('(pointer: coarse)').matches) toast('Swipe to turn the page. Tap to zoom.', 4000);
+  track('agenda-open');
+})();
+</script>
+</body>
+</html>
