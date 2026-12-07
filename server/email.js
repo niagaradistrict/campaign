@@ -1,32 +1,76 @@
-// Campaign email, sent through Resend (https://resend.com). Nothing sends unless RESEND_API_KEY is set,
-// and each email has its own switch in the settings file so it can be approved and turned on separately:
-//   EMAIL_PLEDGE_THANKS=1   the "thanks for pledging" email to the person who pledged
+// Campaign email, sent through Resend (https://resend.com).
+// The Resend key and each email's wording and on/off switch are managed in the office (Settings).
+// The defaults below are what an email says until someone edits it there.
 // Images load from https://westside2027.com/email/, which nginx serves even while the site shows "coming soon".
 
+const SITE = process.env.PUBLIC_URL || "https://westside2027.com";
 const FROM = process.env.EMAIL_FROM || "Zayas for Niagara <niagaradistrict@westside2027.com>";
 const REPLY_TO = process.env.EMAIL_REPLY_TO || "niagaradistrict@westside2027.com";
-const SITE = process.env.PUBLIC_URL || "https://westside2027.com";
 
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const firstName = name => String(name || "").trim().split(/\s+/)[0] || "";
 
-async function send({ to, subject, html, text }) {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) return { skipped: "no key" };
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY_TO, subject, html, text }),
-  });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error("Resend " + r.status + ": " + (d.message || "error"));
-  return d;
+// Each email: what it is, the words someone can edit, and their defaults. {first_name} and {inviter} are filled in when sent.
+const TEMPLATES = {
+  pledge_thanks: {
+    label: "Thanks for pledging",
+    when: "Sent to a person right after they pledge to sign the petition.",
+    canTurnOff: true,
+    vars: ["{first_name}"],
+    subject: "Thanks for pledging to sign",
+    fields: [
+      { k: "preheader", label: "Preview line (shown after the subject in most inboxes)", def: "The campaign will bring the petition to you when signing opens in 2027." },
+      { k: "heading", label: "Heading", def: "Thank you, {first_name}." },
+      { k: "intro", label: "Opening paragraph", long: true, def: "Your pledge to sign the petition is in. To be on the ballot in the 2027 Democratic primary for Buffalo Common Council, Zayas needs signatures from enrolled Democrats who live in the Niagara District. You are now one of them." },
+      { k: "step1_title", label: "Step 1", def: "You pledged" },
+      { k: "step1_text", label: "Step 1 detail", def: "Done. Thank you." },
+      { k: "step2_title", label: "Step 2", def: "The campaign brings the petition to you" },
+      { k: "step2_text", label: "Step 2 detail", def: "When signing opens in 2027, the campaign will reach out to set a time and place." },
+      { k: "step3_title", label: "Step 3", def: "You sign in person, in ink" },
+      { k: "step3_text", label: "Step 3 detail", def: "A pledge is not a signature. The petition itself has to be signed by hand." },
+      { k: "carry_note", label: "Note for people who can collect signatures (only they see it)", long: true, def: "You said you can help collect signatures. The campaign will be in touch about that too." },
+      { k: "share_heading", label: "Share heading", def: "Ask a neighbor to pledge" },
+      { k: "share_text", label: "Share paragraph", long: true, def: "Every pledge from the district is a signature the campaign can count on. Forward this email, or send the pledge page to someone who lives on your block." },
+      { k: "button", label: "Button", def: "Share the pledge" },
+    ],
+    why: "You're getting this because you pledged at westside2027.com.",
+  },
+  team_invite: {
+    label: "Team invite",
+    when: "Sent when an admin invites someone to the office. Always on: invites need it.",
+    canTurnOff: false,
+    vars: ["{first_name}", "{inviter}"],
+    subject: "You're invited to the Zayas for Niagara office",
+    fields: [
+      { k: "preheader", label: "Preview line", def: "Set your password to get started. The link works for 7 days." },
+      { k: "heading", label: "Heading", def: "Join the campaign office" },
+      { k: "intro", label: "Opening paragraph", long: true, def: "{inviter} invited you to the office for Zayas for Niagara. The office is where the campaign team sees sign-ups, pledges, donations and endorsements, and runs the website." },
+      { k: "button", label: "Button", def: "Set your password" },
+      { k: "note", label: "Small print under the button", long: true, def: "The link works once, for 7 days. If it has expired, ask {inviter} to send a new one." },
+    ],
+    why: "You're getting this because someone on the campaign invited you to its office.",
+  },
+};
+
+// The saved wording for an email, with defaults filled in.
+function withDefaults(key, saved) {
+  const t = TEMPLATES[key], f = (saved && saved.fields) || {};
+  const fields = {};
+  for (const x of t.fields) fields[x.k] = typeof f[x.k] === "string" ? f[x.k] : x.def;
+  return { subject: saved && saved.subject ? saved.subject : t.subject, fields };
 }
+
+function fill(s, vars) {
+  let out = String(s || "");
+  if (!vars.first_name) out = out.replace(/,?\s*\{first_name\}/g, "");
+  return out.replace(/\{(first_name|inviter)\}/g, (_, k) => vars[k] || "");
+}
+
+const F = "Georgia, 'Times New Roman', serif", S = "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
 
 // The campaign's email frame: blue flag header with the red band, cream page, navy footer with the disclaimer.
 // Tables and inline styles only, so it holds up in Gmail, Outlook and phone mail apps.
 function frame({ preheader, body, why }) {
-  const F = "Georgia, 'Times New Roman', serif", S = "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light only"><title>Zayas for Niagara</title></head>
@@ -57,55 +101,77 @@ function frame({ preheader, body, why }) {
 </td></tr></table>
 </body></html>`;
 }
+const para = (t, style) => `<p style="margin:0 0 ${style || "24px"};">${esc(t).replace(/\n/g, "<br>")}</p>`;
+const button = (href, label) => `<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#C8102E;border-radius:6px;">
+        <a href="${esc(href)}" style="display:inline-block;padding:13px 24px;font-family:${S};font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;">${esc(label)}</a>
+      </td></tr></table>`;
 
-function pledgeThanks({ name, carry }) {
-  const S = "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif", F = "Georgia, 'Times New Roman', serif";
-  const first = firstName(name), hi = first ? "Thank you, " + esc(first) + "." : "Thank you.";
-  const step = (n, title, text) => `<tr>
+// Build an email. data: pledge_thanks { name, carry }, team_invite { name, inviter, link }.
+function render(key, saved, data) {
+  const t = TEMPLATES[key], w = withDefaults(key, saved);
+  const vars = { first_name: firstName(data.name), inviter: data.inviter || "The campaign" };
+  const f = {}; for (const k in w.fields) f[k] = fill(w.fields[k], vars);
+  const subject = fill(w.subject, vars);
+  let body, text;
+  if (key === "pledge_thanks") {
+    const step = (n, title, detail) => `<tr>
       <td style="width:34px;vertical-align:top;padding:14px 0;border-top:2px solid #12233F;font-family:${F};font-size:24px;font-weight:700;color:#C8102E;line-height:1.1;">${n}</td>
-      <td style="vertical-align:top;padding:14px 0;border-top:2px solid #12233F;"><div style="font-family:${F};font-size:18px;font-weight:700;color:#12233F;line-height:1.3;">${title}</div><div style="font-size:15px;color:#4c5a72;margin-top:2px;">${text}</div></td></tr>`;
-  const body = `
-      <h1 style="margin:0 0 14px;font-family:${F};font-size:32px;line-height:1.15;color:#12233F;">${hi}</h1>
-      <p style="margin:0 0 24px;">Your pledge to sign the petition is in. To be on the ballot in the 2027 Democratic primary for Buffalo Common Council, Zayas needs signatures from enrolled Democrats who live in the Niagara District. You are now one of them.</p>
+      <td style="vertical-align:top;padding:14px 0;border-top:2px solid #12233F;"><div style="font-family:${F};font-size:18px;font-weight:700;color:#12233F;line-height:1.3;">${esc(title)}</div><div style="font-size:15px;color:#4c5a72;margin-top:2px;">${esc(detail)}</div></td></tr>`;
+    body = `
+      <h1 style="margin:0 0 14px;font-family:${F};font-size:32px;line-height:1.15;color:#12233F;">${esc(f.heading)}</h1>
+      ${para(f.intro)}
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 26px;">
-        ${step(1, "You pledged", "Done. Thank you.")}
-        ${step(2, "The campaign brings the petition to you", "When signing opens in 2027, the campaign will reach out to set a time and place.")}
-        ${step(3, "You sign in person, in ink", "A pledge is not a signature. The petition itself has to be signed by hand.")}
+        ${step(1, f.step1_title, f.step1_text)}${step(2, f.step2_title, f.step2_text)}${step(3, f.step3_title, f.step3_text)}
       </table>
-      ${carry ? `<p style="margin:0 0 24px;padding:14px 16px;background:#FBF8F1;border-left:4px solid #1F6FB2;">You said you can help collect signatures. The campaign will be in touch about that too.</p>` : ""}
-      <h2 style="margin:0 0 8px;font-family:${F};font-size:22px;line-height:1.2;color:#12233F;">Ask a neighbor to pledge</h2>
-      <p style="margin:0 0 18px;">Every pledge from the district is a signature the campaign can count on. Forward this email, or send the pledge page to someone who lives on your block.</p>
-      <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#C8102E;border-radius:6px;">
-        <a href="${SITE}/pledge" style="display:inline-block;padding:13px 24px;font-family:${S};font-size:16px;font-weight:700;color:#ffffff;text-decoration:none;">Share the pledge</a>
-      </td></tr></table>
+      ${data.carry && f.carry_note ? `<p style="margin:0 0 24px;padding:14px 16px;background:#FBF8F1;border-left:4px solid #1F6FB2;">${esc(f.carry_note)}</p>` : ""}
+      <h2 style="margin:0 0 8px;font-family:${F};font-size:22px;line-height:1.2;color:#12233F;">${esc(f.share_heading)}</h2>
+      ${para(f.share_text, "18px")}
+      ${button(SITE + "/pledge", f.button)}
       <p style="margin:18px 0 0;font-size:15px;color:#4c5a72;">Or read the agenda at <a href="${SITE}" style="color:#1F6FB2;">westside2027.com</a>.</p>`;
-  const text = [
-    (first ? "Thank you, " + first + "." : "Thank you."), "",
-    "Your pledge to sign the petition is in. To be on the ballot in the 2027 Democratic primary for Buffalo Common Council, Zayas needs signatures from enrolled Democrats who live in the Niagara District. You are now one of them.", "",
-    "1. You pledged. Done. Thank you.",
-    "2. The campaign brings the petition to you. When signing opens in 2027, the campaign will reach out to set a time and place.",
-    "3. You sign in person, in ink. A pledge is not a signature. The petition itself has to be signed by hand.", "",
-    ...(carry ? ["You said you can help collect signatures. The campaign will be in touch about that too.", ""] : []),
-    "Ask a neighbor to pledge: " + SITE + "/pledge", "",
-    "Questions? Reply to this email.",
-    "Zayas for Niagara · Buffalo Common Council · Niagara District · 2027 primary",
-    "You're getting this because you pledged at westside2027.com.",
-    "Paid for by West Side for Zayas",
-  ].join("\n");
-  return {
-    subject: "Thanks for pledging to sign",
-    html: frame({ preheader: "The campaign will bring the petition to you when signing opens in 2027.", body, why: "You're getting this because you pledged at westside2027.com." }),
-    text,
-  };
+    text = [f.heading, "", f.intro, "",
+      "1. " + f.step1_title + ". " + f.step1_text, "2. " + f.step2_title + ". " + f.step2_text, "3. " + f.step3_title + ". " + f.step3_text, "",
+      ...(data.carry && f.carry_note ? [f.carry_note, ""] : []),
+      f.share_heading + ": " + SITE + "/pledge", "", f.share_text, ""];
+  } else if (key === "team_invite") {
+    body = `
+      <h1 style="margin:0 0 14px;font-family:${F};font-size:32px;line-height:1.15;color:#12233F;">${esc(f.heading)}</h1>
+      ${para(f.intro)}
+      ${button(data.link, f.button)}
+      <p style="margin:18px 0 0;font-size:15px;color:#4c5a72;">${esc(f.note)}</p>
+      <p style="margin:12px 0 0;font-size:13px;color:#4c5a72;overflow-wrap:anywhere;">If the button doesn't work, copy this into your browser: ${esc(data.link)}</p>`;
+    text = [f.heading, "", f.intro, "", f.button + ": " + data.link, "", f.note, ""];
+  }
+  text = text.concat(["Questions? Reply to this email.", "Zayas for Niagara · Buffalo Common Council · Niagara District · 2027 primary", t.why, "Paid for by West Side for Zayas"]).join("\n");
+  return { subject, html: frame({ preheader: f.preheader, body, why: t.why }), text };
 }
 
-// Called after a pledge is saved. Never throws: a failed email must not lose the pledge.
-function sendPledgeThanks(p) {
-  if (process.env.EMAIL_PLEDGE_THANKS !== "1" || !p.email) return;
-  const m = pledgeThanks(p);
-  send({ to: p.email, ...m })
-    .then(d => console.log("[email] pledge thanks sent", d.id || d.skipped || ""))
-    .catch(e => console.error("[email] pledge thanks failed:", e.message));
-}
-
-module.exports = { send, pledgeThanks, sendPledgeThanks };
+module.exports = function email({ store }) {
+  async function send({ to, subject, html, text }) {
+    const key = await store.secret("resend_api_key");
+    if (!key) throw new Error("Email isn't set up. Add the Resend key in Settings → Connections.");
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY_TO, subject, html, text }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error("Resend said: " + (d.message || r.status));
+    return d;
+  }
+  async function build(key, data, draft) {
+    return render(key, draft || await store.template(key), data);
+  }
+  // Called after a pledge is saved. Never throws: a failed email must not lose the pledge.
+  function sendPledgeThanks(p) {
+    (async () => {
+      const t = await store.template("pledge_thanks");
+      if (!t.enabled || !p.email) return;
+      const m = render("pledge_thanks", t, p);
+      const d = await send({ to: p.email, ...m });
+      console.log("[email] pledge thanks sent", d.id || "");
+    })().catch(e => console.error("[email] pledge thanks failed:", e.message));
+  }
+  return { send, build, sendPledgeThanks, TEMPLATES, withDefaults };
+};
+module.exports.TEMPLATES = TEMPLATES;
+module.exports.render = render;

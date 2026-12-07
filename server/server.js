@@ -175,9 +175,12 @@ async function news(req, res, url) {
   return json(res, 404, { error: "Not found" });
 }
 
-const email = require("./email");
 const officeRoute = require("./office")({ pool, json, readBody, clean });
 const auth = require("./auth")({ pool, json, readBody, clean });
+const settingsMod = require("./settings");
+const store = settingsMod.makeStore(pool, require("./email").TEMPLATES);
+const email = require("./email")({ store });
+const settings = settingsMod({ pool, json, readBody, clean, auth, email, store });
 
 // The office reviews map reports through here, so the map's own key stays on the server.
 function mapProxy(req, res, url) {
@@ -216,10 +219,12 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname.startsWith("/api/news")) { if (await news(req, res, url) !== false) return; }
     if (url.pathname.startsWith("/api/office/")) {
       if (await auth.route(req, res, url) !== false) return;
+      if (await settings.publicRoute(req, res, url) !== false) return;
       const who = await auth.user(req);
       if (!who) return json(res, 401, { error: "Sign in again." });
       if (!auth.sameSite(req)) return json(res, 403, { error: "Not allowed." });
       if (req.method === "GET" && url.pathname === "/api/office/me") return json(res, 200, { user: who });
+      if (await settings.route(req, res, url, who) !== false) return;
       if (url.pathname === "/api/office/site") return siteRoute(req, res, who);
       if (/^\/api\/office\/map(\/|$)/.test(url.pathname)) return mapProxy(req, res, url);
       return await officeRoute(req, res, url);

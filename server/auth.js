@@ -1,7 +1,7 @@
 // Zayas for Niagara: sign-in for the campaign office and the News editor.
 // Email + password. Passwords are stored only as scrypt hashes. A sign-in lasts a fixed 12 hours
-// (it is not extended by use), in an HttpOnly, SameSite=Strict cookie. Accounts are created on the
-// server with `node add-user.js` (there is no sign-up page).
+// (it is not extended by use), in an HttpOnly, SameSite=Strict cookie. Accounts come from an admin's
+// invite in Settings (settings.js), or on the server with `node add-user.js`. There is no open sign-up.
 const crypto = require("crypto");
 
 const COOKIE = "wz_session";
@@ -57,6 +57,16 @@ module.exports = function auth({ pool, json, readBody, clean }) {
     return true;
   }
 
+  // Sign a user in: a new 12-hour session and its cookie. Used by the sign-in form and by accepting an invite.
+  async function startSession(req, res, userId) {
+    const token = crypto.randomBytes(32).toString("base64url");
+    await pool.query(`insert into office_sessions (token_hash, user_id, expires_at, ip, user_agent) values ($1, $2, now() + interval '${HOURS} hours', $3, $4)`,
+      [sha(token), userId, clean(ipOf(req), 60), clean(req.headers["user-agent"], 300)]);
+    await pool.query("update office_users set last_login_at = now() where id = $1", [userId]);
+    await pool.query("delete from office_sessions where expires_at < now() - interval '7 days'");
+    setCookie(req, res, token, HOURS * 3600);
+  }
+
   async function route(req, res, url) {
     const p = url.pathname;
     if (req.method === "POST" && p === "/api/office/login") {
@@ -67,12 +77,7 @@ module.exports = function auth({ pool, json, readBody, clean }) {
       const r = await pool.query("select id, password_hash from office_users where email = $1 and not disabled", [email]);
       const ok = checkPassword(pw, r.rows[0] ? r.rows[0].password_hash : DUMMY) && !!r.rows[0];
       if (!ok) { fail(ip, "e:" + email); return json(res, 401, { error: "That email and password don't match." }); }
-      const token = crypto.randomBytes(32).toString("base64url");
-      await pool.query(`insert into office_sessions (token_hash, user_id, expires_at, ip, user_agent) values ($1, $2, now() + interval '${HOURS} hours', $3, $4)`,
-        [sha(token), r.rows[0].id, clean(ip, 60), clean(req.headers["user-agent"], 300)]);
-      await pool.query("update office_users set last_login_at = now() where id = $1", [r.rows[0].id]);
-      await pool.query("delete from office_sessions where expires_at < now() - interval '7 days'");
-      setCookie(req, res, token, HOURS * 3600);
+      await startSession(req, res, r.rows[0].id);
       return json(res, 200, { ok: true });
     }
     if (req.method === "POST" && p === "/api/office/logout") {
@@ -84,6 +89,6 @@ module.exports = function auth({ pool, json, readBody, clean }) {
     return false;
   }
 
-  return { user, route, sameSite, hashPassword };
+  return { user, route, sameSite, hashPassword, startSession, blocked, fail, ipOf };
 };
 module.exports.hashPassword = hashPassword;

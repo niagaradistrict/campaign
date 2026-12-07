@@ -149,3 +149,34 @@ create table if not exists office_sessions (
   user_agent  text not null default ''
 );
 create index if not exists office_sessions_user on office_sessions (user_id);
+
+-- Office Settings: team invites, saved connections (API keys) and the automatic emails' wording.
+create table if not exists office_invites (
+  id           bigserial primary key,
+  email        text not null,
+  name         text not null default '',
+  role         text not null default 'staff',      -- admin | staff
+  token_hash   text not null unique,               -- sha256 of the link's token; the token itself is only in the email
+  invited_by   text not null default '',
+  created_at   timestamptz not null default now(),
+  expires_at   timestamptz not null,               -- 7 days
+  accepted_at  timestamptz,
+  revoked_at   timestamptz
+);
+create index if not exists office_invites_email on office_invites (lower(email));
+create table if not exists app_settings (
+  key         text primary key,
+  value       text not null default '',            -- secrets are AES-256-GCM encrypted with SETTINGS_SECRET
+  secret      boolean not null default false,
+  hint        text not null default '',            -- last characters of a secret, for display
+  updated_by  text not null default '',
+  updated_at  timestamptz not null default now()
+);
+create table if not exists email_templates (
+  key         text primary key,                    -- pledge_thanks | team_invite
+  enabled     boolean not null default false,
+  subject     text not null default '',
+  fields      jsonb not null default '{}',
+  updated_by  text not null default '',
+  updated_at  timestamptz not null default now()
+);

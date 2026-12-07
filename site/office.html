@@ -100,6 +100,23 @@ td .sub { display: block; color: var(--muted); font-size: 13px; }
 .tag.pending, .tag.new { background: #fff3a6; color: #4a3d00; } .tag.approved, .tag.listed { background: var(--green-bg); color: var(--green); } .tag.rejected, .tag.declined { background: #eee; color: #555; } .tag.confirmed { background: #e3eefa; color: #164f80; }
 .empty { padding: 36px 16px; text-align: center; color: var(--muted); }
 
+/* Settings */
+.set-h { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
+.set-h .btn { margin: 0 0 10px; }
+.st-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+.st-row:last-child { border-bottom: 0; }
+.st-row b { font-size: 16px; }
+.st-row .sub { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; max-width: 46em; }
+.st-act { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tag.on { background: var(--green-bg); color: var(--green); } .tag.off { background: #eee; color: #555; } .tag.admin { background: var(--navy); color: #fff; } .tag.staff { background: #eef2f7; color: var(--navy); } .tag.invited { background: #fff3a6; color: #4a3d00; }
+.drawer.wide { width: min(1180px, 100vw); }
+.ed-grid { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 22px; align-items: start; }
+.ed-prev { position: sticky; top: 0; display: grid; gap: 8px; }
+.ed-prev iframe { width: 100%; height: calc(100vh - 200px); min-height: 480px; border: 1px solid var(--line); border-radius: 8px; background: #FBF8F1; }
+.ed-subj { font-size: 14px; color: var(--muted); } .ed-subj b { color: var(--navy); }
+.linkbox { display: flex; gap: 8px; } .linkbox input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #b9c1cf; border-radius: 6px; font-size: 13px; }
+@media (max-width: 860px) { .ed-grid { grid-template-columns: minmax(0, 1fr); } .ed-prev { position: static; } .ed-prev iframe { height: 600px; } }
+
 /* Drawer */
 .drawer { position: fixed; inset: 0 0 0 auto; width: min(560px, 100vw); background: #fff; box-shadow: -12px 0 30px rgba(18,35,63,.18); z-index: 1000; display: flex; flex-direction: column; }
 .drawer-h { display: flex; justify-content: space-between; align-items: start; gap: 12px; padding: 18px 22px; border-bottom: 1px solid var(--line); }
@@ -166,6 +183,7 @@ td .sub { display: block; color: var(--muted); font-size: 13px; }
     <a href="#endorsements">Endorsements <span class="of-badge" id="b-end" hidden></span></a>
     <a href="#map">Map <span class="of-badge" id="b-map" hidden></span></a>
     <a href="news-editor.html">News</a>
+    <a href="#settings" id="tab-settings" hidden>Settings</a>
   </nav>
   <button class="of-out" id="out" type="button" hidden>Sign out</button>
 </header>
@@ -177,6 +195,18 @@ td .sub { display: block; color: var(--muted); font-size: 13px; }
   <p class="err" id="g-err" hidden></p>
   <button class="btn red" type="submit" style="justify-self:start;padding:10px 20px;font-size:15px">Sign in</button>
   <p class="fine">For the campaign team. A sign-in lasts 12 hours.</p>
+</form>
+
+<form class="gate" id="inv" hidden>
+  <h1 style="font-size:26px">Welcome to the office</h1>
+  <p class="fine" id="inv-for"></p>
+  <label style="display:grid;gap:6px;font-weight:600;font-size:15px">Your name <input type="text" id="inv-name" autocomplete="name" required></label>
+  <input type="email" id="inv-email" autocomplete="username" hidden>
+  <label style="display:grid;gap:6px;font-weight:600;font-size:15px">Choose a password <input type="password" id="inv-pw" autocomplete="new-password" minlength="12" required></label>
+  <label style="display:grid;gap:6px;font-weight:600;font-size:15px">Same password again <input type="password" id="inv-pw2" autocomplete="new-password" minlength="12" required></label>
+  <p class="err" id="inv-err" hidden></p>
+  <button class="btn red" type="submit" id="inv-go" style="justify-self:start;padding:10px 20px;font-size:15px">Set password and sign in</button>
+  <p class="fine">At least 12 characters. Only you will know it.</p>
 </form>
 
 <main id="app" hidden>
@@ -303,6 +333,24 @@ td .sub { display: block; color: var(--muted); font-size: 13px; }
 </main>
 
 <div class="scrim" id="scrim" hidden></div>
+<!-- Settings (admins only) -->
+<section data-view="settings" hidden>
+  <div class="ph"><div><h1>Settings</h1><p>Who can use the office, the keys that connect it to other services, and the wording of the emails the campaign sends automatically. Only admins see this tab.</p></div></div>
+
+  <div class="set-h"><h2 class="h2">Team</h2><button class="btn red" type="button" id="st-invite">Invite someone</button></div>
+  <p class="msg" style="margin:-4px 0 10px">Admins can do everything. Staff can do everything except Settings and opening or closing the public site.</p>
+  <div class="panel tw"><table>
+    <thead><tr><th>Person</th><th>Role</th><th>Last signed in</th></tr></thead>
+    <tbody id="st-team"></tbody>
+  </table></div>
+
+  <h2 class="h2">Connections</h2>
+  <div class="panel" id="st-conn"></div>
+
+  <h2 class="h2">Emails</h2>
+  <div class="panel" id="st-mail"></div>
+</section>
+
 <aside class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dr-title">
   <div class="drawer-h"><div><h2 id="dr-title"></h2><div id="dr-sub" class="fine"></div></div><button class="x" type="button" id="dr-x" aria-label="Close">×</button></div>
   <div class="drawer-b" id="dr-body"></div>
@@ -336,12 +384,14 @@ td .sub { display: block; color: var(--muted); font-size: 13px; }
   }
   function lock(err) {
     signedIn = false;
-    $('app').hidden = true; $('tabs').hidden = true; $('out').hidden = true; $('gate').hidden = false;
+    $('app').hidden = true; $('tabs').hidden = true; $('out').hidden = true; $('gate').hidden = false; $('inv').hidden = true;
     $('g-err').textContent = err || ''; $('g-err').hidden = !err; closeDrawer();
   }
+  var ME = null;
   async function open() {
-    try { await api('/api/office/me'); } catch (e) { return; }
+    try { ME = (await api('/api/office/me')).user; } catch (e) { return; }
     signedIn = true;
+    $('tab-settings').hidden = ME.role !== 'admin';
     $('gate').hidden = true; $('app').hidden = false; $('tabs').hidden = false; $('out').hidden = false;
     route();
   }
@@ -358,10 +408,10 @@ td .sub { display: block; color: var(--muted); font-size: 13px; }
   $('out').addEventListener('click', async function () { await fetch('/api/office/logout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } }); lock(); });
 
   // ── Routing ────────────────────────────────────────────────────────────────
-  var VIEWS = { overview: overview, people: people, donations: donations, endorsements: endorsements, map: mapView };
+  var VIEWS = { overview: overview, people: people, donations: donations, endorsements: endorsements, map: mapView, settings: settingsView };
   function route() {
     if (!signedIn) return;
-    var v = location.hash.slice(1); if (!VIEWS[v]) v = 'overview';
+    var v = location.hash.slice(1); if (!VIEWS[v] || (v === 'settings' && (!ME || ME.role !== 'admin'))) v = 'overview';
     [].forEach.call(document.querySelectorAll('[data-view]'), function (s) { s.hidden = s.dataset.view !== v; });
     [].forEach.call(document.querySelectorAll('#tabs a'), function (a) { if (a.getAttribute('href') === '#' + v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     closeDrawer();
@@ -371,8 +421,9 @@ td .sub { display: block; color: var(--muted); font-size: 13px; }
 
   // ── Drawer ─────────────────────────────────────────────────────────────────
   var lastFocus = null;
-  function openDrawer(title, sub, html) {
+  function openDrawer(title, sub, html, wide) {
     lastFocus = document.activeElement;
+    $('drawer').classList.toggle('wide', !!wide);
     $('dr-title').textContent = title; $('dr-sub').innerHTML = sub || ''; $('dr-body').innerHTML = html;
     $('drawer').hidden = false; $('scrim').hidden = false; $('dr-x').focus();
   }
@@ -421,6 +472,7 @@ td .sub { display: block; color: var(--muted); font-size: 13px; }
     $('ss-text').textContent = SITE.open ? 'westside2027.com shows the full campaign site.' : 'westside2027.com shows the coming-soon page. Only the office works.';
     $('ss-last').textContent = SITE.at ? (SITE.open ? 'Opened' : 'Closed') + ' by ' + SITE.by + ', ' + ago(SITE.at) : '';
     var to = !SITE.open;
+    if (!ME || ME.role !== 'admin') { $('ss-act').innerHTML = SITE.open ? '<a class="btn quiet" href="/" target="_blank" rel="noopener">View the site</a>' : ''; return; }
     $('ss-act').innerHTML = asking
       ? '<span>' + (to ? 'Open the full site to everyone?' : 'Switch back to the coming-soon page?') + '</span><button class="btn ' + (to ? 'red' : 'navy') + '" id="ss-yes">' + (to ? 'Open it' : 'Show coming soon') + '</button><button class="btn quiet" id="ss-no">Cancel</button>'
       : '<button class="btn ' + (to ? 'red' : '') + '" id="ss-go">' + (to ? 'Open the site' : 'Show coming soon') + '</button>' + (SITE.open ? ' <a class="btn quiet" href="/" target="_blank" rel="noopener">View the site</a>' : '');
@@ -874,7 +926,188 @@ td .sub { display: block; color: var(--muted); font-size: 13px; }
     });
   });
 
-  open();
+  // ── Settings (admins) ──────────────────────────────────────────────────────
+  var ST = null;
+  var whenAgo = function (d) { return d ? ago(d) : 'Never'; };
+  async function settingsView() { ST = await api('/api/office/settings'); stTeam(); stConn(); stMail(); }
+
+  function stTeam() {
+    var rows = ST.users.map(function (u) {
+      return '<tr class="click" tabindex="0" data-u="' + u.id + '"><td><b>' + esc(u.name || u.email) + '</b>' + (u.id == ST.me.id ? ' <span class="sub" style="display:inline">(you)</span>' : '') +
+        '<span class="sub">' + esc(u.email) + '</span></td><td><span class="tag ' + u.role + '">' + (u.role === 'admin' ? 'Admin' : 'Staff') + '</span>' + (u.disabled ? '<span class="tag off">Access off</span>' : '') +
+        '</td><td>' + esc(whenAgo(u.last_login_at)) + '</td></tr>';
+    }).concat(ST.invites.map(function (i) {
+      return '<tr class="click" tabindex="0" data-i="' + i.id + '"><td><b>' + esc(i.name || i.email) + '</b><span class="sub">' + esc(i.email) + '</span></td><td><span class="tag ' + i.role + '">' + (i.role === 'admin' ? 'Admin' : 'Staff') + '</span>' +
+        '<span class="tag invited">' + (i.expired ? 'Invite expired' : 'Invited') + '</span></td><td>Invited ' + esc(ago(i.created_at)) + '</td></tr>';
+    }));
+    $('st-team').innerHTML = rows.join('');
+    [].forEach.call($('st-team').querySelectorAll('tr'), function (tr) {
+      var go = function () { if (tr.dataset.u) stUser(ST.users.find(function (u) { return u.id == tr.dataset.u; })); else stInvite(ST.invites.find(function (i) { return i.id == tr.dataset.i; })); };
+      tr.addEventListener('click', go); tr.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+    });
+  }
+  function roleSeg(id, role) {
+    return '<div class="seg" id="' + id + '"><button type="button" data-r="staff" aria-pressed="' + (role !== 'admin') + '">Staff</button><button type="button" data-r="admin" aria-pressed="' + (role === 'admin') + '">Admin</button></div>';
+  }
+  function segVal(id) { var b = $(id).querySelector('[aria-pressed="true"]'); return b ? b.dataset.r : 'staff'; }
+  function segWire(id) { [].forEach.call($(id).querySelectorAll('button'), function (b) { b.addEventListener('click', function () { [].forEach.call($(id).querySelectorAll('button'), function (o) { o.setAttribute('aria-pressed', o === b); }); }); }); }
+  function linkBox(link) {
+    return '<div class="linkbox"><input type="text" readonly value="' + esc(link) + '" id="lk"><button class="btn" type="button" id="lk-copy">Copy link</button></div>';
+  }
+  function linkWire() {
+    if (!$('lk-copy')) return;
+    $('lk-copy').addEventListener('click', function () { $('lk').select(); (navigator.clipboard ? navigator.clipboard.writeText($('lk').value) : Promise.resolve(document.execCommand('copy'))).then(function () { $('lk-copy').textContent = 'Copied'; }); });
+  }
+
+  $('st-invite').addEventListener('click', function () {
+    openDrawer('Invite someone', 'They get an email with a link to set their own password. The link works once, for 7 days.',
+      '<form class="form" id="iv-f"><label>Name <input type="text" id="iv-name" required></label><label>Email <input type="email" id="iv-email" required></label>' +
+      '<label>Role ' + roleSeg('iv-role', 'staff') + '</label><p class="msg" style="margin:0">Staff can do everything except Settings and opening or closing the public site.</p>' +
+      '<p class="err" id="iv-err" hidden></p><button class="btn red" type="submit" style="justify-self:start">Send invite</button></form><div id="iv-done"></div>');
+    segWire('iv-role');
+    $('iv-f').addEventListener('submit', async function (e) {
+      e.preventDefault(); $('iv-err').hidden = true;
+      try {
+        var d = await api('/api/office/settings/invites', 'POST', { name: $('iv-name').value, email: $('iv-email').value, role: segVal('iv-role') });
+        $('iv-f').hidden = true;
+        $('iv-done').innerHTML = '<div class="box"><h3>' + (d.sent ? 'Invite sent' : 'Invite saved, email not sent') + '</h3><p style="margin:0">' +
+          (d.sent ? 'An email is on its way to ' + esc($('iv-email').value) + '.' : esc(d.error || 'The email could not be sent.') + ' You can send them this link yourself:') +
+          '</p>' + (d.sent ? '<p class="msg" style="margin:0">If it doesn\'t arrive, send them this link yourself:</p>' : '') + linkBox(d.link) + '</div>';
+        linkWire(); settingsView();
+      } catch (er) { if (er.message !== 'locked') { $('iv-err').textContent = er.message; $('iv-err').hidden = false; } }
+    });
+  });
+
+  function stInvite(i) {
+    openDrawer(i.name || i.email, esc(i.email) + ' · invited by ' + esc(i.invited_by) + ', ' + esc(ago(i.created_at)),
+      '<p style="margin:0">' + (i.expired ? 'This invite has expired.' : 'This invite works until ' + esc(new Date(i.expires_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })) + '.') + ' Sending it again makes a new link and starts 7 more days.</p>' +
+      '<div class="st-act"><button class="btn red" type="button" id="iv-again">Send the invite again</button><button class="btn" type="button" id="iv-cancel">Cancel the invite</button></div><div id="iv-out"></div>');
+    $('iv-again').addEventListener('click', async function () {
+      try { var d = await api('/api/office/settings/invites/' + i.id + '/resend', 'POST', {});
+        $('iv-out').innerHTML = '<div class="box"><h3>' + (d.sent ? 'Sent again' : 'Not sent') + '</h3><p style="margin:0">' + (d.sent ? 'A new email is on its way.' : esc(d.error)) + ' Or send this link yourself:</p>' + linkBox(d.link) + '</div>'; linkWire(); settingsView();
+      } catch (e) { if (e.message !== 'locked') alert(e.message); }
+    });
+    $('iv-cancel').addEventListener('click', async function () {
+      if (!confirm('Cancel the invite for ' + i.email + '? Its link will stop working.')) return;
+      try { await api('/api/office/settings/invites/' + i.id, 'DELETE'); closeDrawer(); settingsView(); } catch (e) { if (e.message !== 'locked') alert(e.message); }
+    });
+  }
+
+  function stUser(u) {
+    var self = u.id == ST.me.id;
+    openDrawer(u.name || u.email, esc(u.email) + ' · joined ' + esc(ago(u.created_at)) + ' · last signed in ' + esc(whenAgo(u.last_login_at)),
+      '<div class="form"><label>Role ' + roleSeg('us-role', u.role) + '</label>' +
+      (self ? '<p class="msg" style="margin:0">You can\'t change your own role or turn off your own access. Another admin can.</p>' : '') +
+      '<div class="st-act"><button class="btn navy" type="button" id="us-save"' + (self ? ' disabled' : '') + '>Save role</button>' +
+      (self ? '' : '<button class="btn" type="button" id="us-off">' + (u.disabled ? 'Turn access back on' : 'Turn off access') + '</button>') + '</div>' +
+      '<p class="msg" style="margin:0">' + (u.disabled ? 'Their access is off. They can\'t sign in.' : 'Turning off access signs them out everywhere right away. Nothing they entered is deleted.') + '</p></div>');
+    segWire('us-role');
+    if (self) return;
+    $('us-save').addEventListener('click', async function () {
+      try { await api('/api/office/settings/users/' + u.id, 'PUT', { role: segVal('us-role') }); closeDrawer(); settingsView(); } catch (e) { if (e.message !== 'locked') alert(e.message); }
+    });
+    $('us-off').addEventListener('click', async function () {
+      if (!u.disabled && !confirm('Turn off access for ' + (u.name || u.email) + '? They will be signed out now.')) return;
+      try { await api('/api/office/settings/users/' + u.id, 'PUT', { disabled: !u.disabled }); closeDrawer(); settingsView(); } catch (e) { if (e.message !== 'locked') alert(e.message); }
+    });
+  }
+
+  function stConn() {
+    $('st-conn').innerHTML = ST.connections.map(function (c) {
+      var state = c.saved ? '<span class="tag on">Saved</span> ending in <b>…' + esc(c.hint) + '</b> · ' + esc(c.updated_by) + ', ' + esc(ago(c.updated_at))
+        : c.fromServerFile ? '<span class="tag on">Connected</span> using the key in the server\'s settings file' : '<span class="tag off">Not connected</span>';
+      return '<div class="st-row"><div><b>' + esc(c.label) + '</b><span class="sub">' + esc(c.what) + '</span><span class="sub" style="margin-top:6px">' + state + '</span></div>' +
+        '<div class="st-act"><button class="btn" type="button" data-c="' + c.key + '">' + (c.saved || c.fromServerFile ? 'Replace key' : 'Add key') + '</button>' +
+        (c.saved ? '<button class="btn quiet" type="button" data-rm="' + c.key + '">Remove</button>' : '') + '</div></div>';
+    }).join('');
+    [].forEach.call($('st-conn').querySelectorAll('[data-c]'), function (b) { b.addEventListener('click', function () { stKey(ST.connections.find(function (c) { return c.key === b.dataset.c; })); }); });
+    [].forEach.call($('st-conn').querySelectorAll('[data-rm]'), function (b) { b.addEventListener('click', async function () {
+      if (!confirm('Remove this key? Anything that uses it stops working until a new one is added.')) return;
+      try { await api('/api/office/settings/connections/' + b.dataset.rm, 'DELETE'); settingsView(); } catch (e) { if (e.message !== 'locked') alert(e.message); }
+    }); });
+  }
+  function stKey(c) {
+    openDrawer(c.label + ' key', esc(c.what),
+      (ST.canSaveKeys ? '' : '<p class="err">The server isn\'t set up to store keys yet.</p>') +
+      '<form class="form" id="ky-f"><label>Paste the key <input type="password" id="ky-v" autocomplete="off" spellcheck="false" required></label>' +
+      '<p class="msg" style="margin:0">It is stored encrypted. After saving, the office only shows its last four characters. To change it later, paste a new one here.</p>' +
+      '<p class="err" id="ky-err" hidden></p><button class="btn red" type="submit" style="justify-self:start">Save key</button></form>');
+    $('ky-f').addEventListener('submit', async function (e) {
+      e.preventDefault(); $('ky-err').hidden = true;
+      try { await api('/api/office/settings/connections/' + c.key, 'PUT', { value: $('ky-v').value }); $('ky-v').value = ''; closeDrawer(); settingsView(); }
+      catch (er) { if (er.message !== 'locked') { $('ky-err').textContent = er.message; $('ky-err').hidden = false; } }
+    });
+  }
+
+  function stMail() {
+    $('st-mail').innerHTML = ST.emails.map(function (m) {
+      return '<div class="st-row"><div><b>' + esc(m.label) + '</b> ' + (m.canTurnOff ? '<span class="tag ' + (m.enabled ? 'on">On' : 'off">Off') + '</span>' : '<span class="tag on">Always on</span>') +
+        '<span class="sub">' + esc(m.when) + '</span><span class="sub">Subject: ' + esc(m.subject) + (m.updated_by ? ' · last edited by ' + esc(m.updated_by) + ', ' + esc(ago(m.updated_at)) : '') + '</span></div>' +
+        '<div class="st-act"><button class="btn" type="button" data-m="' + m.key + '">Edit</button></div></div>';
+    }).join('');
+    [].forEach.call($('st-mail').querySelectorAll('[data-m]'), function (b) { b.addEventListener('click', function () { stEmail(ST.emails.find(function (m) { return m.key === b.dataset.m; })); }); });
+  }
+  function stEmail(m) {
+    var f = function (x) {
+      var v = esc(m.fields[x.k]);
+      return '<label>' + esc(x.label) + (x.long ? '<textarea rows="3" data-f="' + x.k + '">' + v + '</textarea>' : '<input type="text" data-f="' + x.k + '" value="' + v + '">') + '</label>';
+    };
+    openDrawer(m.label, esc(m.when),
+      '<div class="ed-grid"><form class="form" id="em-f">' +
+      (m.canTurnOff ? '<label class="check"><input type="checkbox" id="em-on"' + (m.enabled ? ' checked' : '') + '> Send this email</label>' : '') +
+      '<label>Subject <input type="text" id="em-subj" value="' + esc(m.subject) + '"></label>' + m.spec.map(f).join('') +
+      '<p class="msg" style="margin:0">' + m.vars.map(esc).join(' and ') + ' ' + (m.vars.length > 1 ? 'are' : 'is') + ' filled in for each person. The campaign\'s header, footer and "Paid for by" line are always included.</p>' +
+      '<p class="err" id="em-err" hidden></p><p class="msg" id="em-msg" hidden style="margin:0"></p>' +
+      '<div class="st-act"><button class="btn red" type="submit">Save</button><button class="btn" type="button" id="em-test">Send a test to me</button><button class="btn quiet" type="button" id="em-reset">Restore the original wording</button></div></form>' +
+      '<div class="ed-prev"><div class="ed-subj">Subject: <b id="em-ps"></b></div><iframe id="em-frame" title="Email preview" sandbox=""></iframe></div></div>', true);
+    function draft() {
+      var fields = {}; [].forEach.call($('em-f').querySelectorAll('[data-f]'), function (el) { fields[el.dataset.f] = el.value; });
+      return { subject: $('em-subj').value, fields: fields, enabled: $('em-on') ? $('em-on').checked : true };
+    }
+    var t = null;
+    async function preview() {
+      try { var d = await api('/api/office/settings/emails/' + m.key + '/preview', 'POST', draft()); $('em-frame').srcdoc = d.html; $('em-ps').textContent = d.subject; } catch (e) {}
+    }
+    $('em-f').addEventListener('input', function () { clearTimeout(t); t = setTimeout(preview, 350); });
+    preview();
+    function note(ok, text) { $('em-err').hidden = ok; $('em-msg').hidden = !ok; (ok ? $('em-msg') : $('em-err')).textContent = text; }
+    $('em-f').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      try { await api('/api/office/settings/emails/' + m.key, 'PUT', draft()); note(true, 'Saved.'); settingsView(); } catch (er) { if (er.message !== 'locked') note(false, er.message); }
+    });
+    $('em-test').addEventListener('click', async function () {
+      try { var d = await api('/api/office/settings/emails/' + m.key + '/test', 'POST', draft()); note(true, 'Test sent to ' + d.to + '. It uses your name and the wording shown, saved or not.'); } catch (er) { if (er.message !== 'locked') note(false, er.message); }
+    });
+    $('em-reset').addEventListener('click', function () {
+      $('em-subj').value = m.defaults.subject;
+      [].forEach.call($('em-f').querySelectorAll('[data-f]'), function (el) { el.value = m.defaults.fields[el.dataset.f]; });
+      preview(); note(true, 'Original wording restored here. Save to keep it.');
+    });
+  }
+
+  // ── Invite links: /office?invite=… lets a new team member set their password ──
+  var INV = new URLSearchParams(location.search).get('invite');
+  async function inviteStart() {
+    $('gate').hidden = true; $('inv').hidden = false;
+    var r = await fetch('/api/office/invite?token=' + encodeURIComponent(INV), { credentials: 'same-origin' });
+    var d = await r.json().catch(function () { return {}; });
+    if (!r.ok) { $('inv-for').textContent = ''; $('inv-err').textContent = d.error || 'This invite link isn\'t valid.'; $('inv-err').hidden = false; $('inv-go').hidden = true;
+      $('inv').insertAdjacentHTML('beforeend', '<p class="fine"><a href="office">Go to the sign-in page</a></p>'); return; }
+    $('inv-for').textContent = 'Set a password for ' + d.email + '. You will sign in with this email address.';
+    $('inv-email').value = d.email; $('inv-name').value = d.name || '';
+  }
+  $('inv').addEventListener('submit', async function (e) {
+    e.preventDefault(); $('inv-err').hidden = true;
+    if ($('inv-pw').value !== $('inv-pw2').value) { $('inv-err').textContent = 'The two passwords don\'t match.'; $('inv-err').hidden = false; return; }
+    var r = await fetch('/api/office/invite/accept', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: INV, name: $('inv-name').value, password: $('inv-pw').value }) });
+    var d = await r.json().catch(function () { return {}; });
+    if (!r.ok) { $('inv-err').textContent = d.error || 'That didn\'t work. Try again.'; $('inv-err').hidden = false; return; }
+    $('inv-pw').value = $('inv-pw2').value = '';
+    history.replaceState(null, '', 'office'); INV = null; $('inv').hidden = true; open();
+  });
+
+  if (INV) inviteStart(); else open();
 })();
 </script>
 </body>
