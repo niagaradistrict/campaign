@@ -171,6 +171,10 @@ footer a { color: var(--cream); }
 .np-event { margin-top: 24px; background: var(--cream); border-left: 6px solid var(--blue); padding: 16px 20px; display: grid; gap: 4px; }
 .np-event b { font-size: 18px; }
 .np-event .btn { justify-self: start; margin-top: 10px; }
+.np-share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 22px; }
+.np-share b { font-size: 15px; margin-right: 4px; }
+.np-share a, .np-share button { border: 1.5px solid var(--navy); background: #fff; color: var(--navy); border-radius: 6px; padding: 8px 14px; font: 600 15px var(--sans, inherit); text-decoration: none; cursor: pointer; line-height: 1.3; }
+.np-share a:hover, .np-share button:hover { background: var(--navy); color: #fff; }
 .np-body { margin-top: 28px; font-size: 18px; line-height: 1.7; }
 .np-body h2 { font-size: 28px; margin: 34px 0 0; max-width: none; } .np-body h3 { font-size: 22px; margin: 28px 0 0; }
 .np-body p { margin: 16px 0 0; }
@@ -247,6 +251,18 @@ function fmtWhen(p) {
   return t;
 }
 
+// Sharing a post: the phone's own share sheet where there is one, plus text message, Facebook, X and copy link.
+function shareText(p) { var w = p.kind === 'event' ? fmtWhen(p) : ''; return p.title + (w ? '. ' + w : '') + (p.kind === 'event' && p.location ? ', ' + p.location : '') + '.'; }
+function shareUrl(p) { return location.origin + '/news/' + p.slug; }
+function shareNote(el, t) { var o = el.textContent; el.textContent = t; setTimeout(function () { el.textContent = o; }, 1800); }
+function shareTrack(how, p) { try { if (window.umami) window.umami.track('share', { how: how, post: p.slug }); } catch (e) {} }
+async function shareCopy(el, p) { try { await navigator.clipboard.writeText(shareUrl(p)); shareNote(el, 'Link copied'); } catch (e) { prompt('Copy this link', shareUrl(p)); } shareTrack('copy', p); }
+async function shareSheet(el, p) {
+  if (!navigator.share) return shareCopy(el, p);
+  shareTrack('sheet', p);
+  try { await navigator.share({ title: p.title, text: shareText(p), url: shareUrl(p) }); } catch (e) {}
+}
+
 (async function () {
   var box = document.getElementById('np'), q = new URLSearchParams(location.search);
   var slug = (location.pathname.match(/^\/news\/([a-z0-9-]+)$/) || [])[1] || q.get('slug');
@@ -266,8 +282,19 @@ function fmtWhen(p) {
     '<h1>' + esc(post.title) + '</h1>' + (post.summary ? '<p class="np-sum">' + esc(post.summary) + '</p>' : '') +
     (post.kind === 'event' && post.event_start ? '<div class="np-event"><b>' + esc(fmtWhen(post)) + '</b>' + (post.location ? '<span>' + esc(post.location) + '</span>' : '') +
       (post.rsvp_url ? '<a class="btn btn-red" href="' + esc(post.rsvp_url) + '">RSVP</a>' : '') + '</div>' : '') +
+    (post.status === 'published' && post.slug ? '<div class="np-share" id="np-share"><b>Share' + (post.kind === 'event' ? ' this event' : '') + '</b>' +
+      (navigator.share ? '<button type="button" data-how="sheet">Share</button>' : '') +
+      '<a data-how="text" href="sms:' + (/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(shareText(post) + ' ' + shareUrl(post)) + '">Text</a>' +
+      '<a data-how="facebook" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(shareUrl(post)) + '">Facebook</a>' +
+      '<a data-how="x" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText(post)) + '&url=' + encodeURIComponent(shareUrl(post)) + '">X</a>' +
+      '<button type="button" data-how="copy">Copy link</button></div>' : '') +
     (post.hero ? '<img class="np-hero" src="' + esc(post.hero) + '" alt="">' : '') +
     '<div class="np-body">' + (post.body_html || '') + '</div>';
+  var sh = document.getElementById('np-share');
+  if (sh) sh.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-how]'); if (!b) return;
+    if (b.dataset.how === 'sheet') shareSheet(b, post); else if (b.dataset.how === 'copy') shareCopy(b, post); else shareTrack(b.dataset.how, post);
+  });
 })();
 </script>
 <script>

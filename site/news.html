@@ -160,6 +160,8 @@ footer a { color: var(--cream); }
 .nw-date span { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--red); }
 .nw-ev h3 { font-size: 22px; } .nw-ev h3 a { color: var(--navy); text-decoration: none; }
 .nw-ev p { margin: 4px 0 0; color: var(--muted); }
+.nw-ev .nw-share { margin-top: 10px; border: 1.5px solid var(--navy); background: #fff; color: var(--navy); border-radius: 6px; padding: 6px 12px; font: 600 14px var(--sans, inherit); cursor: pointer; }
+.nw-ev .nw-share:hover { background: var(--navy); color: #fff; }
 .nw-empty { margin: 24px 0 0; color: var(--muted); }
 /* One post */
 .np { max-width: 720px; }
@@ -257,6 +259,18 @@ function fmtWhen(p) {
   return t;
 }
 
+// Sharing a post: the phone's own share sheet where there is one, plus text message, Facebook, X and copy link.
+function shareText(p) { var w = p.kind === 'event' ? fmtWhen(p) : ''; return p.title + (w ? '. ' + w : '') + (p.kind === 'event' && p.location ? ', ' + p.location : '') + '.'; }
+function shareUrl(p) { return location.origin + '/news/' + p.slug; }
+function shareNote(el, t) { var o = el.textContent; el.textContent = t; setTimeout(function () { el.textContent = o; }, 1800); }
+function shareTrack(how, p) { try { if (window.umami) window.umami.track('share', { how: how, post: p.slug }); } catch (e) {} }
+async function shareCopy(el, p) { try { await navigator.clipboard.writeText(shareUrl(p)); shareNote(el, 'Link copied'); } catch (e) { prompt('Copy this link', shareUrl(p)); } shareTrack('copy', p); }
+async function shareSheet(el, p) {
+  if (!navigator.share) return shareCopy(el, p);
+  shareTrack('sheet', p);
+  try { await navigator.share({ title: p.title, text: shareText(p), url: shareUrl(p) }); } catch (e) {}
+}
+
 (async function () {
   var posts = [];
   try { posts = (await fetch('/api/news').then(function (r) { return r.json(); })).posts || []; } catch (e) {}
@@ -268,9 +282,13 @@ function fmtWhen(p) {
       var d = new Date(p.event_start);
       return '<div class="nw-ev"><div class="nw-date" aria-hidden="true"><span>' + d.toLocaleDateString('en-US', { timeZone: TZ, month: 'short' }) + '</span><b>' +
         d.toLocaleDateString('en-US', { timeZone: TZ, day: 'numeric' }) + '</b></div><div><h3><a href="/news/' + esc(p.slug) + '">' + esc(p.title) + '</a></h3>' +
-        '<p>' + esc(fmtWhen(p)) + (p.location ? ' · ' + esc(p.location) : '') + '</p></div></div>';
+        '<p>' + esc(fmtWhen(p)) + (p.location ? ' · ' + esc(p.location) : '') + '</p><button type="button" class="nw-share" data-slug="' + esc(p.slug) + '">Share</button></div></div>';
     }).join('');
     document.getElementById('nw-up').hidden = false;
+    document.getElementById('nw-events').addEventListener('click', function (e) {
+      var b = e.target.closest('.nw-share'); if (!b) return;
+      var p = up.find(function (x) { return x.slug === b.dataset.slug; }); if (p) shareSheet(b, p);
+    });
   }
   function show(k) {
     var list = posts.filter(function (p) { return !k || p.kind === k; });

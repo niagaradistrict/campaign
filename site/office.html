@@ -77,6 +77,27 @@ a.tile:hover { border-color: var(--navy); }
 .feed li:first-child { border-top: 0; }
 .feed time { color: var(--muted); font-size: 13px; padding-top: 2px; }
 .h2 { font-size: 21px; margin: 28px 0 10px; }
+/* Overview: website visitors */
+.ws-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 28px 0 10px; }
+.ws-head .h2 { margin: 0; }
+.ws { padding: 16px; }
+.ws-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; }
+.ws-nums small { display: block; font-size: 13px; font-weight: 600; color: var(--muted); }
+.ws-nums b { display: block; font: 700 28px/1.15 var(--serif); font-variant-numeric: tabular-nums; }
+.ws-nums span { font-size: 13px; color: var(--muted); }
+.ws-days { display: flex; align-items: flex-end; gap: 2px; height: 90px; margin-top: 18px; border-bottom: 1px solid var(--line); }
+.ws-days i { flex: 1 1 0; min-width: 0; background: var(--blue); border-radius: 2px 2px 0 0; min-height: 1px; }
+.ws-days i.zero { background: var(--line); }
+.ws-axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.ws-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px 28px; margin-top: 8px; }
+.ws h3 { font: 700 15px var(--sans); margin: 18px 0 6px; }
+.ws-list { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+.ws-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 5px 0; border-top: 1px solid var(--line); position: relative; }
+.ws-list li:first-child { border-top: 0; }
+.ws-list li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-list li b { font-variant-numeric: tabular-nums; }
+.ws-list li em { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--blue); opacity: .45; }
+.ws-note { font-size: 13px; color: var(--muted); margin: 14px 0 0; }
 
 /* Filters + tables */
 .bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 12px; }
@@ -259,6 +280,11 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
     <div class="ss-act" id="ss-act"></div>
   </div>
   <div class="tiles" id="ov-tiles"></div>
+  <div id="ws-wrap" hidden>
+    <div class="ws-head"><h2 class="h2">Website</h2>
+      <div class="chips" id="ws-chips"><button type="button" data-d="7" aria-pressed="false">7 days</button><button type="button" data-d="28" aria-pressed="true">28 days</button><button type="button" data-d="90" aria-pressed="false">90 days</button></div></div>
+    <div class="panel ws" id="ws"></div>
+  </div>
   <h2 class="h2">Latest</h2>
   <div class="panel"><ul class="feed" id="ov-feed"></ul></div>
 </section>
@@ -506,7 +532,7 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
   // ── Overview ───────────────────────────────────────────────────────────────
   var mapCounts = null;
   async function overview() {
-    siteLoad();
+    siteLoad(); website().catch(function () {});
     var d = await api('/api/office/summary'), t = d.totals;
     var tiles = [
       ['donations', 'Raised', usd0(t.raised), usd0(t.fees) + ' in fees · ' + t.gifts + ' gifts'],
@@ -525,6 +551,52 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
       return '<li><time datetime="' + esc(r.at) + '">' + esc(ago(r.at)) + '</time><span><b>' + esc(r.name || 'Someone') + '</b> · ' + esc(r.what) + '</span></li>';
     }).join('') || '<li class="empty" style="display:block">Nothing yet. Sign-ups, pledges, gifts and endorsements show up here.</li>';
   }
+  // Website visitors, from the campaign's own visitor counter. Hidden when the server has none set up.
+  var wsDays = 28;
+  var PAGE_NAMES = { '/': 'Home', '/agenda': 'Agenda reader', '/pledge': 'Pledge to sign', '/pledged': 'Pledge sent', '/thanks': 'Joined, thank you', '/news': 'News', '/endorsements': 'Endorsements',
+    '/endorsed': 'Endorsement sent', '/good-cause': 'Good cause eviction', '/land-trust': 'Community land trust', '/behavioral-health': 'Behavioral health team', '/corridors': 'Business corridors', '/coalitions': 'Economic development coalitions' };
+  var ASK_NAMES = { 'pledge': 'Pledge pop-up', 'join': 'Join pop-up', 'popup-pledge': 'Pledge pop-up', 'popup-join': 'Join pop-up', 'top-pledge': 'Pledge button, top bar', 'end-pledge': 'Pledge, closing page',
+    'end-join': 'Join, closing page', 'end-examples': 'Examples link, closing page' };
+  async function website() {
+    var d; try { d = await api('/api/office/stats?days=' + wsDays); } catch (e) { if (e.message === 'locked') throw e; return; }
+    if (!d || d.off) return;
+    $('ws-wrap').hidden = false;
+    if (d.error) { $('ws').innerHTML = '<p class="ws-note" style="margin:0">' + esc(d.error) + '</p>'; return; }
+    var n = function (v) { return (Number(v) || 0).toLocaleString('en-US'); };
+    var vs = function (a, b) { return b ? (a >= b ? 'up' : 'down') + ' from ' + n(b) + ' the ' + d.days + ' days before' : 'none the ' + d.days + ' days before'; };
+    var list = function (rows, empty) {
+      var max = Math.max.apply(null, rows.map(function (r) { return r[1]; }).concat([1]));
+      return rows.length ? '<ul class="ws-list">' + rows.map(function (r) { return '<li><span>' + esc(r[0]) + '</span><b>' + n(r[1]) + '</b><em style="width:' + Math.round(100 * r[1] / max) + '%"></em></li>'; }).join('') + '</ul>'
+        : '<p class="ws-note" style="margin:0">' + empty + '</p>';
+    };
+    var top = Math.max.apply(null, d.daily.map(function (x) { return x.visits; }).concat([1]));
+    var dayLabel = function (s) { return new Date(s + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+    var ev = {}; d.events.forEach(function (e) { ev[e.name] = e; });
+    var evn = function (k) { return ev[k] ? ev[k].n : 0; };
+    var shown = {}, clicked = {};
+    d.asks.forEach(function (a) { (a.name === 'agenda-popup' ? shown : clicked)[a.ask] = a.n; });
+    var agenda = [['Opened the agenda', ev['agenda-open'] ? ev['agenda-open'].people : 0], ['Reached the last page', evn('agenda-end')], ['Zoomed in on a page', evn('agenda-zoom')], ['Shared it', evn('agenda-share')]];
+    var asks = [];
+    Object.keys(shown).forEach(function (k) { asks.push([(ASK_NAMES[k] || k) + ', shown', shown[k]]); });
+    Object.keys(clicked).forEach(function (k) { asks.push([(ASK_NAMES[k] || k) + ', clicked', clicked[k]]); });
+    var phones = 0, all = 0; d.devices.forEach(function (x) { all += x.people; if (x.device === 'mobile') phones += x.people; });
+    $('ws').innerHTML =
+      '<div class="ws-nums"><div><small>Visits</small><b>' + n(d.now.visits) + '</b><span>' + vs(d.now.visits, d.prev.visits) + '</span></div>' +
+      '<div><small>People</small><b>' + n(d.now.people) + '</b><span>' + (all ? Math.round(100 * phones / all) + '% on phones' : '') + '</span></div>' +
+      '<div><small>Pages viewed</small><b>' + n(d.now.views) + '</b><span>' + (d.now.visits ? (d.now.views / d.now.visits).toFixed(1) + ' per visit' : '') + '</span></div></div>' +
+      '<div class="ws-days" role="img" aria-label="Visits each day, the most ' + n(top) + '">' + d.daily.map(function (x) {
+        return '<i' + (x.visits ? '' : ' class="zero"') + ' style="height:' + (x.visits ? Math.max(3, Math.round(100 * x.visits / top)) : 1) + '%" title="' + dayLabel(x.day) + ': ' + n(x.visits) + (x.visits === 1 ? ' visit' : ' visits') + '"></i>'; }).join('') + '</div>' +
+      '<div class="ws-axis"><span>' + dayLabel(d.daily[0].day) + '</span><span>Visits each day, most ' + n(top) + '</span><span>Today</span></div>' +
+      '<div class="ws-cols"><div><h3>Pages</h3>' + list(d.pages.map(function (x) { return [PAGE_NAMES[x.path] || (x.path.indexOf('/news/') === 0 ? 'News: ' + x.path.slice(6) : x.path), x.views]; }), 'No pages viewed yet.') + '</div>' +
+      '<div><h3>Where visits came from</h3>' + list(d.sources.map(function (x) { return [x.name, x.visits]; }), 'No visits yet.') + '</div>' +
+      '<div><h3>Agenda reader</h3>' + list(agenda.concat(asks), '') + '</div></div>' +
+      '<p class="ws-note">Counts include your own visits. No cookies are used and no one is identified.</p>';
+  }
+  $('ws-chips').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    wsDays = +b.dataset.d; [].forEach.call(this.children, function (c) { c.setAttribute('aria-pressed', c === b); });
+    website().catch(function () {});
+  });
   // Public site switch: coming-soon page or the full site.
   var SITE = null;
   async function siteLoad() {

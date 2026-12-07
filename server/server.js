@@ -15,6 +15,7 @@
 //      COOKIE_SECURE=1 in production (sign-in cookie only over https),
 //      MEDIA_DIR (where news photos are saved; nginx serves it at /media/),
 //      ASSETS_DIR (the office's Assets files; private, never served by nginx; see assets.js),
+//      STATS_DATABASE_URL + STATS_WEBSITE_ID (optional: the campaign's own Umami database, read-only, for the Overview's Website panel; see stats.js),
 //      STATIC_DIR (optional, local testing only: also serve the site's files from this folder).
 const http = require("http");
 const fs = require("fs");
@@ -183,6 +184,7 @@ const store = settingsMod.makeStore(pool, require("./email").TEMPLATES);
 const email = require("./email")({ store });
 const settings = settingsMod({ pool, json, readBody, clean, auth, email, store });
 const assetsRoute = require("./assets").routes({ pool, json, readBody, clean });
+const statsRoute = require("./stats")({ json });
 
 // The office reviews map reports through here, so the map's own key stays on the server.
 function mapProxy(req, res, url) {
@@ -200,6 +202,45 @@ function mapProxy(req, res, url) {
 
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
   ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".pdf": "application/pdf" };
+// A post's own page (/news/<slug>). The page file is the same for every post; this fills in the title, description and
+// picture in its <head> so a link shared by text or on social media shows the post, not a generic "News" card.
+const SITE_URL = (process.env.PUBLIC_URL || "https://westside2027.com").replace(/\/+$/, "");
+const POST_PAGE = path.join(process.env.STATIC_DIR ? path.resolve(process.env.STATIC_DIR) : path.join(__dirname, "..", "site"), "news-post.html");
+const attr = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function eventWhen(p) {
+  if (!p.event_start) return "";
+  const TZ = "America/New_York", time = d => new Date(d).toLocaleTimeString("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" }).replace(":00", "");
+  let t = new Date(p.event_start).toLocaleDateString("en-US", { timeZone: TZ, weekday: "long", month: "long", day: "numeric" }) + ", " + time(p.event_start);
+  if (p.event_end) t += " to " + time(p.event_end);
+  return t;
+}
+async function postPage(req, res, url) {
+  let html;
+  try { html = fs.readFileSync(POST_PAGE, "utf8"); } catch { res.writeHead(404); return res.end("Not found"); }
+  const slug = url.pathname.slice(6);
+  let post = null;
+  try { post = (await pool.query(`select ${LIST} from news_posts where slug = $1 and status = 'published'`, [slug])).rows[0] || null; } catch (e) { console.error("post page:", e.message); }
+  if (post) {
+    const when = post.kind === "event" ? eventWhen(post) : "";
+    const desc = [when, post.kind === "event" ? post.location : "", post.summary].filter(Boolean).join(". ").slice(0, 300) || "News from the Zayas for Niagara campaign.";
+    const img = post.hero ? (/^https?:\/\//.test(post.hero) ? post.hero : SITE_URL + post.hero) : SITE_URL + "/og.png?v=2";
+    const link = SITE_URL + "/news/" + post.slug;
+    const head = `<title>${attr(post.title)} | Zayas for Niagara</title>
+<meta name="description" content="${attr(desc)}">
+<link rel="canonical" href="${attr(link)}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Zayas for Niagara">
+<meta property="og:url" content="${attr(link)}">
+<meta property="og:title" content="${attr(post.title)}">
+<meta property="og:description" content="${attr(desc)}">
+<meta property="og:image" content="${attr(img)}">
+<meta name="twitter:card" content="summary_large_image">`;
+    html = html.replace(/<title>[^<]*<\/title>\s*<meta name="robots" content="noindex">\s*<meta name="description" content="[^"]*">/, () => head);
+  }
+  res.writeHead(post ? 200 : 404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" });
+  res.end(html);
+}
+
 function serveStatic(url, res) {
   let rel = decodeURIComponent(url.pathname), root = STATIC_DIR;
   if (rel.startsWith("/media/")) { root = MEDIA_DIR; rel = rel.slice(6); }
@@ -229,9 +270,11 @@ const server = http.createServer(async (req, res) => {
       if (await settings.route(req, res, url, who) !== false) return;
       if (url.pathname === "/api/office/site") return siteRoute(req, res, who);
       if (await assetsRoute(req, res, url, who) !== false) return;
+      if (await statsRoute(req, res, url) !== false) return;
       if (/^\/api\/office\/map(\/|$)/.test(url.pathname)) return mapProxy(req, res, url);
       return await officeRoute(req, res, url);
     }
+    if (req.method === "GET" && /^\/news\/[a-z0-9-]{1,90}$/.test(url.pathname)) return await postPage(req, res, url);
     if (STATIC_DIR && !url.pathname.startsWith("/api/")) return serveStatic(url, res);
     // Public: endorsements the campaign has confirmed and listed.
     if (req.method === "GET" && url.pathname === "/api/endorsements") {
