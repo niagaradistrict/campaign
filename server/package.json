@@ -4,6 +4,11 @@
   "private": true,
   "description": "Sign-up service for westside2027.com",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "dependencies": { "pg": "^8.11.0" }
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "pg": "^8.11.0",
+    "sharp": "^0.34.5"
+  }
 }

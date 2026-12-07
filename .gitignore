@@ -18,3 +18,4 @@ media/
 media-dev/
 .DS_Store
 server/site-state/
+/server/asset-files/

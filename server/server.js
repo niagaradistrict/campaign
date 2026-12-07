@@ -14,6 +14,7 @@
 //      MAP_API + MAP_REVIEW_KEY (the map's reports service and its REVIEW_KEY, so the office can review map reports),
 //      COOKIE_SECURE=1 in production (sign-in cookie only over https),
 //      MEDIA_DIR (where news photos are saved; nginx serves it at /media/),
+//      ASSETS_DIR (the office's Assets files; private, never served by nginx; see assets.js),
 //      STATIC_DIR (optional, local testing only: also serve the site's files from this folder).
 const http = require("http");
 const fs = require("fs");
@@ -181,6 +182,7 @@ const settingsMod = require("./settings");
 const store = settingsMod.makeStore(pool, require("./email").TEMPLATES);
 const email = require("./email")({ store });
 const settings = settingsMod({ pool, json, readBody, clean, auth, email, store });
+const assetsRoute = require("./assets").routes({ pool, json, readBody, clean });
 
 // The office reviews map reports through here, so the map's own key stays on the server.
 function mapProxy(req, res, url) {
@@ -226,6 +228,7 @@ const server = http.createServer(async (req, res) => {
       if (req.method === "GET" && url.pathname === "/api/office/me") return json(res, 200, { user: who });
       if (await settings.route(req, res, url, who) !== false) return;
       if (url.pathname === "/api/office/site") return siteRoute(req, res, who);
+      if (await assetsRoute(req, res, url, who) !== false) return;
       if (/^\/api\/office\/map(\/|$)/.test(url.pathname)) return mapProxy(req, res, url);
       return await officeRoute(req, res, url);
     }

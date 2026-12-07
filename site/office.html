@@ -117,6 +117,30 @@ td .sub { display: block; color: var(--muted); font-size: 13px; }
 .linkbox { display: flex; gap: 8px; } .linkbox input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid #b9c1cf; border-radius: 6px; font-size: 13px; }
 @media (max-width: 860px) { .ed-grid { grid-template-columns: minmax(0, 1fr); } .ed-prev { position: static; } .ed-prev iframe { height: 600px; } }
 
+/* Assets */
+.as-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.as-card { background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; text-align: left; padding: 0; cursor: pointer; color: inherit; font: inherit; }
+.as-card:hover { border-color: var(--navy); }
+.as-thumb { aspect-ratio: 4 / 3; background: var(--cream); display: flex; align-items: center; justify-content: center; padding: 14px; border-bottom: 1px solid var(--line); overflow: hidden; }
+.as-thumb img { max-width: 100%; max-height: 100%; min-width: 0; min-height: 0; object-fit: contain; display: block; box-shadow: 0 1px 4px rgba(18,35,63,.18); }
+.as-ext { font: 700 15px var(--sans); letter-spacing: .08em; color: var(--muted); border: 2px solid var(--line); border-radius: 6px; padding: 14px 12px; background: #fff; }
+.as-meta { padding: 10px 12px 12px; display: grid; gap: 3px; }
+.as-meta b { font-size: 15px; line-height: 1.3; }
+.as-meta span { font-size: 13px; color: var(--muted); }
+.tag.social { background: #e3eefa; color: #164f80; } .tag.print { background: #fbe3e7; color: #8e0b21; } .tag.brand { background: #f7e9d2; color: #6b4a0f; } .tag.other { background: #eef2f7; color: var(--navy); }
+.as-drop { position: fixed; inset: 0; z-index: 1100; background: rgba(18,35,63,.55); display: grid; place-items: center; color: #fff; font: 700 26px var(--serif); pointer-events: none; }
+.as-big { background: var(--cream); border: 1px solid var(--line); border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 16px; height: min(50vh, 400px); }
+.as-big img { max-width: 100%; max-height: 100%; min-width: 0; min-height: 0; object-fit: contain; display: block; box-shadow: 0 1px 6px rgba(18,35,63,.2); }
+.as-pick { border: 2px dashed #b9c1cf; border-radius: 8px; padding: 22px; text-align: center; display: grid; gap: 8px; justify-items: center; }
+.as-files { list-style: none; margin: 0; padding: 0; font-size: 14px; display: grid; gap: 4px; }
+.as-files li { display: flex; justify-content: space-between; gap: 12px; }
+.as-files li span { color: var(--muted); white-space: nowrap; }
+.as-ver { list-style: none; margin: 0; padding: 0; }
+.as-ver li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.as-ver li:first-child { border-top: 0; }
+.as-ver .sub { display: block; color: var(--muted); font-size: 13px; }
+progress { width: 100%; height: 8px; accent-color: var(--red); }
+
 /* Drawer */
 .drawer { position: fixed; inset: 0 0 0 auto; width: min(560px, 100vw); background: #fff; box-shadow: -12px 0 30px rgba(18,35,63,.18); z-index: 1000; display: flex; flex-direction: column; }
 .drawer-h { display: flex; justify-content: space-between; align-items: start; gap: 12px; padding: 18px 22px; border-bottom: 1px solid var(--line); }
@@ -182,6 +206,7 @@ td .sub { display: block; color: var(--muted); font-size: 13px; }
     <a href="#donations">Donations</a>
     <a href="#endorsements">Endorsements <span class="of-badge" id="b-end" hidden></span></a>
     <a href="#map">Map <span class="of-badge" id="b-map" hidden></span></a>
+    <a href="#assets">Assets</a>
     <a href="news-editor.html">News</a>
     <a href="#settings" id="tab-settings" hidden>Settings</a>
   </nav>
@@ -330,6 +355,26 @@ td .sub { display: block; color: var(--muted); font-size: 13px; }
   </div>
 </section>
 
+<!-- Assets -->
+<section data-view="assets" hidden>
+  <div class="ph">
+    <div><h1>Assets</h1><p>Social media images, print files and logos, in one place for the whole team. Upload a new version of a file to keep its history; the newest version is the one everyone downloads.</p></div>
+    <div class="acts"><button class="btn red" type="button" id="as-add">Add files</button></div>
+  </div>
+  <div class="bar">
+    <div class="chips" id="as-chips">
+      <button type="button" data-c="" aria-pressed="true">All</button>
+      <button type="button" data-c="social" aria-pressed="false">Social media</button>
+      <button type="button" data-c="print" aria-pressed="false">Print</button>
+      <button type="button" data-c="brand" aria-pressed="false">Logos and photos</button>
+      <button type="button" data-c="other" aria-pressed="false">Other</button>
+    </div>
+    <input type="search" id="as-q" placeholder="Search names and notes" aria-label="Search assets">
+    <span class="count" id="as-n"></span>
+  </div>
+  <div class="as-grid" id="as-grid"></div>
+</section>
+
 <!-- Settings (admins only) -->
 <section data-view="settings" hidden>
   <div class="ph"><div><h1>Settings</h1><p>Who can use the office, the keys that connect it to other services, and the wording of the emails the campaign sends automatically. Only admins see this tab.</p></div></div>
@@ -356,6 +401,8 @@ td .sub { display: block; color: var(--muted); font-size: 13px; }
   <div class="drawer-b" id="dr-body"></div>
 </aside>
 <input type="file" id="file" accept=".csv,text/csv" hidden>
+<input type="file" id="as-file" multiple hidden>
+<div class="as-drop" id="as-drop" hidden>Drop files to add them</div>
 
 <script src="corridor-map/vendor/leaflet.js"></script>
 <script>
@@ -408,7 +455,7 @@ td .sub { display: block; color: var(--muted); font-size: 13px; }
   $('out').addEventListener('click', async function () { await fetch('/api/office/logout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } }); lock(); });
 
   // ── Routing ────────────────────────────────────────────────────────────────
-  var VIEWS = { overview: overview, people: people, donations: donations, endorsements: endorsements, map: mapView, settings: settingsView };
+  var VIEWS = { overview: overview, people: people, donations: donations, endorsements: endorsements, map: mapView, assets: assetsView, settings: settingsView };
   function route() {
     if (!signedIn) return;
     var v = location.hash.slice(1); if (!VIEWS[v] || (v === 'settings' && (!ME || ME.role !== 'admin'))) v = 'overview';
@@ -925,6 +972,168 @@ td .sub { display: block; color: var(--muted); font-size: 13px; }
       } catch (x) { if (x.message !== 'locked') $('mf-msg').textContent = x.message; }
     });
   });
+
+
+  // ── Assets ─────────────────────────────────────────────────────────────────
+  var AS = { list: [], cat: '', q: '' };
+  var CAT = { social: 'Social media', print: 'Print', brand: 'Logos and photos', other: 'Other' };
+  var bytes = function (n) { n = Number(n) || 0; return n >= 1048576 ? (n / 1048576).toFixed(n >= 10485760 ? 0 : 1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; };
+  var SIZES = { '1080x1350': 'Instagram post', '1080x1080': 'Square post', '1080x1920': 'Story or reel', '1200x630': 'Link preview', '1500x500': 'X header', '820x312': 'Facebook cover', '1584x396': 'LinkedIn banner' };
+  var inch = function (pt) { var v = Math.round(pt / 72 * 10) / 10; return String(v).replace(/\.0$/, ''); };
+  function asSize(a) {
+    if (a.ext === 'pdf') {
+      var parts = ['PDF'];
+      if (a.pages) parts.push(a.pages + (a.pages === 1 ? ' page' : ' pages'));
+      if (a.width) parts.push(a.width === 612 && a.height === 792 ? 'Letter' : inch(a.width) + ' × ' + inch(a.height) + ' in');
+      return parts.join(' · ');
+    }
+    var s = a.ext.toUpperCase();
+    if (a.width) { var k = a.width + 'x' + a.height; s += ' · ' + a.width + ' × ' + a.height + (SIZES[k] ? ' · ' + SIZES[k] : ''); }
+    return s;
+  }
+  var fileUrl = function (id, view) { return '/api/office/assets/files/' + id + (view ? '?view=1' : ''); };
+  var thumbHtml = function (a, big) { return a.has_thumb ? '<img src="' + fileUrl(a.file_id || a.id) + '/thumb" alt="" loading="lazy">' : '<span class="as-ext">' + esc(a.ext.toUpperCase()) + '</span>'; };
+  var VIEWABLE = ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'mp4', 'mov', 'm4v', 'mp3'];
+
+  async function assetsView() { var d = await api('/api/office/assets'); AS.list = d.assets; asRender(); }
+  function asRender() {
+    var q = AS.q.toLowerCase();
+    var rows = AS.list.filter(function (a) { return (!AS.cat || a.category === AS.cat) && (!q || (a.title + ' ' + a.notes + ' ' + a.original_name).toLowerCase().indexOf(q) >= 0); });
+    $('as-n').textContent = rows.length + (rows.length === 1 ? ' file' : ' files');
+    $('as-grid').innerHTML = rows.length ? rows.map(function (a) {
+      return '<button type="button" class="as-card" data-id="' + a.id + '"><div class="as-thumb">' + thumbHtml(a) + '</div><div class="as-meta">' +
+        '<b>' + esc(a.title) + '</b><span>' + esc(asSize(a)) + '</span><span>' + (a.versions > 1 ? 'Version ' + a.versions + ' · ' : '') + 'Updated ' + esc(day(a.uploaded_at)) + '</span>' +
+        '<span><span class="tag ' + esc(a.category) + '">' + esc(CAT[a.category] || 'Other') + '</span></span></div></button>';
+    }).join('') : '<div class="panel empty" style="grid-column:1/-1">' + (AS.list.length ? 'Nothing matches.' : 'No files yet. Add the first one, or drag files onto this page.') + '</div>';
+  }
+  $('as-chips').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    [].forEach.call(this.querySelectorAll('button'), function (o) { o.setAttribute('aria-pressed', o === b); });
+    AS.cat = b.dataset.c; asRender();
+  });
+  $('as-q').addEventListener('input', function () { AS.q = this.value; asRender(); });
+  $('as-grid').addEventListener('click', function (e) { var c = e.target.closest('.as-card'); if (c) asOpen(c.dataset.id); });
+
+  // Send one file. assetId set: a new version of that asset. Reports progress as a fraction.
+  function asUpload(file, params, onProgress) {
+    return new Promise(function (ok, no) {
+      var q = new URLSearchParams(Object.assign({ name: file.name }, params));
+      var x = new XMLHttpRequest();
+      x.open('POST', '/api/office/assets/upload?' + q.toString());
+      x.withCredentials = true;
+      x.upload.onprogress = function (e) { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+      x.onload = function () {
+        var d = {}; try { d = JSON.parse(x.responseText); } catch (er) {}
+        if (x.status === 401) { lock('Your sign-in ended. Sign in again.'); return no(new Error('locked')); }
+        if (x.status === 413) return no(new Error(file.name + ' is too large (over 250 MB).'));
+        x.status >= 200 && x.status < 300 ? ok(d) : no(new Error(d.error || 'The upload didn\'t finish.'));
+      };
+      x.onerror = function () { no(new Error('The upload didn\'t finish. Check the connection and try again.')); };
+      x.send(file);
+    });
+  }
+
+  function asAdd(files) {
+    var picked = files ? [].slice.call(files) : [];
+    var defCat = AS.cat || '';
+    openDrawer('Add files', 'Each file becomes its own asset.', '<form class="form" id="aa-f">' +
+      '<div class="as-pick"><button class="btn" type="button" id="aa-pick">Choose files</button><span class="fine">or drag them onto this page. Up to 250 MB each.</span></div>' +
+      '<ul class="as-files" id="aa-list"></ul>' +
+      '<label id="aa-tl">Name <input type="text" id="aa-title" maxlength="160" placeholder="Uses the file name if left empty"></label>' +
+      '<label>Kind <select id="aa-cat">' + Object.keys(CAT).map(function (k) { return '<option value="' + k + '"' + (k === defCat ? ' selected' : '') + '>' + CAT[k] + '</option>'; }).join('') + '</select></label>' +
+      '<label>Notes <span class="opt">(optional: where it is used, print size, who made it)</span><textarea id="aa-notes" rows="3" maxlength="2000"></textarea></label>' +
+      '<progress id="aa-prog" max="1" value="0" hidden></progress><p class="err" id="aa-err" hidden></p>' +
+      '<div class="acts"><button class="btn red" type="submit" id="aa-go">Upload</button></div></form>');
+    function guess() {
+      if (defCat || !picked.length) return;
+      var f = picked[0], ext = (f.name.split('.').pop() || '').toLowerCase();
+      $('aa-cat').value = ext === 'pdf' || ext === 'ai' || ext === 'eps' || ext === 'indd' ? 'print' : /^(png|jpe?g|webp|gif|mp4|mov|m4v)$/.test(ext) ? 'social' : 'other';
+    }
+    function show() {
+      $('aa-list').innerHTML = picked.map(function (f) { return '<li>' + esc(f.name) + ' <span>' + bytes(f.size) + '</span></li>'; }).join('');
+      $('aa-tl').hidden = picked.length > 1; $('aa-go').textContent = picked.length > 1 ? 'Upload ' + picked.length + ' files' : 'Upload';
+      guess();
+    }
+    show();
+    $('aa-pick').addEventListener('click', function () { $('as-file').onchange = function () { picked = picked.concat([].slice.call(this.files)); this.value = ''; show(); }; $('as-file').click(); });
+    $('aa-f').addEventListener('submit', async function (e) {
+      e.preventDefault(); $('aa-err').hidden = true;
+      if (!picked.length) { $('aa-err').textContent = 'Choose at least one file.'; $('aa-err').hidden = false; return; }
+      $('aa-go').disabled = true; $('aa-prog').hidden = false;
+      var total = picked.reduce(function (n, f) { return n + f.size; }, 0) || 1, done = 0, failed = [];
+      for (var i = 0; i < picked.length; i++) {
+        var f = picked[i];
+        try {
+          await asUpload(f, { category: $('aa-cat').value, notes: $('aa-notes').value, title: picked.length === 1 ? $('aa-title').value : '' },
+            function (fr) { $('aa-prog').value = (done + fr * f.size) / total; });
+        } catch (er) { if (er.message === 'locked') return; failed.push(er.message); }
+        done += f.size; $('aa-prog').value = done / total;
+      }
+      if (failed.length) { $('aa-err').textContent = failed.join(' '); $('aa-err').hidden = false; $('aa-go').disabled = false; picked = []; show(); assetsView(); return; }
+      closeDrawer(); assetsView();
+    });
+  }
+  $('as-add').addEventListener('click', function () { asAdd(); });
+
+  // Drag files anywhere on the Assets page.
+  var dragN = 0, onAssets = function () { return signedIn && location.hash === '#assets'; };
+  var hasFiles = function (e) { return e.dataTransfer && [].indexOf.call(e.dataTransfer.types || [], 'Files') >= 0; };
+  document.addEventListener('dragenter', function (e) { if (!onAssets() || !hasFiles(e)) return; e.preventDefault(); dragN++; $('as-drop').hidden = false; });
+  document.addEventListener('dragleave', function (e) { if (!onAssets() || !hasFiles(e)) return; if (--dragN <= 0) { dragN = 0; $('as-drop').hidden = true; } });
+  document.addEventListener('dragover', function (e) { if (onAssets() && hasFiles(e)) e.preventDefault(); });
+  document.addEventListener('drop', function (e) {
+    if (!onAssets() || !hasFiles(e)) return; e.preventDefault(); dragN = 0; $('as-drop').hidden = true;
+    if ($('drawer').hidden || !$('aa-f')) asAdd(e.dataTransfer.files);
+  });
+
+  async function asOpen(id) {
+    var d = await api('/api/office/assets/' + id), a = d.asset, cur = d.versions[0];
+    var view = VIEWABLE.indexOf(a.ext) >= 0;
+    var vers = d.versions.length > 1 ? '<div class="box"><h3>Versions</h3><ul class="as-ver">' + d.versions.map(function (v, i) {
+      return '<li><div>' + (i === 0 ? '<b>Current</b>' : 'Version ' + (d.versions.length - i)) + ' · ' + esc(v.original_name) +
+        '<span class="sub">' + esc(day(v.uploaded_at)) + (v.uploaded_by ? ' · ' + esc(v.uploaded_by) : '') + ' · ' + bytes(v.bytes) + '</span></div>' +
+        '<div class="st-act"><a class="btn quiet" href="' + fileUrl(v.id) + '">Download</a>' + (i ? '<button class="btn quiet" type="button" data-rmv="' + v.id + '">Remove</button>' : '') + '</div></li>';
+    }).join('') + '</ul></div>' : '';
+    openDrawer(a.title, '<span class="tag ' + esc(a.category) + '">' + esc(CAT[a.category] || 'Other') + '</span> ' + esc(asSize(a)), 
+      '<div class="as-big">' + (a.has_thumb ? '<img src="' + fileUrl(cur.id) + '/thumb" alt="Preview of ' + esc(a.title) + '">' : '<span class="as-ext">' + esc(a.ext.toUpperCase()) + '</span>') + '</div>' +
+      '<div class="acts"><a class="btn red" href="' + fileUrl(cur.id) + '">Download</a>' + (view ? '<a class="btn" href="' + fileUrl(cur.id, true) + '" target="_blank" rel="noopener">Open in a new tab</a>' : '') +
+      '<button class="btn" type="button" id="ao-new">Upload a new version</button></div>' +
+      '<progress id="ao-prog" max="1" value="0" hidden></progress><p class="err" id="ao-err" hidden></p>' +
+      '<dl class="kv"><dt>File</dt><dd>' + esc(cur.original_name) + ' · ' + bytes(cur.bytes) + '</dd>' +
+      '<dt>Updated</dt><dd>' + esc(day(cur.uploaded_at)) + (cur.uploaded_by ? ' by ' + esc(cur.uploaded_by) : '') + '</dd>' +
+      (a.notes ? '<dt>Notes</dt><dd style="white-space:pre-wrap">' + esc(a.notes) + '</dd>' : '') + '</dl>' + vers +
+      '<form class="form box" id="ao-f"><h3>Details</h3>' +
+      '<label>Name <input type="text" id="ao-title" maxlength="160" value="' + esc(a.title) + '"></label>' +
+      '<label>Kind <select id="ao-cat">' + Object.keys(CAT).map(function (k) { return '<option value="' + k + '"' + (k === a.category ? ' selected' : '') + '>' + CAT[k] + '</option>'; }).join('') + '</select></label>' +
+      '<label>Notes <textarea id="ao-notes" rows="3" maxlength="2000">' + esc(a.notes) + '</textarea></label>' +
+      '<div class="acts"><button class="btn navy" type="submit">Save details</button><span class="msg" id="ao-msg"></span></div></form>' +
+      '<div class="acts"><button class="btn quiet" type="button" id="ao-del" style="color:var(--red)">Delete this asset</button></div>');
+    var err = function (m) { $('ao-err').textContent = m; $('ao-err').hidden = false; };
+    $('ao-new').addEventListener('click', function () {
+      $('as-file').multiple = false;
+      $('as-file').onchange = async function () {
+        var f = this.files[0]; this.value = ''; $('as-file').multiple = true; if (!f) return;
+        $('ao-err').hidden = true; $('ao-prog').hidden = false; $('ao-new').disabled = true;
+        try { await asUpload(f, { asset: a.id }, function (fr) { $('ao-prog').value = fr; }); assetsView(); asOpen(a.id); }
+        catch (er) { if (er.message !== 'locked') { err(er.message); $('ao-prog').hidden = true; $('ao-new').disabled = false; } }
+      };
+      $('as-file').click();
+    });
+    $('ao-f').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      try { await api('/api/office/assets/' + a.id, 'PUT', { title: $('ao-title').value, category: $('ao-cat').value, notes: $('ao-notes').value });
+        $('dr-title').textContent = $('ao-title').value.trim(); $('ao-msg').textContent = 'Saved.'; assetsView(); }
+      catch (er) { if (er.message !== 'locked') $('ao-msg').textContent = er.message; }
+    });
+    [].forEach.call($('dr-body').querySelectorAll('[data-rmv]'), function (b) { b.addEventListener('click', async function () {
+      if (!confirm('Remove this earlier version? It can\'t be brought back.')) return;
+      try { await api('/api/office/assets/files/' + b.dataset.rmv, 'DELETE'); asOpen(a.id); assetsView(); } catch (er) { if (er.message !== 'locked') err(er.message); }
+    }); });
+    $('ao-del').addEventListener('click', async function () {
+      if (!confirm('Delete "' + a.title + '" and all ' + d.versions.length + (d.versions.length === 1 ? ' version' : ' versions') + '? It can\'t be brought back.')) return;
+      try { await api('/api/office/assets/' + a.id, 'DELETE'); closeDrawer(); assetsView(); } catch (er) { if (er.message !== 'locked') err(er.message); }
+    });
+  }
 
   // ── Settings (admins) ──────────────────────────────────────────────────────
   var ST = null;

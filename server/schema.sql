@@ -180,3 +180,30 @@ create table if not exists email_templates (
   updated_by  text not null default '',
   updated_at  timestamptz not null default now()
 );
+
+-- Office Assets: social media, print and brand files the team shares. Files live in ASSETS_DIR (private, not served by nginx);
+-- every upload is kept as a version, and the newest version is the asset's current file.
+create table if not exists assets (
+  id          bigserial primary key,
+  title       text not null,
+  category    text not null default 'other',       -- social | print | brand | other
+  notes       text not null default '',
+  created_by  text not null default '',
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+create table if not exists asset_files (
+  id            bigserial primary key,
+  asset_id      bigint not null references assets(id) on delete cascade,
+  original_name text not null,
+  stored_name   text not null unique,
+  ext           text not null,
+  bytes         bigint not null,
+  width         int,                                -- pixels for images, points for PDFs (first page)
+  height        int,
+  pages         int,
+  has_thumb     boolean not null default false,
+  uploaded_by   text not null default '',
+  uploaded_at   timestamptz not null default now()
+);
+create index if not exists asset_files_asset on asset_files (asset_id, id desc);
