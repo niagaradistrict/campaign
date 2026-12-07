@@ -140,25 +140,40 @@ footer a { color: var(--cream); }
 body { min-height: 100vh; display: flex; flex-direction: column; }
 body > main { flex: 1 0 auto; width: 100%; }
 
-/* Share the pledge */
-.share { margin-top: 36px; padding-top: 24px; border-top: 2px solid var(--navy); max-width: 640px; }
-.share h2 { font-size: clamp(24px, 3vw, 30px); }
-.share > p { margin: 8px 0 0; color: var(--muted); }
-.share-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.sh { display: inline-flex; align-items: center; padding: 10px 16px; border: 1.5px solid var(--navy); border-radius: 6px; background: #fff; color: var(--navy); font: 600 15px var(--sans); text-decoration: none; cursor: pointer; }
-.sh:hover { background: var(--cream); }
-.sh:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-.sh-main { background: var(--red); border-color: var(--red); color: #fff; }
-.sh-main:hover { background: var(--red-dark); }
-.share-ig { margin: 16px 0 0; font-size: 15px; color: var(--muted); }
-.share-ig a { font-weight: 600; }
-.pl-why { margin: 18px 0 0; max-width: 40em; }
-.pl-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
-.pl-grid .signup { margin-top: 0; }
-.j-note { margin: 0; font-size: 14px; color: var(--muted); max-width: 36em; }
+/* Pledge pages */
+.pg-hero .h-main { padding: clamp(36px, 6vw, 72px) clamp(24px, 5vw, 64px); }
+.pg-hero .h-main h1 { font-size: clamp(44px, 7.5vw, 92px); }
+.pg-hero .h-star svg { width: min(60%, 150px); }
+.pl-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 64px; align-items: start; }
+.pl-grid h2 { font-size: clamp(28px, 3.4vw, 36px); }
+.steps { list-style: none; counter-reset: st; margin: 28px 0 0; padding: 0; display: grid; gap: 0; }
+.steps li { counter-increment: st; position: relative; padding: 20px 0 20px 52px; border-top: 2px solid var(--navy); }
+.steps li::before { content: counter(st); position: absolute; left: 0; top: 16px; font: 700 30px var(--serif); color: var(--red); }
+.steps h3 { font-size: 21px; }
+.steps p { margin: 6px 0 0; color: var(--muted); }
+.pl-card { background: #fff; border: 1px solid var(--line); border-top: 6px solid var(--red); padding: 28px 28px 30px; }
+.pl-card h2 { font-size: 26px; }
+.pl-card .signup { margin-top: 20px; max-width: none; }
 .signup .check { align-items: flex-start; }
 .signup .check input { flex: none; margin-top: 4px; }
-@media (max-width: 760px) { .pl-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; } }
+.share-band { background: var(--cream); color: var(--navy); }
+.share-band .wrap { padding-top: 52px; padding-bottom: 56px; }
+.share-band h2 { color: var(--navy); font-size: clamp(28px, 3.6vw, 38px); }
+.share-band .share-sub { margin: 10px 0 0; max-width: 36em; color: var(--muted); }
+.share-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.sh { display: inline-flex; align-items: center; padding: 11px 18px; border: 1.5px solid var(--navy); border-radius: 6px; background: #fff; color: var(--navy); font: 600 15px var(--sans); text-decoration: none; cursor: pointer; }
+.sh:hover { background: var(--navy); color: #fff; }
+.sh:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.sh-main { background: var(--red); border-color: var(--red); color: #fff; }
+.sh-main:hover { background: var(--red-dark); border-color: var(--red-dark); color: #fff; }
+.share-ig { margin: 20px 0 0; font-size: 15px; color: var(--muted); max-width: 40em; }
+.share-ig a { color: var(--blue); font-weight: 600; }
+.back { margin: 0; padding: 28px 0 0; }
+@media (max-width: 760px) {
+  .pl-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .pl-card { padding: 22px 18px 24px; }
+  .sh { flex: 1 1 calc(50% - 5px); justify-content: center; }
+}
 </style>
 </head>
 <body>
@@ -184,12 +199,20 @@ body > main { flex: 1 0 auto; width: 100%; }
     </details>
   </nav>
 </header>
-<main class="wrap">
-  <h1 style="font-size:clamp(34px,5vw,52px)">Thank you</h1>
-  <p class="lead">Your pledge is in. The campaign will bring the petition to you when signing opens in 2027.</p>
-  <div class="share" data-url="https://westside2027.com/pledge" data-text="I pledged to sign the petition to put Zayas on the ballot for Buffalo Common Council, Niagara District. If you are an enrolled Democrat in the district, you can pledge too.">
+<main>
+<section class="hero pg-hero">
+  <div class="h-star" aria-hidden="true"><svg viewBox="0 0 100 100"><polygon points="50,6 60.3,37.8 93.8,38.2 66.9,58.2 76.9,90.2 50,71 23.1,90.2 33.1,58.2 6.2,38.2 39.7,37.8" fill="#FBF8F1"/></svg></div>
+  <div class="h-main">
+    <h1>Thank you <em>for pledging</em></h1>
+    <p class="h-theme">Your pledge is in. The campaign will bring the petition to you when signing opens in 2027.</p>
+  </div>
+  <div class="h-red" aria-hidden="true"></div>
+  <div class="h-band"><p>Buffalo Common Council · Niagara District · 2027 primary</p></div>
+</section>
+<section class="share-band" aria-label="Share the pledge">
+  <div class="wrap share" data-url="https://westside2027.com/pledge" data-text="I pledged to sign the petition to put Zayas on the ballot for Buffalo Common Council, Niagara District. If you are an enrolled Democrat in the district, you can pledge too.">
     <h2>Ask your neighbors to pledge</h2>
-    <p>Zayas needs signatures from enrolled Democrats who live in the Niagara District. Every person you send this to is one more the campaign can reach.</p>
+    <p class="share-sub">Zayas needs signatures from enrolled Democrats who live in the Niagara District. Every person you send this to is one more the campaign can reach.</p>
     <div class="share-row">
       <button type="button" class="sh sh-main" data-k="native" hidden>Share</button>
       <a class="sh" data-k="sms" hidden>Text message</a>
@@ -199,9 +222,10 @@ body > main { flex: 1 0 auto; width: 100%; }
       <a class="sh" data-k="mail">Email</a>
       <button type="button" class="sh" data-k="copy">Copy link</button>
     </div>
-    <p class="share-ig">For Instagram: <a href="/pledge-story.png" data-k="ig" download="zayas-pledge-story.png">save the story image</a> and add the link westside2027.com/pledge as a link sticker.</p>
+    <p class="share-ig">Instagram: <a href="/pledge-story.png" data-k="ig" download="zayas-pledge-story.png">save the story image</a>, post it to your story, and add westside2027.com/pledge as a link sticker.</p>
   </div>
-  <p style="margin-top:32px"><a href="/">Back to the site</a></p>
+</section>
+<div class="wrap" style="padding-top:36px;padding-bottom:48px"><p class="back"><a href="/">Back to the site</a></p></div>
 </main>
 <footer>
   <div class="wrap foot">

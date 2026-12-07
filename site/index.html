@@ -167,7 +167,8 @@ h2 { font-size: clamp(30px, 4.4vw, 44px); max-width: 18em; }
 .way h3 { font-size: 21px; }
 .way p { margin: 8px 0 0; color: var(--muted); }
 
-.join-grid { display: grid; grid-template-columns: minmax(0, 560px) minmax(0, 1fr); gap: 56px; align-items: start; margin-top: 44px; }
+.join-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 560px); gap: 56px; align-items: start; margin-top: 44px; }
+@media (min-width: 761px) { .join-grid .rally { order: -1; justify-self: start; } }
 .signup { max-width: 560px; display: grid; gap: 16px; }
 .rally { margin: 0; border-bottom: var(--bar) solid var(--blue); max-width: 400px; justify-self: end; }
 .rally img { display: block; width: 100%; height: auto; }
@@ -197,7 +198,7 @@ footer a { color: var(--cream); }
 .cream-wrap > section { position: relative; z-index: 1; background: transparent; }
 .bf-mark { position: absolute; z-index: 0; left: 50%; top: 50%; width: min(92vw, 880px); transform: translate(-50%, -50%); pointer-events: none; }
 .bf-mark > g { opacity: .12; }
-.pform { border-bottom: var(--bar) solid var(--red); padding: 24px 24px 84px; }
+.pform { padding: 24px 24px 84px; }
 .pf-grid { max-width: 1012px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 64px; align-items: start; }
 .pf-intro .lead { font-size: 17px; margin-top: 14px; }
 .pf-intro .btn { margin-top: 22px; padding: 12px 22px; }
@@ -327,7 +328,7 @@ footer a { color: var(--cream); }
 .map-cta .btn { flex: none; padding: 12px 22px; }
 
 /* Donate band, between Experience and Join */
-.give { background: var(--navy); color: var(--cream); border-top: var(--bar) solid var(--red); }
+.give { background: var(--navy); color: var(--cream); }
 .give .wrap { padding-top: 56px; padding-bottom: 56px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 48px; align-items: center; }
 .give h2 { font-size: clamp(30px, 4vw, 42px); color: var(--cream); }
 .give p { margin: 12px 0 0; max-width: 34em; color: #d5dbe6; }
@@ -355,6 +356,7 @@ footer a { color: var(--cream); }
 .top nav .gi-menu a:not(.btn):hover, .top nav .gi-menu a:not(.btn):focus-visible { background: #FBF8F1; color: #12233F; }
 .top nav .gi-menu a[aria-current="page"] { color: #1F6FB2; }
 @media (max-width: 760px) { .top nav .gi { order: 1; margin-left: auto; } .gi-menu { width: min(270px, calc(100vw - 32px)); } }
+
 </style>
 </head>
 <body>
@@ -463,6 +465,8 @@ footer a { color: var(--cream); }
   </div>
 </section>
 
+<div class="cream-wrap cw-red">
+<svg class="bf-mark" viewBox="-170 -170 340 340" aria-hidden="true"><g fill="#12233F"><polygon points="-7,74 6,74 0,104 10,104 -2,160 -1,116 -11,116" transform="rotate(180.00)"/><polygon points="0.00,-9.00 2.12,-2.91 8.56,-2.78 3.42,1.11 5.29,7.28 0.00,3.60 -5.29,7.28 -3.42,1.11 -8.56,-2.78 -2.12,-2.91" transform="rotate(13.85) translate(0,-122)"/><polygon points="-7,74 6,74 0,104 10,104 -2,160 -1,116 -11,116" transform="rotate(207.69)"/><polygon points="0.00,-9.00 2.12,-2.91 8.56,-2.78 3.42,1.11 5.29,7.28 0.00,3.60 -5.29,7.28 -3.42,1.11 -8.56,-2.78 -2.12,-2.91" transform="rotate(41.54) translate(0,-122)"/><polygon points="-7,74 6,74 0,104 10,104 -2,160 -1,116 -11,116" transform="rotate(235.38)"/><polygon points="0.00,-9.00 2.12,-2.91 8.56,-2.78 3.42,1.11 5.29,7.28 0.00,3.60 -5.29,7.28 -3.42,1.11 -8.56,-2.78 -2.12,-2.91" transform="rotate(69.23) translate(0,-122)"/><polygon points="-7,74 6,74 0,104 10,104 -2,160 -1,116 -11,116" transform="rotate(263.08)"/><polygon points="0.00,-9.00 2.12,-2.91 8.56,-2.78 3.42,1.11 5.29,7.28 0.00,3.60 -5.29,7.28 -3.42,1.11 -8.56,-2.78 -2.12,-2.91" transform="rotate(96.92) translate(0,-122)"/><polygon points="-7,74 6,74 0,104 10,104 -2,160 -1,116 -11,116" transform="rotate(290.77)"/><polygon points="0.00,-9.00 2.12,-2.91 8.56,-2.78 3.42,1.11 5.29,7.28 0.00,3.60 -5.29,7.28 -3.42,1.11 -8.56,-2.78 -2.12,-2.91" transform="rotate(124.62) translate(0,-122)"/><polygon points="-7,74 6,74 0,104 10,104 -2,160 -1,116 -11,116" transform="rotate(318.46)"/><polygon points="0.00,-9.00 2.12,-2.91 8.56,-2.78 3.42,1.11 5.29,7.28 0.00,3.60 -5.29,7.28 -3.42,1.11 -8.56,-2.78 -2.12,-2.91" transform="rotate(152.31) translate(0,-122)"/><polygon points="-7,74 6,74 0,104 10,104 -2,160 -1,116 -11,116" transform="rotate(346.15)"/><polygon points="0.00,-9.00 2.12,-2.91 8.56,-2.78 3.42,1.11 5.29,7.28 0.00,3.60 -5.29,7.28 -3.42,1.11 -8.56,-2.78 -2.12,-2.91" transform="rotate(180.00) translate(0,-122)"/><polygon points="-7,74 6,74 0,104 10,104 -2,160 -1,116 -11,116" transform="rotate(373.85)"/><polygon points="0.00,-9.00 2.12,-2.91 8.56,-2.78 3.42,1.11 5.29,7.28 0.00,3.60 -5.29,7.28 -3.42,1.11 -8.56,-2.78 -2.12,-2.91" transform="rotate(207.69) translate(0,-122)"/><polygon points="-7,74 6,74 0,104 10,104 -2,160 -1,116 -11,116" transform="rotate(401.54)"/><polygon points="0.00,-9.00 2.12,-2.91 8.56,-2.78 3.42,1.11 5.29,7.28 0.00,3.60 -5.29,7.28 -3.42,1.11 -8.56,-2.78 -2.12,-2.91" transform="rotate(235.38) translate(0,-122)"/><polygon points="-7,74 6,74 0,104 10,104 -2,160 -1,116 -11,116" transform="rotate(429.23)"/><polygon points="0.00,-9.00 2.12,-2.91 8.56,-2.78 3.42,1.11 5.29,7.28 0.00,3.60 -5.29,7.28 -3.42,1.11 -8.56,-2.78 -2.12,-2.91" transform="rotate(263.08) translate(0,-122)"/><polygon points="-7,74 6,74 0,104 10,104 -2,160 -1,116 -11,116" transform="rotate(456.92)"/><polygon points="0.00,-9.00 2.12,-2.91 8.56,-2.78 3.42,1.11 5.29,7.28 0.00,3.60 -5.29,7.28 -3.42,1.11 -8.56,-2.78 -2.12,-2.91" transform="rotate(290.77) translate(0,-122)"/><polygon points="-7,74 6,74 0,104 10,104 -2,160 -1,116 -11,116" transform="rotate(484.62)"/><polygon points="0.00,-9.00 2.12,-2.91 8.56,-2.78 3.42,1.11 5.29,7.28 0.00,3.60 -5.29,7.28 -3.42,1.11 -8.56,-2.78 -2.12,-2.91" transform="rotate(318.46) translate(0,-122)"/><polygon points="-7,74 6,74 0,104 10,104 -2,160 -1,116 -11,116" transform="rotate(512.31)"/><polygon points="0.00,-9.00 2.12,-2.91 8.56,-2.78 3.42,1.11 5.29,7.28 0.00,3.60 -5.29,7.28 -3.42,1.11 -8.56,-2.78 -2.12,-2.91" transform="rotate(346.15) translate(0,-122)"/></g><polygon class="bf-star" fill="#C8102E" points="0.00,-9.00 2.12,-2.91 8.56,-2.78 3.42,1.11 5.29,7.28 0.00,3.60 -5.29,7.28 -3.42,1.11 -8.56,-2.78 -2.12,-2.91" transform="scale(2.6)"/></svg>
 <section id="experience">
   <div class="wrap two rev">
     <div>
@@ -525,6 +529,7 @@ footer a { color: var(--cream); }
   </figure>
   </div>
 </section>
+</div>
 
 </main>
 
