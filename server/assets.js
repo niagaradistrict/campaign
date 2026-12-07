@@ -100,6 +100,41 @@ function removeStored(stored) {
   fs.rmSync(thumbPath(stored), { force: true });
 }
 
+// A .zip of several files, written as it streams: entries are stored (PDFs and images are already compressed),
+// each followed by a data descriptor so nothing is read twice. Fine for anything under 4 GB in all.
+function dosTime(d) {
+  return { time: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1),
+           date: ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate() };
+}
+async function streamZip(res, entries) {   // entries: [{ name, file }]
+  const zlib = require("zlib"), central = [], { time, date } = dosTime(new Date());
+  let offset = 0;
+  const write = buf => new Promise(ok => { offset += buf.length; res.write(buf) ? ok() : res.once("drain", ok); });
+  for (const e of entries) {
+    const name = Buffer.from(e.name, "utf8"), start = offset;
+    const h = Buffer.alloc(30);
+    h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(0x0808, 6); h.writeUInt16LE(0, 8);
+    h.writeUInt16LE(time, 10); h.writeUInt16LE(date, 12); h.writeUInt16LE(name.length, 26);
+    await write(Buffer.concat([h, name]));
+    let crc = 0, size = 0;
+    for await (const chunk of fs.createReadStream(e.file)) { crc = zlib.crc32(chunk, crc); size += chunk.length; await write(chunk); }
+    const d = Buffer.alloc(16);
+    d.writeUInt32LE(0x08074b50, 0); d.writeUInt32LE(crc >>> 0, 4); d.writeUInt32LE(size, 8); d.writeUInt32LE(size, 12);
+    await write(d);
+    const c = Buffer.alloc(46);
+    c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 4); c.writeUInt16LE(20, 6); c.writeUInt16LE(0x0808, 8); c.writeUInt16LE(0, 10);
+    c.writeUInt16LE(time, 12); c.writeUInt16LE(date, 14); c.writeUInt32LE(crc >>> 0, 16); c.writeUInt32LE(size, 20); c.writeUInt32LE(size, 24);
+    c.writeUInt16LE(name.length, 28); c.writeUInt32LE(start, 42);
+    central.push(Buffer.concat([c, name]));
+  }
+  const cd = Buffer.concat(central), cdStart = offset;
+  await write(cd);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(entries.length, 8); end.writeUInt16LE(entries.length, 10);
+  end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(cdStart, 16);
+  res.end(end);
+}
+
 const LIST = `select a.id, a.title, a.category, a.notes, a.created_by, a.created_at, a.updated_at,
   f.id as file_id, f.original_name, f.ext, f.bytes, f.width, f.height, f.pages, f.has_thumb, f.uploaded_by, f.uploaded_at,
   (select count(*)::int from asset_files x where x.asset_id = a.id) as versions
@@ -167,6 +202,37 @@ function routes({ pool, json, readBody, clean }) {
       console.log("[assets]", who.email, "deleted", m[1]);
       return json(res, 200, { ok: true });
     }
+    // Several at once: ?ids=1,2,3 downloads their current files as one .zip; POST /delete removes them.
+    if (req.method === "GET" && p === "/api/office/assets/zip") {
+      const ids = String(url.searchParams.get("ids") || "").split(",").filter(x => /^\d+$/.test(x)).slice(0, 500);
+      if (!ids.length) return json(res, 400, { error: "Pick at least one file." });
+      const r = await pool.query(`select distinct on (f.asset_id) f.stored_name, f.original_name from asset_files f
+        where f.asset_id = any($1::bigint[]) order by f.asset_id, f.id desc`, [ids]);
+      const seen = new Map(), entries = [];
+      for (const row of r.rows) {
+        const file = path.join(ASSETS_DIR, row.stored_name); if (!fs.existsSync(file)) continue;
+        let name = row.original_name.replace(/[\/\\]/g, "_"), n = seen.get(name) || 0;
+        seen.set(name, n + 1);
+        if (n) name = name.replace(/(\.[^.]+)?$/, ` (${n + 1})$1`);
+        entries.push({ name, file });
+      }
+      if (!entries.length) return json(res, 404, { error: "Those files are gone." });
+      const day = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+      res.writeHead(200, { "Content-Type": "application/zip", "Content-Disposition": `attachment; filename="zayas-assets-${day}.zip"`, "Cache-Control": "private, no-store" });
+      console.log("[assets]", who.email, "downloaded", entries.length, "as zip");
+      return streamZip(res, entries);
+    }
+    if (req.method === "POST" && p === "/api/office/assets/delete") {
+      const b = await body(req); if (!b || !Array.isArray(b.ids)) return json(res, 400, { error: "That could not be read." });
+      const ids = b.ids.map(String).filter(x => /^\d+$/.test(x)).slice(0, 500);
+      if (!ids.length) return json(res, 400, { error: "Pick at least one file." });
+      const f = await pool.query("select stored_name from asset_files where asset_id = any($1::bigint[])", [ids]);
+      const r = await pool.query("delete from assets where id = any($1::bigint[]) returning id", [ids]);
+      f.rows.forEach(x => removeStored(x.stored_name));
+      console.log("[assets]", who.email, "deleted", r.rows.map(x => x.id).join(","));
+      return json(res, 200, { deleted: r.rows.length });
+    }
+
     // Remove one earlier version. The current file can't be removed this way: delete the asset instead.
     if (req.method === "DELETE" && (m = p.match(/^\/api\/office\/assets\/files\/(\d+)$/))) {
       const f = await pool.query(`select f.stored_name, f.asset_id, (select max(id) from asset_files where asset_id = f.asset_id) as newest

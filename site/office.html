@@ -121,6 +121,17 @@ td .sub { display: block; color: var(--muted); font-size: 13px; }
 .as-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
 .as-card { background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; text-align: left; padding: 0; cursor: pointer; color: inherit; font: inherit; }
 .as-card:hover { border-color: var(--navy); }
+.as-item { position: relative; display: flex; }
+.as-item .as-card { flex: 1; }
+.as-pick-box { position: absolute; top: 8px; left: 8px; z-index: 2; width: 30px; height: 30px; display: grid; place-items: center; background: rgba(255,255,255,.92); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; opacity: 0; transition: opacity .12s; }
+.as-pick-box input { width: 18px; height: 18px; margin: 0; cursor: pointer; accent-color: var(--navy); }
+.as-item:hover .as-pick-box, .as-pick-box:focus-within, .as-grid.selecting .as-pick-box { opacity: 1; }
+.as-item.on .as-card { border-color: var(--navy); box-shadow: 0 0 0 2px var(--navy); }
+.as-sel { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--navy); color: #fff; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; }
+.as-sel b { font-size: 15px; margin-right: auto; }
+.as-sel .btn { border-color: #fff; }
+.as-sel .btn.quiet { color: #fff; }
+@media (hover: none) { .as-pick-box { opacity: 1; } }
 .as-thumb { aspect-ratio: 4 / 3; background: var(--cream); display: flex; align-items: center; justify-content: center; padding: 14px; border-bottom: 1px solid var(--line); overflow: hidden; }
 .as-thumb img { max-width: 100%; max-height: 100%; min-width: 0; min-height: 0; object-fit: contain; display: block; box-shadow: 0 1px 4px rgba(18,35,63,.18); }
 .as-ext { font: 700 15px var(--sans); letter-spacing: .08em; color: var(--muted); border: 2px solid var(--line); border-radius: 6px; padding: 14px 12px; background: #fff; }
@@ -371,6 +382,13 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
     </div>
     <input type="search" id="as-q" placeholder="Search names and notes" aria-label="Search assets">
     <span class="count" id="as-n"></span>
+    <button class="btn quiet" type="button" id="as-all">Select all shown</button>
+  </div>
+  <div class="as-sel" id="as-sel" hidden>
+    <b id="as-sel-n"></b>
+    <button class="btn" type="button" id="as-sel-dl">Download as .zip</button>
+    <button class="btn red" type="button" id="as-sel-del">Delete</button>
+    <button class="btn quiet" type="button" id="as-sel-x">Clear</button>
   </div>
   <div class="as-grid" id="as-grid"></div>
 </section>
@@ -975,7 +993,7 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
 
 
   // ── Assets ─────────────────────────────────────────────────────────────────
-  var AS = { list: [], cat: '', q: '' };
+  var AS = { list: [], cat: '', q: '', sel: {} };
   var CAT = { social: 'Social media', print: 'Print', brand: 'Logos and photos', other: 'Other' };
   var bytes = function (n) { n = Number(n) || 0; return n >= 1048576 ? (n / 1048576).toFixed(n >= 10485760 ? 0 : 1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; };
   var SIZES = { '1080x1350': 'Instagram post', '1080x1080': 'Square post', '1080x1920': 'Story or reel', '1200x630': 'Link preview', '1500x500': 'X header', '820x312': 'Facebook cover', '1584x396': 'LinkedIn banner' };
@@ -995,16 +1013,34 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
   var thumbHtml = function (a, big) { return a.has_thumb ? '<img src="' + fileUrl(a.file_id || a.id) + '/thumb" alt="" loading="lazy">' : '<span class="as-ext">' + esc(a.ext.toUpperCase()) + '</span>'; };
   var VIEWABLE = ['pdf', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'mp4', 'mov', 'm4v', 'mp3'];
 
-  async function assetsView() { var d = await api('/api/office/assets'); AS.list = d.assets; asRender(); }
-  function asRender() {
+  async function assetsView() {
+    var d = await api('/api/office/assets'); AS.list = d.assets;
+    var ids = {}; AS.list.forEach(function (a) { ids[a.id] = 1; });
+    Object.keys(AS.sel).forEach(function (k) { if (!ids[k]) delete AS.sel[k]; });   // forget selections that were deleted
+    asRender();
+  }
+  function asShown() {
     var q = AS.q.toLowerCase();
-    var rows = AS.list.filter(function (a) { return (!AS.cat || a.category === AS.cat) && (!q || (a.title + ' ' + a.notes + ' ' + a.original_name).toLowerCase().indexOf(q) >= 0); });
+    return AS.list.filter(function (a) { return (!AS.cat || a.category === AS.cat) && (!q || (a.title + ' ' + a.notes + ' ' + a.original_name).toLowerCase().indexOf(q) >= 0); });
+  }
+  function asSelBar() {
+    var n = Object.keys(AS.sel).length;
+    $('as-sel').hidden = !n; $('as-grid').classList.toggle('selecting', n > 0);
+    $('as-sel-n').textContent = n + (n === 1 ? ' file selected' : ' files selected');
+    var shown = asShown(), all = shown.length && shown.every(function (a) { return AS.sel[a.id]; });
+    $('as-all').textContent = all ? 'Clear selection' : 'Select all shown';
+  }
+  function asRender() {
+    var rows = asShown();
     $('as-n').textContent = rows.length + (rows.length === 1 ? ' file' : ' files');
     $('as-grid').innerHTML = rows.length ? rows.map(function (a) {
-      return '<button type="button" class="as-card" data-id="' + a.id + '"><div class="as-thumb">' + thumbHtml(a) + '</div><div class="as-meta">' +
+      var on = !!AS.sel[a.id];
+      return '<div class="as-item' + (on ? ' on' : '') + '"><label class="as-pick-box" title="Select"><input type="checkbox" data-sel="' + a.id + '"' + (on ? ' checked' : '') + ' aria-label="Select ' + esc(a.title) + '"></label>' +
+        '<button type="button" class="as-card" data-id="' + a.id + '"><div class="as-thumb">' + thumbHtml(a) + '</div><div class="as-meta">' +
         '<b>' + esc(a.title) + '</b><span>' + esc(asSize(a)) + '</span><span>' + (a.versions > 1 ? 'Version ' + a.versions + ' · ' : '') + 'Updated ' + esc(day(a.uploaded_at)) + '</span>' +
-        '<span><span class="tag ' + esc(a.category) + '">' + esc(CAT[a.category] || 'Other') + '</span></span></div></button>';
+        '<span><span class="tag ' + esc(a.category) + '">' + esc(CAT[a.category] || 'Other') + '</span></span></div></button></div>';
     }).join('') : '<div class="panel empty" style="grid-column:1/-1">' + (AS.list.length ? 'Nothing matches.' : 'No files yet. Add the first one, or drag files onto this page.') + '</div>';
+    asSelBar();
   }
   $('as-chips').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
@@ -1012,7 +1048,36 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
     AS.cat = b.dataset.c; asRender();
   });
   $('as-q').addEventListener('input', function () { AS.q = this.value; asRender(); });
-  $('as-grid').addEventListener('click', function (e) { var c = e.target.closest('.as-card'); if (c) asOpen(c.dataset.id); });
+  $('as-grid').addEventListener('click', function (e) {
+    var c = e.target.closest('.as-card'); if (!c) return;
+    if (Object.keys(AS.sel).length || e.shiftKey || e.metaKey || e.ctrlKey) { e.preventDefault(); asToggle(c.dataset.id); return; }   // while selecting, a click selects
+    asOpen(c.dataset.id);
+  });
+  $('as-grid').addEventListener('change', function (e) { var b = e.target.closest('[data-sel]'); if (b) asToggle(b.dataset.sel, b.checked); });
+  function asToggle(id, on) {
+    if (on === undefined) on = !AS.sel[id];
+    if (on) AS.sel[id] = 1; else delete AS.sel[id];
+    var item = $('as-grid').querySelector('[data-sel="' + id + '"]');
+    if (item) { item.checked = on; item.closest('.as-item').classList.toggle('on', on); }
+    asSelBar();
+  }
+  $('as-all').addEventListener('click', function () {
+    var shown = asShown(), all = shown.length && shown.every(function (a) { return AS.sel[a.id]; });
+    shown.forEach(function (a) { if (all) delete AS.sel[a.id]; else AS.sel[a.id] = 1; });
+    asRender();
+  });
+  $('as-sel-x').addEventListener('click', function () { AS.sel = {}; asRender(); });
+  $('as-sel-dl').addEventListener('click', function () {
+    var ids = Object.keys(AS.sel); if (!ids.length) return;
+    var a = document.createElement('a'); a.href = '/api/office/assets/zip?ids=' + ids.join(','); a.download = ''; document.body.appendChild(a); a.click(); a.remove();
+  });
+  $('as-sel-del').addEventListener('click', async function () {
+    var ids = Object.keys(AS.sel); if (!ids.length) return;
+    var names = AS.list.filter(function (a) { return AS.sel[a.id]; }).map(function (a) { return a.title; });
+    if (!confirm('Delete ' + ids.length + (ids.length === 1 ? ' file' : ' files') + ' and all their versions? This can\'t be undone.\n\n' + names.slice(0, 12).join('\n') + (names.length > 12 ? '\n…and ' + (names.length - 12) + ' more' : ''))) return;
+    try { await api('/api/office/assets/delete', 'POST', { ids: ids }); AS.sel = {}; await assetsView(); }
+    catch (er) { if (er.message !== 'locked') alert(er.message); }
+  });
 
   // Send one file. assetId set: a new version of that asset. Reports progress as a fraction.
   function asUpload(file, params, onProgress) {
