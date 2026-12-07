@@ -175,6 +175,7 @@ async function news(req, res, url) {
   return json(res, 404, { error: "Not found" });
 }
 
+const email = require("./email");
 const officeRoute = require("./office")({ pool, json, readBody, clean });
 const auth = require("./auth")({ pool, json, readBody, clean });
 
@@ -282,6 +283,7 @@ const server = http.createServer(async (req, res) => {
         `insert into pledges (name, address, email, phone, says_democrat, can_carry, ip, user_agent)
          values ($1,$2,$3,$4,$5,$6,$7,$8)`,
         [p.name, p.address, p.email, p.phone, yes(b.democrat), yes(b.carry), ip, clean(req.headers["user-agent"], 300)]);
+      email.sendPledgeThanks({ name: p.name, email: p.email, carry: yes(b.carry) });
       res.writeHead(303, { Location: "/pledged.html" }); return res.end();
     }
 
@@ -305,6 +307,7 @@ const server = http.createServer(async (req, res) => {
         `insert into pledges (name, address, email, phone, says_democrat, can_carry, ip, user_agent)
          values ($1,$2,$3,$4,$5,$6,$7,$8)`,
         [row.name, row.address, row.email, row.phone, on(b.pledge), on(b.carry), ip, clean(req.headers["user-agent"], 300)]);
+      if (on(b.pledge)) email.sendPledgeThanks({ name: row.name, email: row.email, carry: on(b.carry) });
     }
     res.writeHead(303, { Location: on(b.pledge) ? "/pledged.html" : "/thanks.html" }); res.end();
   } catch (e) {
