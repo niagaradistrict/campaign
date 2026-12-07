@@ -68,7 +68,7 @@ function fill(s, vars) {
 
 const F = "Georgia, 'Times New Roman', serif", S = "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
 
-// The campaign's email frame: blue flag header with the red band, cream page, navy footer with the disclaimer.
+// The campaign's email frame: navy header with the flag, the red band, cream page, navy footer with the disclaimer.
 // Tables and inline styles only, so it holds up in Gmail, Outlook and phone mail apps.
 function frame({ preheader, body, why }) {
   return `<!doctype html>
@@ -79,7 +79,7 @@ function frame({ preheader, body, why }) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#FBF8F1;">
 <tr><td align="center" style="padding:24px 12px;">
   <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;">
-    <tr><td style="background:#1F6FB2;padding:26px 32px;">
+    <tr><td style="background:#12233F;padding:26px 32px;">
       <table role="presentation" cellpadding="0" cellspacing="0"><tr>
         <td style="vertical-align:middle;padding-right:14px;"><img src="${SITE}/email/flag.png" width="26" height="44" alt="" style="display:block;border:0;"></td>
         <td style="vertical-align:middle;font-family:${F};font-size:26px;line-height:1.1;color:#FBF8F1;font-weight:700;">Zayas <span style="font-weight:400;font-style:italic;">for Niagara</span></td>
