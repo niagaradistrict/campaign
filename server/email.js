@@ -81,7 +81,7 @@ function frame({ preheader, body, why }) {
   <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;">
     <tr><td style="background:#12233F;padding:26px 32px;">
       <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-        <td style="vertical-align:middle;padding-right:14px;"><img src="${SITE}/email/flag.png" width="26" height="44" alt="" style="display:block;border:0;"></td>
+        <td style="vertical-align:middle;padding-right:14px;"><img src="${SITE}/email/flag.png?v=2" width="26" height="44" alt="" style="display:block;border:0;"></td>
         <td style="vertical-align:middle;font-family:${F};font-size:26px;line-height:1.1;color:#FBF8F1;font-weight:700;">Zayas <span style="font-weight:400;font-style:italic;">for Niagara</span></td>
       </tr></table>
     </td></tr>
