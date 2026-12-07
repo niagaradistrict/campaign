@@ -324,6 +324,9 @@ footer a { color: var(--cream); }
   .xp-mark p { font-size: 40px; text-align: center; }
   .pf-n, .pf-list li:nth-child(even) .pf-n { color: var(--navy); }
 }
+/* Phone: the red star of the watermark sits in the gap above "Join the campaign", clear of any text.
+   The script at the end of the page sets --mark-top to where that gap is. */
+@media (max-width: 760px) { .cw-red .bf-mark { top: var(--mark-top, 50%); } }
 
 /* Combined join and pledge form */
 .signup .check { align-items: flex-start; }
@@ -677,6 +680,16 @@ window.addEventListener('message', function (e) {
   var d = document.querySelector('details.gi'); if (!d) return;
   document.addEventListener('click', function (e) { if (d.open && (!d.contains(e.target) || e.target.closest('.gi-menu a'))) d.open = false; });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } });
+})();
+</script>
+<script>
+// Phone: keep the watermark's red star in the gap between Experience and "Join the campaign".
+(function () {
+  var mark = document.querySelector('.cw-red .bf-mark'), join = document.getElementById('join');
+  if (!mark || !join) return;
+  function place() { mark.style.setProperty('--mark-top', join.offsetTop + 'px'); }
+  place(); addEventListener('load', place); addEventListener('resize', place);
+  if (window.ResizeObserver) new ResizeObserver(place).observe(mark.parentNode);
 })();
 </script>
 </body>
