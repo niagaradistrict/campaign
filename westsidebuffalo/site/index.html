@@ -290,7 +290,7 @@ footer p { margin: 0; }
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); };
 
-  var data = await fetch('data.json').then(function (r) { return r.json(); });
+  var data = await fetch('data.json?v=2').then(function (r) { return r.json(); });
   var reports = [];
   try { reports = (await fetch('/api/reports').then(function (r) { return r.ok ? r.json() : { reports: [] }; })).reports || []; } catch (e) {}
 
