@@ -270,7 +270,7 @@ body > main { flex: 1 0 auto; width: 100%; }
     if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { prompt('Copy this link', url); });
     else prompt('Copy this link', url);
   });
-  var ig = box.querySelector('[data-k="ig"]'), img = '/pledge-story.png?v=4', name = 'zayas-pledge-story.png';
+  var ig = box.querySelector('[data-k="ig"]'), img = '/pledge-story.png?v=5', name = 'zayas-pledge-story.png';
   function save() { var a = document.createElement('a'); a.href = img; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
   ig.addEventListener('click', function () {
     if (!(phone && navigator.canShare && window.File)) return save();
