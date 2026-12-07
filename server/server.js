@@ -122,6 +122,24 @@ async function news(req, res, url) {
       order by published_at desc limit 200`, [kind]);
     return json(res, 200, { posts: r.rows });
   }
+  // An event as a calendar file (.ics), for the "Add to calendar" button. Phones and desktop calendars open it directly.
+  const cal = p.match(/^\/api\/news\/([a-z0-9-]{1,90})\/event\.ics$/);
+  if (req.method === "GET" && cal) {
+    const e = (await pool.query(`select ${LIST} from news_posts where slug = $1 and status = 'published' and kind = 'event' and event_start is not null`, [cal[1]])).rows[0];
+    if (!e) return json(res, 404, { error: "Not found" });
+    const site = (process.env.PUBLIC_URL || "https://westside2027.com").replace(/\/+$/, "");
+    const utc = d => new Date(d).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const txt = v => String(v || "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/([,;])/g, "\\$1");
+    const fold = l => l.replace(/(.{1,73})/g, "$1\r\n ").replace(/\r\n $/, "");   // lines stay under 75 characters
+    const end = e.event_end || new Date(new Date(e.event_start).getTime() + 3600e3);
+    const link = site + "/news/" + e.slug;
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Zayas for Niagara//Events//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
+      "UID:" + e.slug + "@westside2027.com", "DTSTAMP:" + utc(e.updated_at || Date.now()), "DTSTART:" + utc(e.event_start), "DTEND:" + utc(end),
+      "SUMMARY:" + txt(e.title), e.location ? "LOCATION:" + txt(e.location) : "", "DESCRIPTION:" + txt([e.summary, link].filter(Boolean).join("\n")), "URL:" + link,
+      "END:VEVENT", "END:VCALENDAR"].filter(Boolean).map(fold).join("\r\n") + "\r\n";
+    res.writeHead(200, { "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": `inline; filename="${e.slug}.ics"`, "Cache-Control": "no-cache" });
+    return res.end(ics);
+  }
   let m = p.match(/^\/api\/news\/([a-z0-9-]{1,90})$/);
   if (req.method === "GET" && m) {
     const r = await pool.query(`select ${LIST}, body_html from news_posts where slug = $1 and status = 'published'`, [m[1]]);

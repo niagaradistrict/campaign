@@ -160,6 +160,11 @@ footer a { color: var(--cream); }
 .nw-date span { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--red); }
 .nw-ev h3 { font-size: 22px; } .nw-ev h3 a { color: var(--navy); text-decoration: none; }
 .nw-ev p { margin: 4px 0 0; color: var(--muted); }
+.cal-btn { display: inline-block; border: 1.5px solid var(--navy); background: #fff; color: var(--navy); border-radius: 6px; padding: 7px 13px; font-weight: 600; font-size: 15px; text-decoration: none; }
+.cal-btn:hover { background: var(--navy); color: #fff; }
+.cal-g { font-size: 14px; font-weight: 600; margin-left: 6px; white-space: nowrap; }
+.np-cal { margin-top: 10px; } .np-event .np-cal a.cal-g { justify-self: auto; }
+.nw-ev .nw-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; } .nw-ev .nw-acts .cal-btn { padding: 6px 12px; font-size: 14px; } .nw-ev .nw-acts .nw-share { margin-top: 0; }
 .nw-ev .nw-share { margin-top: 10px; border: 1.5px solid var(--navy); background: #fff; color: var(--navy); border-radius: 6px; padding: 6px 12px; font: 600 14px var(--sans, inherit); cursor: pointer; }
 .nw-ev .nw-share:hover { background: var(--navy); color: #fff; }
 .nw-empty { margin: 24px 0 0; color: var(--muted); }
@@ -259,6 +264,16 @@ function fmtWhen(p) {
   return t;
 }
 
+// Add to calendar: a calendar file (Apple, Outlook, most phones) and a Google Calendar link.
+function calStamp(d) { return new Date(d).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''); }
+function calLinks(p) {
+  var end = p.event_end || new Date(new Date(p.event_start).getTime() + 3600e3), url = location.origin + '/news/' + p.slug;
+  var g = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent(p.title) + '&dates=' + calStamp(p.event_start) + '/' + calStamp(end) +
+    '&location=' + encodeURIComponent(p.location || '') + '&details=' + encodeURIComponent((p.summary ? p.summary + '\n' : '') + url);
+  return '<a class="cal-btn" data-cal="file" href="/api/news/' + esc(p.slug) + '/event.ics">Add to calendar</a> <a class="cal-g" data-cal="google" target="_blank" rel="noopener" href="' + esc(g) + '">Google Calendar</a>';
+}
+document.addEventListener('click', function (e) { var a = e.target.closest('[data-cal]'); if (a) try { if (window.umami) window.umami.track('add-to-calendar', { how: a.dataset.cal }); } catch (x) {} });
+
 // Sharing a post: the phone's own share sheet where there is one, plus text message, Facebook, X and copy link.
 function shareText(p) { var w = p.kind === 'event' ? fmtWhen(p) : ''; return p.title + (w ? '. ' + w : '') + (p.kind === 'event' && p.location ? ', ' + p.location : '') + '.'; }
 function shareUrl(p) { return location.origin + '/news/' + p.slug; }
@@ -282,7 +297,7 @@ async function shareSheet(el, p) {
       var d = new Date(p.event_start);
       return '<div class="nw-ev"><div class="nw-date" aria-hidden="true"><span>' + d.toLocaleDateString('en-US', { timeZone: TZ, month: 'short' }) + '</span><b>' +
         d.toLocaleDateString('en-US', { timeZone: TZ, day: 'numeric' }) + '</b></div><div><h3><a href="/news/' + esc(p.slug) + '">' + esc(p.title) + '</a></h3>' +
-        '<p>' + esc(fmtWhen(p)) + (p.location ? ' · ' + esc(p.location) : '') + '</p><button type="button" class="nw-share" data-slug="' + esc(p.slug) + '">Share</button></div></div>';
+        '<p>' + esc(fmtWhen(p)) + (p.location ? ' · ' + esc(p.location) : '') + '</p><div class="nw-acts"><a class="cal-btn" data-cal="file" href="/api/news/' + esc(p.slug) + '/event.ics">Add to calendar</a><button type="button" class="nw-share" data-slug="' + esc(p.slug) + '">Share</button></div></div></div>';
     }).join('');
     document.getElementById('nw-up').hidden = false;
     document.getElementById('nw-events').addEventListener('click', function (e) {
