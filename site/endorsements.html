@@ -164,6 +164,19 @@ footer a { color: var(--cream); }
 .top nav .gi-menu a:not(.btn) span { display: block; margin-top: 2px; color: #4c5a72; font-size: 13px; font-weight: 400; }
 .top nav .gi-menu a:not(.btn):hover, .top nav .gi-menu a:not(.btn):focus-visible { background: #FBF8F1; color: #12233F; }
 .top nav .gi-menu a[aria-current="page"] { color: #1F6FB2; }
+/* Phone menu: the page links, which the header has no room to show in a row */
+.mn { display: none; }
+.mn > summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 38px; border: 1.5px solid #12233F; border-radius: 6px; background: #fff; color: #12233F; cursor: pointer; }
+.mn > summary::-webkit-details-marker { display: none; }
+.mn[open] > summary { background: #12233F; color: #fff; }
+.top nav .mn .gi-menu a:not(.btn) { padding: 12px 12px; font-size: 16px; }
+@media (max-width: 760px) {
+  .top nav .gi.mn { display: block; order: 2; margin-left: 0; position: static; }
+  .top { column-gap: 8px; }
+  .top { position: sticky; }
+  .top nav .mn .gi-menu { left: 12px; right: 12px; top: 100%; width: auto; }
+}
+@media (max-width: 359px) { .top { padding-left: 10px; padding-right: 10px; } .top nav .gi > summary.btn { padding-left: 10px; padding-right: 10px; font-size: 13px; gap: 5px; } .top nav .gi > summary.btn svg { display: none; } .brand { font-size: 14px; gap: 5px; } .mn > summary { width: 36px; } }
 @media (max-width: 760px) { .top nav .gi { order: 1; margin-left: auto; } .gi-menu { width: min(270px, calc(100vw - 32px)); } }
 
 /* Short pages: keep the footer at the bottom of the window */
@@ -191,6 +204,17 @@ body > main { flex: 1 0 auto; width: 100%; }
         <a href="/#join">Join the campaign<span>Get updates and volunteer</span></a>
         <a href="pledge.html">Pledge to sign<span>Commit to signing the petition in 2027</span></a>
         <!--donate-off <a href="donate.html">Donate<span>Give to West Side for Zayas</span></a> donate-off-->
+      </div>
+    </details>
+    <details class="gi mn">
+      <summary aria-label="Menu"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M0 1h18M0 7h18M0 13h18" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+      <div class="gi-menu">
+        <a href="/#district">District</a>
+        <a href="/#about">About</a>
+        <a href="/#platform">Agenda</a>
+        <a href="/#experience">Experience</a>
+        <a href="news.html">News</a>
+        <a href="endorsements.html" aria-current="page">Endorsements</a>
       </div>
     </details>
   </nav>
@@ -276,10 +300,12 @@ var ENDORSEMENTS = [
 })();
 </script>
 <script>
+// Header menus: only one open at a time; a tap outside, a tap on a link, or Escape closes them.
 (function () {
-  var d = document.querySelector('details.gi'); if (!d) return;
-  document.addEventListener('click', function (e) { if (d.open && (!d.contains(e.target) || e.target.closest('.gi-menu a'))) d.open = false; });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } });
+  var all = [].slice.call(document.querySelectorAll('details.gi')); if (!all.length) return;
+  all.forEach(function (d) { d.addEventListener('toggle', function () { if (d.open) all.forEach(function (o) { if (o !== d) o.open = false; }); }); });
+  document.addEventListener('click', function (e) { all.forEach(function (d) { if (d.open && (!d.contains(e.target) || e.target.closest('.gi-menu a'))) d.open = false; }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') all.forEach(function (d) { if (d.open) { d.open = false; d.querySelector('summary').focus(); } }); });
 })();
 </script>
 </body>
