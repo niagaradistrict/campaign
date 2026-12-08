@@ -238,6 +238,7 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
     <a href="#donations">Donations</a>
     <a href="#endorsements">Endorsements <span class="of-badge" id="b-end" hidden></span></a>
     <a href="#map">Map <span class="of-badge" id="b-map" hidden></span></a>
+    <a href="#events">Events</a>
     <a href="#assets">Assets</a>
     <a href="news-editor.html">News</a>
     <a href="#settings" id="tab-settings" hidden>Settings</a>
@@ -366,6 +367,13 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
     <thead><tr><th>Who</th><th>Sent by</th><th>Their words</th><th>Status</th><th>Received</th></tr></thead>
     <tbody id="en-rows"></tbody>
   </table></div>
+</section>
+
+<!-- Events -->
+<section data-view="events" hidden>
+  <div class="ph"><div><h1>Events</h1><p>RSVPs sent from event pages. Turn RSVPs on for an event in News, with "Take RSVPs on this event's page".</p></div>
+    <div class="acts"><a class="btn" href="news-editor.html">Open News</a></div></div>
+  <div id="ev-list"></div>
 </section>
 
 <!-- Map -->
@@ -499,7 +507,7 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
   $('out').addEventListener('click', async function () { await fetch('/api/office/logout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } }); lock(); });
 
   // ── Routing ────────────────────────────────────────────────────────────────
-  var VIEWS = { overview: overview, people: people, donations: donations, endorsements: endorsements, map: mapView, assets: assetsView, settings: settingsView };
+  var VIEWS = { overview: overview, events: eventsView, people: people, donations: donations, endorsements: endorsements, map: mapView, assets: assetsView, settings: settingsView };
   function route() {
     if (!signedIn) return;
     var v = location.hash.slice(1); if (!VIEWS[v] || (v === 'settings' && (!ME || ME.role !== 'admin'))) v = 'overview';
@@ -596,6 +604,35 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
     var b = e.target.closest('button'); if (!b) return;
     wsDays = +b.dataset.d; [].forEach.call(this.children, function (c) { c.setAttribute('aria-pressed', c === b); });
     website().catch(function () {});
+  });
+  // ── Events: RSVPs ──────────────────────────────────────────────────────────
+  var EVENTS = [];
+  async function eventsView() {
+    EVENTS = (await api('/api/office/rsvps')).events;
+    var tz = 'America/New_York';
+    var when = function (e) { return e.event_start ? new Date(e.event_start).toLocaleString('en-US', { timeZone: tz, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''; };
+    $('ev-list').innerHTML = EVENTS.map(function (e, i) {
+      var people = e.rsvps.reduce(function (n, r) { return n + r.guests; }, 0), past = new Date(e.event_end || e.event_start) < new Date();
+      return '<h2 class="h2" style="margin-bottom:2px">' + esc(e.title) + '</h2>' +
+        '<p style="margin:0 0 10px;color:var(--muted);font-size:14px">' + esc(when(e)) + (e.location ? ' · ' + esc(e.location) : '') + ' · ' +
+          (e.status !== 'published' ? 'Draft, not on the site' : past ? 'Over' : e.take_rsvps ? 'Taking RSVPs' : 'RSVPs turned off') + '</p>' +
+        '<div class="bar"><span class="count"><b>' + people + '</b> ' + (people === 1 ? 'person' : 'people') + ' coming, from ' + e.rsvps.length + (e.rsvps.length === 1 ? ' RSVP' : ' RSVPs') + '</span>' +
+          (e.rsvps.length ? '<button class="btn" type="button" data-ev-csv="' + i + '">Download this list (CSV)</button>' : '') +
+          (e.status === 'published' ? ' <a class="btn quiet" href="/news/' + esc(e.slug) + '" target="_blank" rel="noopener">View the page</a>' : '') + '</div>' +
+        (e.rsvps.length ? '<div class="panel tw"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th class="num">Coming</th><th>Updates</th><th>Sent</th><th></th></tr></thead><tbody>' +
+          e.rsvps.map(function (r) {
+            return '<tr><td><b>' + esc(r.name) + '</b></td><td><a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a></td><td>' + esc(r.phone) + '</td><td class="num">' + r.guests + '</td><td>' + (r.wants_updates ? 'Yes' : '') +
+              '</td><td>' + esc(ago(r.created_at)) + '</td><td><button class="btn quiet" type="button" data-ev-del="' + r.id + '" data-name="' + esc(r.name) + '">Remove</button></td></tr>';
+          }).join('') + '</tbody></table></div>' : '<div class="panel"><p class="empty" style="display:block;padding:14px 16px;margin:0">No RSVPs yet.</p></div>');
+    }).join('') || '<div class="panel"><p class="empty" style="display:block;padding:14px 16px;margin:0">No event is taking RSVPs. Open an event in News and tick "Take RSVPs on this event\'s page".</p></div>';
+  }
+  $('ev-list').addEventListener('click', async function (ev) {
+    var c = ev.target.closest('[data-ev-csv]'), d = ev.target.closest('[data-ev-del]');
+    if (c) { var e = EVENTS[+c.dataset.evCsv];
+      csv('rsvps-' + e.slug + '.csv', ['Name', 'Email', 'Phone', 'Coming', 'Wants updates', 'Sent'], e.rsvps.map(function (r) { return [r.name, r.email, r.phone, r.guests, r.wants_updates ? 'yes' : '', new Date(r.created_at).toLocaleString('en-US', { timeZone: 'America/New_York' })]; })); }
+    if (d && confirm('Remove the RSVP from ' + d.dataset.name + '? This cannot be undone.')) {
+      try { await api('/api/office/rsvps/' + d.dataset.evDel, 'DELETE'); await eventsView(); } catch (x) { if (x.message !== 'locked') alert(x.message); }
+    }
   });
   // Public site switch: coming-soon page or the full site.
   var SITE = null;

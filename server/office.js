@@ -151,6 +151,19 @@ module.exports = function office({ pool, json, readBody, clean }) {
       return json(res, 200, { ok: true });
     }
 
+    // Event RSVPs: every event that takes them or has any, with its list.
+    if (req.method === "GET" && p === "/api/office/rsvps") {
+      const ev = await pool.query(`select id, slug, title, event_start, event_end, location, status, take_rsvps from news_posts
+        where kind = 'event' and (take_rsvps or exists (select 1 from event_rsvps r where r.post_id = news_posts.id)) order by event_start desc nulls last`);
+      const rs = await pool.query(`select id, post_id, created_at, updated_at, name, email, phone, guests, wants_updates from event_rsvps order by created_at`);
+      return json(res, 200, { events: ev.rows.map(e => ({ ...e, rsvps: rs.rows.filter(r => String(r.post_id) === String(e.id)) })) });
+    }
+    m = p.match(/^\/api\/office\/rsvps\/(\d+)$/);
+    if (req.method === "DELETE" && m) {
+      const r = await pool.query("delete from event_rsvps where id = $1", [m[1]]);
+      return r.rowCount ? json(res, 200, { ok: true }) : json(res, 404, { error: "No such RSVP." });
+    }
+
     // Endorsements.
     if (req.method === "GET" && p === "/api/office/endorsements") {
       const r = await pool.query(`select id, created_at, kind, org, name, title, email, phone, address, statement, may_list, authorized, status, notes,

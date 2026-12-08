@@ -209,7 +209,8 @@ body { background: #f6f4ee; }
           <label>Ends <span style="font-weight:400;color:var(--muted)">optional</span><input type="time" id="f-end"></label>
         </div>
         <label>Where <input type="text" id="f-loc" placeholder="Place and address"></label>
-        <label>RSVP link <span style="font-weight:400;color:var(--muted)">optional</span><input type="url" id="f-rsvp" placeholder="https://"></label>
+        <label style="display:flex;gap:10px;align-items:flex-start;font-weight:600"><input type="checkbox" id="f-take" style="width:20px;height:20px;margin-top:3px;flex:none"><span>Take RSVPs on this event's page<span style="display:block;font-weight:400;color:var(--muted)">Adds a short form (name, email, phone, how many). The list shows in the office under Events.</span></span></label>
+        <label>RSVP link <span style="font-weight:400;color:var(--muted)">optional, for RSVPs taken on another site. Not shown when the box above is ticked.</span><input type="url" id="f-rsvp" placeholder="https://"></label>
       </div>
       <div class="ed-ev" id="f-ln" hidden>
         <label>Address of the story <input type="url" id="f-link" placeholder="https://"></label>
@@ -294,7 +295,7 @@ body { background: #f6f4ee; }
     $('f-kind').value = p.kind; $('f-title').value = p.title || ''; $('f-summary').value = p.summary || ''; $('f-hero').value = p.hero || '';
     $('f-body').innerHTML = p.body_html || '';
     var s = localParts(p.event_start), en = localParts(p.event_end);
-    $('f-date').value = s[0]; $('f-start').value = s[1]; $('f-end').value = en[1]; $('f-loc').value = p.location || ''; $('f-rsvp').value = p.rsvp_url || ''; $('f-link').value = p.link_url || ''; $('f-source').value = p.source || '';
+    $('f-date').value = s[0]; $('f-start').value = s[1]; $('f-end').value = en[1]; $('f-loc').value = p.location || ''; $('f-rsvp').value = p.rsvp_url || ''; $('f-take').checked = !!p.take_rsvps; $('f-link').value = p.link_url || ''; $('f-source').value = p.source || '';
     state(); hero(); list(); $('msg').textContent = '';
   }
   function state() {
@@ -314,7 +315,7 @@ body { background: #f6f4ee; }
   function payload(status) {
     var iso = function (t) { return $('f-date').value && t ? new Date($('f-date').value + 'T' + t).toISOString() : null; };
     return { kind: $('f-kind').value, title: $('f-title').value, summary: $('f-summary').value, hero: $('f-hero').value.trim(), body_html: $('f-body').innerHTML,
-      event_start: iso($('f-start').value), event_end: iso($('f-end').value), location: $('f-loc').value, rsvp_url: $('f-rsvp').value, link_url: $('f-link').value.trim(), source: $('f-source').value, status: status };
+      event_start: iso($('f-start').value), event_end: iso($('f-end').value), location: $('f-loc').value, rsvp_url: $('f-rsvp').value, take_rsvps: $('f-take').checked, link_url: $('f-link').value.trim(), source: $('f-source').value, status: status };
   }
   async function save(status, note) {
     $('msg').textContent = 'Saving…';

@@ -207,3 +207,21 @@ create table if not exists asset_files (
   uploaded_at   timestamptz not null default now()
 );
 create index if not exists asset_files_asset on asset_files (asset_id, id desc);
+
+-- Events can take RSVPs on their own page (a switch per event in the News editor).
+alter table news_posts add column if not exists take_rsvps boolean not null default false;
+create table if not exists event_rsvps (
+  id            bigserial primary key,
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now(),
+  post_id       bigint not null references news_posts(id) on delete cascade,
+  name          text not null,
+  email         text not null,
+  phone         text not null default '',
+  guests        int not null default 1,            -- how many are coming, including the person
+  wants_updates boolean not null default false,    -- ticked "also send me campaign updates"
+  ip            text not null default '',
+  user_agent    text not null default ''
+);
+-- One RSVP per email per event: sending the form again updates it.
+create unique index if not exists event_rsvps_one on event_rsvps (post_id, lower(email));

@@ -35,6 +35,21 @@ const TEMPLATES = {
     ],
     why: "You're getting this because you pledged at westside2027.com.",
   },
+  rsvp_confirm: {
+    label: "RSVP confirmation",
+    when: "Sent to a person right after they RSVP to an event on the site. The event's day, time and place are filled in, and a calendar file is attached.",
+    canTurnOff: true,
+    vars: ["{first_name}", "{event}"],
+    subject: "You're on the list: {event}",
+    fields: [
+      { k: "preheader", label: "Preview line (shown after the subject in most inboxes)", def: "The day, time and place are inside, with a calendar file." },
+      { k: "heading", label: "Heading", def: "You're on the list, {first_name}." },
+      { k: "intro", label: "Opening paragraph", long: true, def: "Thanks for the RSVP. Here are the details." },
+      { k: "button", label: "Button", def: "Add to calendar" },
+      { k: "change_note", label: "Note under the button", long: true, def: "Plans changed, or bringing more people? Reply to this email and the campaign will update the list." },
+    ],
+    why: "You're getting this because you sent an RSVP at westside2027.com.",
+  },
   team_invite: {
     label: "Team invite",
     when: "Sent when an admin invites someone to the office. Always on: invites need it.",
@@ -63,7 +78,7 @@ function withDefaults(key, saved) {
 function fill(s, vars) {
   let out = String(s || "");
   if (!vars.first_name) out = out.replace(/,?\s*\{first_name\}/g, "");
-  return out.replace(/\{(first_name|inviter)\}/g, (_, k) => vars[k] || "");
+  return out.replace(/\{(first_name|inviter|event)\}/g, (_, k) => vars[k] || "");
 }
 
 const F = "Georgia, 'Times New Roman', serif", S = "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
@@ -109,7 +124,7 @@ const button = (href, label) => `<table role="presentation" cellpadding="0" cell
 // Build an email. data: pledge_thanks { name, carry }, team_invite { name, inviter, link }.
 function render(key, saved, data) {
   const t = TEMPLATES[key], w = withDefaults(key, saved);
-  const vars = { first_name: firstName(data.name), inviter: data.inviter || "The campaign" };
+  const vars = { first_name: firstName(data.name), inviter: data.inviter || "The campaign", event: data.event ? data.event.title : "" };
   const f = {}; for (const k in w.fields) f[k] = fill(w.fields[k], vars);
   const subject = fill(w.subject, vars);
   let body, text;
@@ -132,6 +147,25 @@ function render(key, saved, data) {
       "1. " + f.step1_title + ". " + f.step1_text, "2. " + f.step2_title + ". " + f.step2_text, "3. " + f.step3_title + ". " + f.step3_text, "",
       ...(data.carry && f.carry_note ? [f.carry_note, ""] : []),
       f.share_heading + ": " + SITE + "/pledge", "", f.share_text, ""];
+  } else if (key === "rsvp_confirm") {
+    const e = data.event, TZ = "America/New_York";
+    const time = d => new Date(d).toLocaleTimeString("en-US", { timeZone: TZ, hour: "numeric", minute: "2-digit" }).replace(":00", "");
+    const when = new Date(e.event_start).toLocaleDateString("en-US", { timeZone: TZ, weekday: "long", month: "long", day: "numeric" }) + ", " + time(e.event_start) + (e.event_end ? " to " + time(e.event_end) : "");
+    const party = data.guests > 1 ? "RSVP for " + data.guests + " people" : "RSVP for 1 person";
+    const page = SITE + "/news/" + e.slug;
+    body = `
+      <h1 style="margin:0 0 14px;font-family:${F};font-size:32px;line-height:1.15;color:#12233F;">${esc(f.heading)}</h1>
+      ${para(f.intro)}
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 26px;"><tr><td style="background:#FBF8F1;border-left:6px solid #1F6FB2;padding:16px 20px;">
+        <div style="font-family:${F};font-size:21px;font-weight:700;line-height:1.25;color:#12233F;">${esc(e.title)}</div>
+        <div style="font-size:17px;font-weight:700;margin-top:8px;">${esc(when)}</div>
+        ${e.location ? `<div style="font-size:16px;margin-top:2px;">${esc(e.location)}</div>` : ""}
+        <div style="font-size:15px;color:#4c5a72;margin-top:8px;">${esc(party)}</div>
+      </td></tr></table>
+      ${button(SITE + "/api/news/" + e.slug + "/event.ics", f.button)}
+      <p style="margin:18px 0 0;font-size:15px;color:#4c5a72;">${esc(f.change_note)}</p>
+      <p style="margin:12px 0 0;font-size:15px;color:#4c5a72;">The event's page: <a href="${esc(page)}" style="color:#1F6FB2;">${esc(page.replace(/^https?:\/\//, ""))}</a></p>`;
+    text = [f.heading, "", f.intro, "", e.title, when, e.location || "", party, "", f.button + ": " + SITE + "/api/news/" + e.slug + "/event.ics", "", f.change_note, "", "The event's page: " + page, ""];
   } else if (key === "team_invite") {
     body = `
       <h1 style="margin:0 0 14px;font-family:${F};font-size:32px;line-height:1.15;color:#12233F;">${esc(f.heading)}</h1>
@@ -146,13 +180,13 @@ function render(key, saved, data) {
 }
 
 module.exports = function email({ store }) {
-  async function send({ to, subject, html, text }) {
+  async function send({ to, subject, html, text, attachments }) {
     const key = await store.secret("resend_api_key");
     if (!key) throw new Error("Email isn't set up. Add the Resend key in Settings → Connections.");
     const r = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY_TO, subject, html, text }),
+      body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY_TO, subject, html, text, ...(attachments ? { attachments } : {}) }),
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error("Resend said: " + (d.message || r.status));
@@ -171,7 +205,18 @@ module.exports = function email({ store }) {
       console.log("[email] pledge thanks sent", d.id || "");
     })().catch(e => console.error("[email] pledge thanks failed:", e.message));
   }
-  return { send, build, sendPledgeThanks, TEMPLATES, withDefaults };
+  // Called after an RSVP is saved. Never throws: a failed email must not lose the RSVP.
+  function sendRsvpConfirm(r) {
+    (async () => {
+      const t = await store.template("rsvp_confirm");
+      if (!t.enabled || !r.email) return;
+      const m = render("rsvp_confirm", t, r);
+      const attachments = r.ics ? [{ filename: r.event.slug + ".ics", content: Buffer.from(r.ics, "utf8").toString("base64"), content_type: "text/calendar" }] : undefined;
+      const d = await send({ to: r.email, ...m, attachments });
+      console.log("[email] rsvp confirmation sent", d.id || "");
+    })().catch(e => console.error("[email] rsvp confirmation failed:", e.message));
+  }
+  return { send, build, sendPledgeThanks, sendRsvpConfirm, TEMPLATES, withDefaults };
 };
 module.exports.TEMPLATES = TEMPLATES;
 module.exports.render = render;

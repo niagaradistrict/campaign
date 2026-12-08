@@ -93,7 +93,7 @@ const safeHtml = h => String(h || "").slice(0, 200000)
   .replace(/(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, '$1="#"');
 const okUrl = u => { u = clean(u, 500); return /^(https?:\/\/|\/)[^\s"'<>]*$/.test(u) ? u : ""; };
 const when = v => { const d = v ? new Date(v) : null; return d && !isNaN(d) ? d.toISOString() : null; };
-const LIST = "id, slug, kind, title, summary, hero, event_start, event_end, location, rsvp_url, link_url, source, status, published_at, updated_at";
+const LIST = "id, slug, kind, title, summary, hero, event_start, event_end, location, rsvp_url, take_rsvps, link_url, source, status, published_at, updated_at";
 
 async function uniqueSlug(base, id) {
   for (let n = 1; ; n++) {
@@ -107,10 +107,24 @@ function readPost(b) {
   return {
     kind, title: clean(b.title, 200), summary: clean(b.summary, 400), hero: okUrl(b.hero), body: safeHtml(b.body_html),
     start: kind === "event" ? when(b.event_start) : null, end: kind === "event" ? when(b.event_end) : null,
-    location: kind === "event" ? clean(b.location, 200) : "", rsvp: kind === "event" ? okUrl(b.rsvp_url) : "",
+    location: kind === "event" ? clean(b.location, 200) : "", rsvp: kind === "event" ? okUrl(b.rsvp_url) : "", takeRsvps: kind === "event" && !!b.take_rsvps,
     link: kind === "link" ? okUrl(b.link_url) : "", source: kind === "link" ? clean(b.source, 120) : "",
     status: b.status === "published" ? "published" : "draft",
   };
+}
+
+// An event as calendar-file text. Used by the "Add to calendar" button and attached to RSVP confirmations.
+function eventIcs(e) {
+  const site = (process.env.PUBLIC_URL || "https://westside2027.com").replace(/\/+$/, "");
+  const utc = d => new Date(d).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const txt = v => String(v || "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/([,;])/g, "\\$1");
+  const fold = l => l.replace(/(.{1,73})/g, "$1\r\n ").replace(/\r\n $/, "");   // lines stay under 75 characters
+  const end = e.event_end || new Date(new Date(e.event_start).getTime() + 3600e3);
+  const link = site + "/news/" + e.slug;
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Zayas for Niagara//Events//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
+    "UID:" + e.slug + "@westside2027.com", "DTSTAMP:" + utc(e.updated_at || Date.now()), "DTSTART:" + utc(e.event_start), "DTEND:" + utc(end),
+    "SUMMARY:" + txt(e.title), e.location ? "LOCATION:" + txt(e.location) : "", "DESCRIPTION:" + txt([e.summary, link].filter(Boolean).join("\n")), "URL:" + link,
+    "END:VEVENT", "END:VCALENDAR"].filter(Boolean).map(fold).join("\r\n") + "\r\n";
 }
 
 async function news(req, res, url) {
@@ -127,16 +141,7 @@ async function news(req, res, url) {
   if (req.method === "GET" && cal) {
     const e = (await pool.query(`select ${LIST} from news_posts where slug = $1 and status = 'published' and kind = 'event' and event_start is not null`, [cal[1]])).rows[0];
     if (!e) return json(res, 404, { error: "Not found" });
-    const site = (process.env.PUBLIC_URL || "https://westside2027.com").replace(/\/+$/, "");
-    const utc = d => new Date(d).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
-    const txt = v => String(v || "").replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n").replace(/([,;])/g, "\\$1");
-    const fold = l => l.replace(/(.{1,73})/g, "$1\r\n ").replace(/\r\n $/, "");   // lines stay under 75 characters
-    const end = e.event_end || new Date(new Date(e.event_start).getTime() + 3600e3);
-    const link = site + "/news/" + e.slug;
-    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Zayas for Niagara//Events//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
-      "UID:" + e.slug + "@westside2027.com", "DTSTAMP:" + utc(e.updated_at || Date.now()), "DTSTART:" + utc(e.event_start), "DTEND:" + utc(end),
-      "SUMMARY:" + txt(e.title), e.location ? "LOCATION:" + txt(e.location) : "", "DESCRIPTION:" + txt([e.summary, link].filter(Boolean).join("\n")), "URL:" + link,
-      "END:VEVENT", "END:VCALENDAR"].filter(Boolean).map(fold).join("\r\n") + "\r\n";
+    const ics = eventIcs(e);
     res.writeHead(200, { "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": `inline; filename="${e.slug}.ics"`, "Cache-Control": "no-cache" });
     return res.end(ics);
   }
@@ -182,13 +187,13 @@ async function news(req, res, url) {
     if (x.kind === "link" && !/^https?:\/\//.test(x.link)) return json(res, 400, { error: "A shared link needs the address of the story (https://…)." });
     const id = m ? m[1] : null;
     const slug = await uniqueSlug(slugify(b.slug || x.title), id);
-    const args = [slug, x.kind, x.title, x.summary, x.hero, x.body, x.start, x.end, x.location, x.rsvp, x.status, x.link, x.source];
+    const args = [slug, x.kind, x.title, x.summary, x.hero, x.body, x.start, x.end, x.location, x.rsvp, x.status, x.link, x.source, x.takeRsvps];
     const r = id
       ? await pool.query(`update news_posts set slug=$1, kind=$2, title=$3, summary=$4, hero=$5, body_html=$6, event_start=$7, event_end=$8,
-          location=$9, rsvp_url=$10, status=$11, link_url=$12, source=$13, published_at = case when $11 = 'published' then coalesce(published_at, now()) else published_at end,
-          updated_at=now() where id=$14 returning ${LIST}`, [...args, id])
-      : await pool.query(`insert into news_posts (slug, kind, title, summary, hero, body_html, event_start, event_end, location, rsvp_url, status, link_url, source, published_at)
-          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13, case when $11 = 'published' then now() end) returning ${LIST}`, args);
+          location=$9, rsvp_url=$10, status=$11, link_url=$12, source=$13, take_rsvps=$14, published_at = case when $11 = 'published' then coalesce(published_at, now()) else published_at end,
+          updated_at=now() where id=$15 returning ${LIST}`, [...args, id])
+      : await pool.query(`insert into news_posts (slug, kind, title, summary, hero, body_html, event_start, event_end, location, rsvp_url, status, link_url, source, take_rsvps, published_at)
+          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14, case when $11 = 'published' then now() end) returning ${LIST}`, args);
     if (!r.rows.length) return json(res, 404, { error: "Not found" });
     return json(res, 200, { post: r.rows[0] });
   }
@@ -309,6 +314,29 @@ const server = http.createServer(async (req, res) => {
     if (req.method === "GET" && url.pathname === "/api/health") {
       await pool.query("select 1");
       res.writeHead(200, { "Content-Type": "application/json" }); return res.end('{"ok":true}');
+    }
+    // RSVP to an event that takes them (the form on the event's page). Sending it again with the same email updates the RSVP.
+    if (req.method === "POST" && url.pathname === "/api/rsvp") {
+      const ip = clean(req.headers["x-real-ip"] || req.socket.remoteAddress, 60);
+      if (tooMany(ip)) return json(res, 429, { error: "Too many RSVPs came from this connection. Try again in a few minutes." });
+      let b; try { b = JSON.parse(await readBody(req)) || {}; } catch { return json(res, 400, { error: "That could not be read." }); }
+      if (clean(b.website, 200)) return json(res, 200, { ok: true });   // hidden field only bots fill; pretend it worked
+      const r = { name: clean(b.name, 120), email: clean(b.email, 200).toLowerCase(), phone: clean(b.phone, 40),
+        guests: Math.min(10, Math.max(1, parseInt(b.guests, 10) || 1)), updates: b.updates === true };
+      if (!r.name || !EMAIL.test(r.email)) return json(res, 400, { error: "Enter your name and a valid email address." });
+      const ev = (await pool.query(`select ${LIST} from news_posts where slug = $1 and status = 'published' and kind = 'event' and take_rsvps
+        and coalesce(event_end, event_start) > now()`, [clean(b.slug, 90)])).rows[0];
+      if (!ev) return json(res, 404, { error: "This event is not taking RSVPs." });
+      const ua = clean(req.headers["user-agent"], 300);
+      await pool.query(`insert into event_rsvps (post_id, name, email, phone, guests, wants_updates, ip, user_agent) values ($1,$2,$3,$4,$5,$6,$7,$8)
+        on conflict (post_id, lower(email)) do update set name = excluded.name, phone = excluded.phone, guests = excluded.guests,
+          wants_updates = event_rsvps.wants_updates or excluded.wants_updates, updated_at = now()`, [ev.id, r.name, r.email, r.phone, r.guests, r.updates, ip, ua]);
+      // Ticked "send me campaign updates": add them to the sign-ups once, noting where it came from.
+      if (r.updates) await pool.query(`insert into signups (name, email, phone, address, notes, ip, user_agent)
+        select $1,$2,$3,'',$4,$5,$6 where not exists (select 1 from signups where lower(email) = $2)`,
+        [r.name, r.email, r.phone, "Asked for campaign updates when sending an RSVP for: " + ev.title, ip, ua]);
+      email.sendRsvpConfirm({ name: r.name, email: r.email, guests: r.guests, event: ev, ics: eventIcs(ev) });
+      return json(res, 200, { ok: true });
     }
     const isPledge = url.pathname === "/api/pledge", isEndorse = url.pathname === "/api/endorse";
     if (req.method !== "POST" || (url.pathname !== "/api/join" && !isPledge && !isEndorse)) { res.writeHead(404); return res.end("Not found"); }
