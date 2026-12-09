@@ -328,6 +328,9 @@ footer a { color: var(--cream); }
 /* Phone: the red star of the watermark sits in the gap above "Join the campaign", clear of any text.
    The script at the end of the page sets --mark-top to where that gap is. */
 @media (max-width: 760px) { .cw-red .bf-mark { top: var(--mark-top, 50%); } }
+/* Phone, Spanish page: the blue star of the first watermark sits in the gap above "Agenda" instead of on the
+   "Lea la agenda completa" button. Same script sets --mark-top. Added 2026-12-09. */
+@media (max-width: 760px) { .cream-wrap:not(.cw-red) > .bf-mark { top: var(--mark-top, 50%); } }
 
 /* Combined join and pledge form */
 .signup .check { align-items: flex-start; }
@@ -734,8 +737,18 @@ window.addEventListener('message', function (e) {
 // Phone: keep the watermark's red star in the gap between Experience and "Join the campaign".
 (function () {
   var mark = document.querySelector('.cw-red .bf-mark'), join = document.getElementById('join');
+  var blue = document.querySelector('.cream-wrap:not(.cw-red) > .bf-mark'), agenda = document.getElementById('platform');
   if (!mark || !join) return;
-  function place() { mark.style.setProperty('--mark-top', join.offsetTop + 'px'); }
+  function place() {
+    mark.style.setProperty('--mark-top', join.offsetTop + 'px');
+    if (blue && agenda) {
+      // Middle of the space between the last line above and the "Agenda" heading.
+      var w = blue.parentNode.getBoundingClientRect(), h = agenda.querySelector('h2'), prev = agenda.previousElementSibling;
+      var last = prev && prev.querySelector('.bio-why'), top = agenda.offsetTop;
+      if (h && last) top = (last.getBoundingClientRect().bottom + h.getBoundingClientRect().top) / 2 - w.top;
+      blue.style.setProperty('--mark-top', top + 'px');
+    }
+  }
   place(); addEventListener('load', place); addEventListener('resize', place);
   if (window.ResizeObserver) new ResizeObserver(place).observe(mark.parentNode);
 })();
