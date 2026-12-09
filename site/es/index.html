@@ -545,7 +545,7 @@ donate-off-->
       </div>
       <div class="local red">
         <h3><span aria-hidden="true">&#9733;</span> Más allá de Buffalo</h3>
-        <p class="local-lead">He hecho más que legislación y cumplimiento.</p>
+        <p class="local-lead">Mi trabajo va más allá de redactar leyes y hacerlas cumplir.</p>
         <p>Ayudé a poner en marcha el primer mercado de capital responsable para pequeños negocios de la ciudad de Nueva York, NYC Funds Finder, y ofrecí servicios de apoyo locales y en varios idiomas a pequeños negocios a través del programa Digital Ready de Verizon. Tengo experiencia real reuniendo a la filantropía y a los prestamistas para dirigir la inversión a donde hace falta, y aporto un conocimiento profundo de estrategias creativas de desarrollo económico y de programas innovadores gracias a mi trabajo sin fines de lucro con ciudades de todo el país.</p>
         <p class="local-end">Más de 100,000 pequeños negocios atendidos en todo Estados Unidos.</p>
       </div>
@@ -738,6 +738,42 @@ window.addEventListener('message', function (e) {
   function place() { mark.style.setProperty('--mark-top', join.offsetTop + 'px'); }
   place(); addEventListener('load', place); addEventListener('resize', place);
   if (window.ResizeObserver) new ResizeObserver(place).observe(mark.parentNode);
+})();
+</script>
+<script>
+// Desktop: Spanish runs longer than English, so a centered watermark star can land on text.
+// Move each mark up or down until its full-strength star sits clear of every line of text.
+(function () {
+  var marks = [].slice.call(document.querySelectorAll('.cream-wrap > .bf-mark'));
+  function boxes(wrap) {
+    var out = [], walk = document.createTreeWalker(wrap, NodeFilter.SHOW_TEXT, null), n, r = document.createRange();
+    while ((n = walk.nextNode())) {
+      if (!n.nodeValue.trim() || n.parentNode.closest('svg')) continue;
+      r.selectNodeContents(n); [].push.apply(out, [].slice.call(r.getClientRects()));
+    }
+    [].forEach.call(wrap.querySelectorAll('img, input, select, textarea, button, .btn, .xp-brand, iframe'), function (el) { out.push(el.getBoundingClientRect()); });
+    return out;
+  }
+  function place() {
+    marks.forEach(function (mark) {
+      mark.style.top = '';
+      if (innerWidth <= 760) return;
+      var wrap = mark.parentNode, star = mark.querySelector('.bf-star');
+      if (!star) return;
+      var s = star.getBoundingClientRect(), w = wrap.getBoundingClientRect(), pad = 18, list = boxes(wrap);
+      function clear(dy) {
+        var t = s.top + dy - pad, b = s.bottom + dy + pad, l = s.left - pad, rr = s.right + pad;
+        if (t < w.top + 24 || b > w.bottom - 24) return false;
+        return list.every(function (x) { return x.width === 0 || x.bottom < t || x.top > b || x.right < l || x.left > rr; });
+      }
+      for (var step = 0; step < w.height; step += 8) {
+        var dy = clear(step) ? step : clear(-step) ? -step : null;
+        if (dy !== null) { if (dy) mark.style.top = 'calc(50% + ' + dy + 'px)'; return; }
+      }
+    });
+  }
+  place(); addEventListener('load', place); addEventListener('resize', place);
+  if (document.fonts) document.fonts.ready.then(place);
 })();
 </script>
 </body>
