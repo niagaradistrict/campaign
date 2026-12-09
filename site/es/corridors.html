@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corredores comerciales, con ejemplos | Zayas por Niagara</title>
+<meta name="robots" content="noindex">
+<link rel="alternate" hreflang="en" href="https://westside2027.com/corridors">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-23.5 0 115 115'%3E%3Crect width='68' height='96' fill='%231F6FB2'/%3E%3Crect y='99' width='68' height='16' fill='%23C8102E'/%3E%3Cpolygon points='34,30 37.9,42.1 50.6,42.1 40.4,49.6 44.3,61.7 34,54.2 23.7,61.7 27.6,49.6 17.4,42.1 30.1,42.1' fill='%23FBF8F1'/%3E%3C/svg%3E">
+<style>
+:root {
+  --blue: #1F6FB2;
+  --blue-dark: #185a92;
+  --red: #C8102E;
+  --red-dark: #a50d26;
+  --cream: #FBF8F1;
+  --navy: #12233F;
+  --muted: #4c5a72;
+  --line: #e4ded0;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --bar: 14px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #fff; color: var(--navy); font-family: var(--sans); font-size: 17px; line-height: 1.6; }
+h1, h2, h3 { font-family: var(--serif); line-height: 1.15; margin: 0; }
+em { font-style: italic; font-weight: 400; }
+a { color: var(--blue); }
+.wrap { max-width: 1060px; margin: 0 auto; padding: 72px 24px; }
+section[id] { scroll-margin-top: 72px; }
+
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 24px; background: #fff; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-weight: 700; font-size: 21px; color: var(--navy); text-decoration: none; }
+.top nav { display: flex; align-items: center; gap: 22px; }
+.top nav a:not(.btn) { color: var(--navy); text-decoration: none; font-size: 15px; }
+.top nav a:not(.btn):hover { color: var(--blue); }
+.top nav a[aria-current="page"] { color: var(--blue); font-weight: 700; }
+
+.btn { display: inline-block; border: 0; border-radius: 6px; padding: 10px 18px; font: 600 15px var(--sans); text-decoration: none; cursor: pointer; }
+.btn-red { background: var(--red); color: #fff; }
+.btn-red:hover { background: var(--red-dark); }
+.btn-white { background: var(--cream); color: var(--red); }
+.btn-white:hover { background: #fff; }
+
+.hero { display: grid; grid-template-columns: minmax(90px, 24%) 1fr; gap: var(--bar); background: #fff; }
+.hero > div { color: var(--cream); }
+.h-star { background: var(--blue); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.h-star svg { width: min(70%, 200px); }
+.h-main { background: var(--blue); padding: clamp(40px, 8vw, 96px) clamp(24px, 5vw, 64px); }
+.h-main h1 { font-size: clamp(54px, 11vw, 136px); letter-spacing: -0.01em; }
+.h-main h1 em { display: block; font-size: 0.42em; margin-top: 0.12em; }
+.h-theme { font-family: var(--serif); font-size: clamp(19px, 2.4vw, 26px); line-height: 1.35; max-width: 22em; margin: 28px 0 0; }
+.h-red { background: var(--red); }
+.h-band { background: var(--red); padding: 22px clamp(24px, 5vw, 64px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+.h-band p { margin: 0; font-weight: 600; letter-spacing: 0.02em; }
+
+.eyebrow { display: none; margin: 0 0 8px; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); }
+h2 { font-size: clamp(30px, 4.4vw, 44px); max-width: 18em; }
+.lead { font-size: 19px; color: var(--muted); max-width: 40em; margin: 18px 0 0; }
+
+.planks { list-style: none; counter-reset: plank; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; }
+.planks li { counter-increment: plank; position: relative; padding: 26px 0 26px 56px; border-top: 2px solid var(--navy); }
+.planks li::before { content: counter(plank); position: absolute; left: 0; top: 22px; font: 700 30px var(--serif); color: var(--red); }
+.planks h3 { font-size: 23px; }
+.planks p { margin: 10px 0 0; color: var(--muted); }
+
+.band-cream { background: var(--cream); border-top: var(--bar) solid var(--blue); }
+.two { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 56px; align-items: start; }
+.two h2 { margin-bottom: 20px; }
+.bio p { margin: 0 0 14px; max-width: 34em; }
+
+.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 36px; }
+.way { border-top: 6px solid var(--blue); padding-top: 14px; }
+.way h3 { font-size: 21px; }
+.way p { margin: 8px 0 0; color: var(--muted); }
+
+.signup { margin-top: 44px; max-width: 560px; display: grid; gap: 16px; }
+.signup label { display: grid; gap: 6px; font-size: 15px; font-weight: 600; }
+.signup input[type=text], .signup input[type=email], .signup input[type=tel], .signup textarea { font: 17px var(--sans); padding: 11px 12px; border: 1px solid #b9c1cf; border-radius: 6px; color: var(--navy); }
+.signup input:focus-visible, .btn:focus-visible, a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.hp { position: absolute; left: -9999px; }
+.opt { font-weight: 400; color: var(--muted); font-size: 14px; }
+.signup textarea { resize: vertical; width: 100%; }
+.h-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.h-link { color: var(--cream); font-weight: 600; font-size: 15px; }
+.signup fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.signup legend { font-size: 15px; font-weight: 600; padding: 0; margin-bottom: 6px; }
+.signup .check { display: flex; justify-self: start; align-items: center; gap: 8px; font-weight: 400; font-size: 16px; }
+.signup .check input { width: 18px; height: 18px; accent-color: var(--blue); }
+.signup .btn { justify-self: start; padding: 12px 26px; font-size: 16px; }
+
+footer { background: var(--navy); color: var(--cream); border-top: var(--bar) solid var(--red); }
+.foot { padding-top: 40px; padding-bottom: 40px; display: grid; gap: 12px; }
+footer .brand { color: var(--cream); }
+footer a { color: var(--cream); }
+.contact { margin: 0; }
+.paid { font-size: 14px; }
+
+/* Draft markers: content still to be written. Remove before publishing. */
+.tbd { background: #fff3a6; color: #4a3d00; border: 1px dashed #b89b00; border-radius: 4px; padding: 8px 12px; font: 400 14px var(--sans); margin: 12px 0 0; justify-self: start; }
+
+@media (max-width: 760px) {
+  :root { --bar: 9px; }
+  .wrap { padding: 52px 20px; }
+  .top { padding: 8px 16px; }
+  .top nav a:not(.btn) { display: none; }
+  .top { flex-wrap: wrap; row-gap: 6px; }
+  .top nav { display: contents; }
+  .top nav .btn { order: 1; margin-left: auto; }
+  .top nav a.nav-key:not(.btn) { display: block; order: 2; flex: 1 1 40%; text-align: center; padding: 4px 0 2px; font-size: 14px; font-weight: 600; }
+  .brand { font-size: 16px; gap: 8px; white-space: nowrap; }
+  .brand svg { width: 17px; height: 28px; }
+  .top .btn { padding: 8px 11px; font-size: 13px; white-space: nowrap; }
+  .hero { grid-template-columns: 64px 1fr; }
+  .h-star { padding: 10px; align-items: flex-start; padding-top: 44px; }
+  .h-star svg { width: 100%; }
+  .planks, .two, .ways { grid-template-columns: minmax(0, 1fr); }
+  .two { gap: 36px; }
+  .ways { gap: 24px; }
+  .planks li { padding-left: 44px; }
+}
+.amts { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.amts legend { font-size: 15px; font-weight: 600; padding: 0; margin-bottom: 8px; }
+.amts label { display: block; position: relative; font-weight: 700; }
+.amts input[type=radio] { position: absolute; opacity: 0; }
+.amts span { display: block; min-width: 76px; text-align: center; padding: 12px 14px; border: 2px solid var(--blue); border-radius: 6px; color: var(--blue); font: 700 18px var(--serif); cursor: pointer; }
+.amts input:checked + span { background: var(--blue); color: #fff; }
+.amts input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+.signup .btn[disabled] { background: #b9c1cf; cursor: not-allowed; }
+.pl-notes { max-width: 560px; margin-top: 40px; border-top: 2px solid var(--navy); padding-top: 6px; }
+.pl-notes p { margin: 14px 0 0; font-size: 15px; color: var(--muted); }
+.pl-notes b { color: var(--navy); }
+.tbd { max-width: 560px; margin: 24px 0 0; padding: 12px 14px; background: #fff3a6; border: 1.5px dashed #b89b00; color: #4a3d00; font-size: 15px; }
+
+.gx-back { margin: 0 0 18px; font-size: 15px; }
+.gx-note { max-width: 40em; margin: 26px 0 0; padding: 14px 18px; background: var(--cream); border-left: 4px solid var(--red); font-size: 16px; }
+.gx-list { list-style: none; margin: 44px 0 0; padding: 0; max-width: 860px; }
+.gx { border-top: 2px solid var(--navy); padding: 26px 0 34px; }
+.gx h2 { font-size: clamp(23px, 3vw, 28px); max-width: none; }
+.gx-sit { margin: 12px 0 0; max-width: 42em; }
+.gx-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; margin-top: 18px; }
+.gx-two div { border-top: 1px solid var(--line); padding-top: 12px; }
+.gx-two h3 { font: 700 13px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.gx-two div + div h3 { color: var(--blue); }
+.gx-two p { margin: 6px 0 0; }
+.gx-tag { display: inline-block; margin: 0 0 10px; padding: 3px 10px; border-radius: 3px; font: 700 12px var(--sans); letter-spacing: .06em; text-transform: uppercase; }
+.gx-yes { background: var(--blue); color: #fff; }
+.gx-no { background: #e9ecf1; color: var(--navy); }
+.gx-dep { background: var(--red); color: #fff; }
+.gx-end { max-width: 860px; border-top: 2px solid var(--navy); padding-top: 22px; }
+.gx-end p { margin: 0 0 12px; font-size: 15px; color: var(--muted); max-width: 44em; }
+.gx-more { font-size: 15px; }
+.gx-end a:not(.btn) { color: var(--blue); }
+.gx-end .btn { margin-top: 6px; }
+@media (max-width: 760px) {
+  .gx-two { grid-template-columns: minmax(0, 1fr); gap: 16px 0; }
+  .gx { padding: 22px 0 28px; }
+}
+
+/* Eight menu items: tighten the header between phone and wide desktop */
+@media (min-width: 761px) and (max-width: 1080px) { .top nav { gap: 14px; } .top nav a:not(.btn) { font-size: 14px; } .brand, .top .btn { white-space: nowrap; } }
+
+/* Get involved menu */
+.gi { position: relative; }
+.gi > summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.gi > summary::-webkit-details-marker { display: none; }
+.gi > summary svg { transition: transform .15s; }
+.gi[open] > summary svg { transform: rotate(180deg); }
+.gi-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 10; width: 270px; display: grid; padding: 6px; background: #fff; border: 1px solid #e4ded0; border-top: 3px solid #C8102E; box-shadow: 0 10px 28px rgba(18,35,63,.18); }
+.top nav .gi-menu a:not(.btn) { display: block; padding: 10px 12px; border-radius: 4px; color: #12233F; font-size: 15px; font-weight: 700; line-height: 1.3; text-decoration: none; }
+.top nav .gi-menu a:not(.btn) span { display: block; margin-top: 2px; color: #4c5a72; font-size: 13px; font-weight: 400; }
+.top nav .gi-menu a:not(.btn):hover, .top nav .gi-menu a:not(.btn):focus-visible { background: #FBF8F1; color: #12233F; }
+.top nav .gi-menu a[aria-current="page"] { color: #1F6FB2; }
+/* Phone menu: the page links, which the header has no room to show in a row */
+.mn { display: none; }
+.mn > summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 38px; border: 1.5px solid #12233F; border-radius: 6px; background: #fff; color: #12233F; cursor: pointer; }
+.mn > summary::-webkit-details-marker { display: none; }
+.mn[open] > summary { background: #12233F; color: #fff; }
+.top nav .mn .gi-menu a:not(.btn) { padding: 12px 12px; font-size: 16px; }
+@media (max-width: 760px) {
+  .top nav .gi.mn { display: block; order: 2; margin-left: 0; position: static; }
+  .top { column-gap: 8px; }
+  .top { position: sticky; }
+  .top nav .mn .gi-menu { left: 12px; right: 12px; top: 100%; width: auto; }
+}
+@media (max-width: 359px) { .top { padding-left: 10px; padding-right: 10px; } .top nav .gi > summary.btn { padding-left: 10px; padding-right: 10px; font-size: 13px; gap: 5px; } .top nav .gi > summary.btn svg { display: none; } .brand { font-size: 14px; gap: 5px; } .mn > summary { width: 36px; } }
+@media (max-width: 760px) { .top nav .gi { order: 1; margin-left: auto; } .gi-menu { width: min(270px, calc(100vw - 32px)); } }
+
+/* Short pages: keep the footer at the bottom of the window */
+body { min-height: 100vh; display: flex; flex-direction: column; }
+body > main { flex: 1 0 auto; width: 100%; }
+
+/* Spanish draft: link to the English page */
+.top nav a.nav-en { font-weight: 600; }
+@media (max-width: 760px) { .top nav a.nav-en:not(.btn) { display: block; order: 1; margin-left: auto; font-size: 14px; font-weight: 600; } .top nav a.nav-en ~ .gi { margin-left: 0; } }
+/* Spanish: the English link shares the phone header with Participe and the menu button; tighten so all stay on one row */
+@media (max-width: 420px) { .brand { font-size: 14px; gap: 5px; } .top nav .gi > summary.btn { padding-left: 10px; padding-right: 10px; } }
+@media (max-width: 380px) { .top { padding-left: 12px; padding-right: 12px; } .top nav .gi > summary.btn svg { display: none; } .top nav a.nav-en:not(.btn) { font-size: 13px; } .brand svg { width: 14px; height: 24px; } }
+@media (max-width: 345px) { .brand { font-size: 13px; } .top { column-gap: 6px; } }
+
+/* Language switch: the same page in English */
+.top nav > a:not(.btn) { white-space: nowrap; }
+@media (min-width: 761px) and (max-width: 900px) { .top nav { gap: 9px; } .top nav a:not(.btn) { font-size: 13px; } .brand { font-size: 16px; } }
+.top nav a.nav-lang { border: 1.5px solid var(--navy); border-radius: 6px; padding: 5px 10px; font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.top nav a.nav-lang:hover { background: var(--navy); color: #fff; }
+@media (max-width: 760px) { .top nav a.nav-lang:not(.btn) { display: block; order: 1; margin-left: auto; padding: 0 8px; height: 38px; display: inline-flex; align-items: center; font-size: 13px; } .top nav a.nav-lang ~ .gi { margin-left: 0; } }
+@media (max-width: 1100px) { .top nav a.nav-lang .ln-long { display: none; } }
+@media (min-width: 1101px) { .top nav a.nav-lang .ln-short { display: none; } }
+@media (max-width: 430px) { .top { padding-left: 12px; padding-right: 12px; column-gap: 6px; } .brand { font-size: 15px; } .top nav .gi > summary.btn { padding-left: 11px; padding-right: 11px; } .top nav a.nav-lang:not(.btn) { padding: 0 7px; } }
+</style>
+<script defer src="/stats.js" data-website-id="578e0cf4-957c-458b-b1f6-d227dd0006be"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html" aria-label="Zayas por Niagara, inicio">
+    <svg viewBox="0 0 68 115" width="20" height="34" aria-hidden="true"><rect width="68" height="96" fill="#1F6FB2"/><rect y="99" width="68" height="16" fill="#C8102E"/><polygon points="34,30 37.9,42.1 50.6,42.1 40.4,49.6 44.3,61.7 34,54.2 23.7,61.7 27.6,49.6 17.4,42.1 30.1,42.1" fill="#FBF8F1"/></svg>
+    <span>Zayas <em>por Niagara</em></span>
+  </a>
+  <nav aria-label="Principal">
+    <a href="index.html#district">Distrito</a>
+    <a href="index.html#about">Acerca de</a>
+    <a href="index.html#platform">Agenda</a>
+    <a href="index.html#experience">Experiencia</a>
+    <a href="news.html">Noticias</a>
+    <a href="endorsements.html">Respaldos</a>
+    <a class="nav-lang nav-en" href="/corridors" lang="en" hreflang="en"><span class="ln-long">English</span><span class="ln-short">EN</span></a>
+    <details class="gi">
+      <summary class="btn btn-red">Participe <svg width="11" height="7" viewBox="0 0 11 7" aria-hidden="true"><path d="M1 1l4.5 4.5L10 1" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+      <div class="gi-menu">
+        <a href="index.html#join">Únase a la campaña<span>Reciba noticias y ofrézcase como voluntario</span></a>
+        <a href="pledge.html">Comprométase a firmar<span>Su compromiso de firmar la petición en 2027</span></a>
+        <!--donate-off <a href="donate.html">Donar<span>Contribuya a West Side for Zayas</span></a> donate-off-->
+      </div>
+    </details>
+    <details class="gi mn">
+      <summary aria-label="Menú"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M0 1h18M0 7h18M0 13h18" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+      <div class="gi-menu">
+        <a href="index.html#district">Distrito</a>
+        <a href="index.html#about">Acerca de</a>
+        <a href="index.html#platform">Agenda</a>
+        <a href="index.html#experience">Experiencia</a>
+        <a href="news.html">Noticias</a>
+        <a href="endorsements.html">Respaldos</a>
+      </div>
+    </details>
+  </nav>
+</header>
+<main class="wrap">
+  <p class="gx-back"><a href="index.html#platform">Volver a la agenda</a></p>
+  <h1 style="font-size:clamp(34px,5vw,52px)">Corredores comerciales, con ejemplos</h1>
+  <p class="lead">El distrito Niagara tiene seis corredores comerciales. La ciudad terminó un plan para uno de ellos, Grant Street, en octubre de 2025. El plan todavía no tiene dinero, y los otros cinco no tienen un plan parecido. Estos ejemplos muestran lo que cambiaría con esta agenda.</p>
+  <ol class="gx-list">
+    <li class="gx">
+      <p class="gx-tag gx-no">Locales vacíos</p>
+      <h2>Un local que lleva años cerrado</h2>
+      <p class="gx-sit">Un local comercial en Grant Street ha estado vacío desde que los vecinos tienen memoria. Nadie en la cuadra sabe quién es el dueño.</p>
+      <div class="gx-two">
+        <div><h3>Hoy</h3><p>Nadie publica cuántos locales están vacíos en estos corredores, ni quiénes son sus dueños.</p></div>
+        <div><h3>Con esta agenda</h3><p>Se recorren y se cuentan los seis corredores. La lista de locales vacíos y sus dueños es pública y se actualiza cada año. Esa lista es donde empieza el trabajo en cada uno.</p></div>
+      </div>
+    </li>
+    <li class="gx">
+      <p class="gx-tag gx-no">Dinero del estado</p>
+      <h2>Un café quiere arreglar su fachada</h2>
+      <p class="gx-sit">La dueña de un café en Grant Street quiere un letrero nuevo, ventanas y un toldo. El trabajo cuesta $30,000.</p>
+      <div class="gx-two">
+        <div><h3>Hoy</h3><p>La ciudad está solicitando $4.5 millones del estado para Grant Street, y las ideas de proyectos vencen el 21 de diciembre. La mayoría de los proyectos tiene que costar al menos $100,000, y un dueño privado tiene que poner el 25% del costo. Un trabajo de este tamaño puede ir al fondo para proyectos pequeños del plan, hasta $600,000 en total para fachadas y otras mejoras a edificios y negocios. El estado reembolsa el dinero solo después de terminado el trabajo.</p></div>
+        <div><h3>Con esta agenda</h3><p>La oficina del concejal ayuda a los pequeños dueños a solicitar, busca socios que cubran el costo hasta que el estado lo reembolse, y dirige los trabajos que el plan no financia hacia dinero que ya existe, como las subvenciones de embellecimiento de la oficina del concejal.</p></div>
+      </div>
+    </li>
+    <li class="gx">
+      <p class="gx-tag gx-no">Reparaciones pequeñas</p>
+      <h2>Una esquina oscura y un cruce peatonal borroso</h2>
+      <p class="gx-sit">Un poste de luz está apagado en una esquina de Grant Street y la pintura del cruce peatonal casi ha desaparecido.</p>
+      <div class="gx-two">
+        <div><h3>Hoy</h3><p>El plan de la ciudad pide luces y cruces peatonales nuevos. La ciudad dice que el trabajo depende de dinero estatal y federal y de más diseño.</p></div>
+        <div><h3>Con esta agenda</h3><p>Las luces, los zafacones, los cruces peatonales y los árboles no esperan una adjudicación del estado. Se reúnen recursos locales, regionales y nacionales que no dependen del estado ni del gobierno federal, como la filantropía y otros fondos privados, para pagarlos.</p></div>
+      </div>
+    </li>
+    <li class="gx">
+      <p class="gx-tag gx-no">Árboles</p>
+      <h2>Espacios vacíos para árboles</h2>
+      <p class="gx-sit">Entre West Delavan Avenue y Forest Avenue, Grant Street tiene unos 70 espacios para árboles en la acera. Cerca de cuatro de cada diez están vacíos.</p>
+      <div class="gx-two">
+        <div><h3>Hoy</h3><p>El plan pide volver a sembrarlos. No viene con dinero.</p></div>
+        <div><h3>Con esta agenda</h3><p>Los árboles se pagan de la misma forma, con fondos filantrópicos y otros fondos privados, y se le informa al público con un calendario fijo lo que el plan prometió y lo que se ha hecho.</p></div>
+      </div>
+    </li>
+    <li class="gx">
+      <p class="gx-tag gx-no">Los otros corredores</p>
+      <h2>Una tienda en Connecticut Street</h2>
+      <p class="gx-sit">El dueño de una tienda en Connecticut Street ve locales vacíos en la cuadra. Nadie está mirando el corredor en su conjunto.</p>
+      <div class="gx-two">
+        <div><h3>Hoy</h3><p>Connecticut Street no tiene un plan como el de Grant. Tampoco West Ferry Street ni Rhode Island Street.</p></div>
+        <div><h3>Con esta agenda</h3><p>Dueños, vecinos y prestamistas forman una coalición para el corredor. Juntos lo evalúan, fijan prioridades y atraen inversión hacia el corredor y dentro de él. East Side Avenues hizo este tipo de trabajo en cuatro corredores del East Side: Bailey, Fillmore, Jefferson y Michigan Avenue.</p></div>
+      </div>
+    </li>
+    <li class="gx">
+      <p class="gx-tag gx-no">Edificios vacíos</p>
+      <h2>Un edificio tapiado</h2>
+      <p class="gx-sit">Un edificio comercial de dos pisos en West Ferry Street lleva años tapiado.</p>
+      <div class="gx-two">
+        <div><h3>Hoy</h3><p>El banco de tierras del condado recibe propiedades abandonadas y las reconstruye. Casi todo su trabajo es en casas.</p></div>
+        <div><h3>Con esta agenda</h3><p>Se le pide al banco de tierras que se haga cargo de los edificios comerciales abandonados en estos corredores, en la misma mesa que el fideicomiso de tierras.</p></div>
+      </div>
+    </li>
+  </ol>
+  <div class="gx-end">
+    <p>Esta página describe una propuesta. El estado todavía no ha decidido sobre la solicitud de la ciudad para Grant Street.</p>
+    <p>Fuentes: <a href="https://www.buffalony.gov/1674/Grant-Street-Streetscape-Improvement-Pla" rel="noopener">City of Buffalo, Grant Street Streetscape Improvement Plan, octubre de 2025</a>; <a href="https://www.buffalony.gov/1909/New-York-Forward-2026-Open-Call-for-Proj" rel="noopener">City of Buffalo, New York Forward 2026: Open Call for Projects</a>; City of Buffalo, Grant Street Streetscape NY Forward 2026, tableros de la reunión pública; <a href="https://eastsideavenues.org/about/" rel="noopener">East Side Avenues</a>. Todas las fuentes están en la agenda.</p>
+    <p class="gx-more">Más ejemplos: <a href="good-cause.html">Desalojo por causa justificada</a> &middot; <a href="land-trust.html">El fideicomiso de tierras</a> &middot; <a href="behavioral-health.html">El equipo de salud conductual</a> &middot; <a href="coalitions.html">Coaliciones</a></p>
+    <p><a class="btn btn-red" href="agenda.html">Lea la agenda completa</a></p>
+  </div>
+</main>
+<footer>
+  <div class="wrap foot">
+    <div class="brand"><span>Zayas <em>por Niagara</em></span></div>
+    <p class="contact">Contacto: <a href="mailto:niagaradistrict@westside2027.com">niagaradistrict@westside2027.com</a></p>
+    <p class="paid">Pagado por West Side for Zayas</p>
+  </div>
+</footer>
+<script>
+// Header menus: only one open at a time; a tap outside, a tap on a link, or Escape closes them.
+(function () {
+  var all = [].slice.call(document.querySelectorAll('details.gi')); if (!all.length) return;
+  all.forEach(function (d) { d.addEventListener('toggle', function () { if (d.open) all.forEach(function (o) { if (o !== d) o.open = false; }); }); });
+  document.addEventListener('click', function (e) { all.forEach(function (d) { if (d.open && (!d.contains(e.target) || e.target.closest('.gi-menu a'))) d.open = false; }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') all.forEach(function (d) { if (d.open) { d.open = false; d.querySelector('summary').focus(); } }); });
+})();
+</script>
+</body>
+</html>

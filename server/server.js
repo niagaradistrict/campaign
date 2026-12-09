@@ -48,11 +48,11 @@ function readBody(req, limit = 20000) {
   });
 }
 
-function page(res, status, title, text, back = "/#join") {
+function page(res, status, title, text, back = "/#join", es = false) {
   res.writeHead(status, { "Content-Type": "text/html; charset=utf-8" });
-  res.end(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>
+  res.end(`<!doctype html><html lang="${es ? "es" : "en"}"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>
 <body style="font:17px/1.6 -apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#12233F;max-width:34em;margin:15vh auto;padding:0 24px">
-<h1 style="font-family:Georgia,serif">${title}</h1><p>${text}</p><p><a href="${back}" style="color:#1F6FB2">Back to the form</a></p>`);
+<h1 style="font-family:Georgia,serif">${title}</h1><p>${text}</p><p><a href="${back}" style="color:#1F6FB2">${es ? "Volver al formulario" : "Back to the form"}</a></p>`);
 }
 
 // ── News ────────────────────────────────────────────────────────────────────
@@ -350,8 +350,11 @@ const server = http.createServer(async (req, res) => {
     if (type.includes("application/json")) { try { b = JSON.parse(raw) || {}; } catch { b = {}; } }
     else b = Object.fromEntries(new URLSearchParams(raw));
 
+    // Forms on the Spanish pages (/es/) send lang=es: answer with the Spanish pages and messages.
+    const es = b.lang === "es", L = p => (es ? "/es" : "") + p;
+
     // Hidden field real people never see. Bots fill it; pretend it worked.
-    if (clean(b.website, 200)) { res.writeHead(303, { Location: isEndorse ? "/endorsed.html" : isPledge ? "/pledged.html" : "/thanks.html" }); return res.end(); }
+    if (clean(b.website, 200)) { res.writeHead(303, { Location: L(isEndorse ? "/endorsed.html" : isPledge ? "/pledged.html" : "/thanks.html") }); return res.end(); }
 
     // An endorsement from the /endorsements page. Nothing is listed until the campaign confirms it.
     if (isEndorse) {
@@ -361,13 +364,14 @@ const server = http.createServer(async (req, res) => {
         email: clean(b.email, 200).toLowerCase(), phone: clean(b.phone, 40), address: clean(b.address, 200),
         statement: String(b.statement == null ? "" : b.statement).trim().slice(0, 2000) };
       if (!e.name || !EMAIL.test(e.email) || (kind !== "individual" && !e.org) || !yes(b.public))
-        return page(res, 400, "Something is missing", "Enter your name, a valid email address, the name of the organization or business, and agree to be listed.", "/endorsements.html#endorse");
+        return es ? page(res, 400, "Falta información", "Escriba su nombre, un correo electrónico válido y el nombre de la organización o el negocio, y acepte aparecer en la lista.", "/es/endorsements#endorse", true)
+          : page(res, 400, "Something is missing", "Enter your name, a valid email address, the name of the organization or business, and agree to be listed.", "/endorsements.html#endorse");
       await pool.query(
         `insert into endorsements (kind, org, name, title, email, phone, address, statement, may_list, authorized, ip, user_agent)
          values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
         [kind, e.org, e.name, e.title, e.email, e.phone, e.address, e.statement, yes(b.public), kind === "individual" ? false : yes(b.authorized),
          ip, clean(req.headers["user-agent"], 300)]);
-      res.writeHead(303, { Location: "/endorsed.html" }); return res.end();
+      res.writeHead(303, { Location: L("/endorsed.html") }); return res.end();
     }
 
     // Pledge to sign the designating petition (the /pledge page, linked from the policy paper's QR code).
@@ -375,13 +379,14 @@ const server = http.createServer(async (req, res) => {
       const yes = v => ["on", "true", "1", "yes"].includes(String(v).toLowerCase());
       const p = { name: clean(b.name, 120), address: clean(b.address, 200), email: clean(b.email, 200).toLowerCase(), phone: clean(b.phone, 40) };
       if (!p.name || !p.address || !EMAIL.test(p.email))
-        return page(res, 400, "Something is missing", "Enter your name, your home address, and a valid email address.", "/pledge");
+        return es ? page(res, 400, "Falta información", "Escriba su nombre, la dirección de su casa y un correo electrónico válido.", "/es/pledge", true)
+          : page(res, 400, "Something is missing", "Enter your name, your home address, and a valid email address.", "/pledge");
       await pool.query(
         `insert into pledges (name, address, email, phone, says_democrat, can_carry, ip, user_agent)
          values ($1,$2,$3,$4,$5,$6,$7,$8)`,
         [p.name, p.address, p.email, p.phone, yes(b.democrat), yes(b.carry), ip, clean(req.headers["user-agent"], 300)]);
       email.sendPledgeThanks({ name: p.name, email: p.email, carry: yes(b.carry) });
-      res.writeHead(303, { Location: "/pledged.html" }); return res.end();
+      res.writeHead(303, { Location: L("/pledged.html") }); return res.end();
     }
 
     const row = {
@@ -390,7 +395,8 @@ const server = http.createServer(async (req, res) => {
       volunteer: ["on", "true", "1", "yes"].includes(String(b.volunteer).toLowerCase()),
     };
     if (!row.name || !row.address || !EMAIL.test(row.email))
-      return page(res, 400, "Something is missing", "Enter your name, a valid email address, and your street address.");
+      return es ? page(res, 400, "Falta información", "Escriba su nombre, un correo electrónico válido y su dirección.", "/es/#join", true)
+        : page(res, 400, "Something is missing", "Enter your name, a valid email address, and your street address.");
 
     await pool.query(
       `insert into signups (name, email, phone, address, block, volunteer, ip, user_agent)
@@ -406,7 +412,7 @@ const server = http.createServer(async (req, res) => {
         [row.name, row.address, row.email, row.phone, on(b.pledge), on(b.carry), ip, clean(req.headers["user-agent"], 300)]);
       if (on(b.pledge)) email.sendPledgeThanks({ name: row.name, email: row.email, carry: on(b.carry) });
     }
-    res.writeHead(303, { Location: on(b.pledge) ? "/pledged.html" : "/thanks.html" }); res.end();
+    res.writeHead(303, { Location: L(on(b.pledge) ? "/pledged.html" : "/thanks.html") }); res.end();
   } catch (e) {
     console.error("[join]", e.message);
     if (!res.headersSent) page(res, 500, "That didn't go through", "Your sign-up wasn't saved. Try again, or email niagaradistrict@westside2027.com.");

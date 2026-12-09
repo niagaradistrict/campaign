@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The behavioral health team, in examples | Zayas for Niagara</title>
 <meta name="robots" content="noindex">
+<link rel="alternate" hreflang="es" href="https://westside2027.com/es/behavioral-health">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-23.5 0 115 115'%3E%3Crect width='68' height='96' fill='%231F6FB2'/%3E%3Crect y='99' width='68' height='16' fill='%23C8102E'/%3E%3Cpolygon points='34,30 37.9,42.1 50.6,42.1 40.4,49.6 44.3,61.7 34,54.2 23.7,61.7 27.6,49.6 17.4,42.1 30.1,42.1' fill='%23FBF8F1'/%3E%3C/svg%3E">
 <style>
 :root {
@@ -189,6 +190,16 @@ footer a { color: var(--cream); }
 /* Short pages: keep the footer at the bottom of the window */
 body { min-height: 100vh; display: flex; flex-direction: column; }
 body > main { flex: 1 0 auto; width: 100%; }
+
+/* Language switch: the same page in Spanish */
+.top nav > a:not(.btn) { white-space: nowrap; }
+@media (min-width: 761px) and (max-width: 900px) { .top nav { gap: 9px; } .top nav a:not(.btn) { font-size: 13px; } .brand { font-size: 16px; } }
+.top nav a.nav-lang { border: 1.5px solid var(--navy); border-radius: 6px; padding: 5px 10px; font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.top nav a.nav-lang:hover { background: var(--navy); color: #fff; }
+@media (max-width: 760px) { .top nav a.nav-lang:not(.btn) { display: block; order: 1; margin-left: auto; padding: 0 8px; height: 38px; display: inline-flex; align-items: center; font-size: 13px; } .top nav a.nav-lang ~ .gi { margin-left: 0; } }
+@media (max-width: 1100px) { .top nav a.nav-lang .ln-long { display: none; } }
+@media (min-width: 1101px) { .top nav a.nav-lang .ln-short { display: none; } }
+@media (max-width: 430px) { .top { padding-left: 12px; padding-right: 12px; column-gap: 6px; } .brand { font-size: 15px; } .top nav .gi > summary.btn { padding-left: 11px; padding-right: 11px; } .top nav a.nav-lang:not(.btn) { padding: 0 7px; } }
 </style>
 <script defer src="/stats.js" data-website-id="578e0cf4-957c-458b-b1f6-d227dd0006be"></script>
 </head>
@@ -205,6 +216,7 @@ body > main { flex: 1 0 auto; width: 100%; }
     <a href="/#experience">Experience</a>
     <a href="news.html">News</a>
     <a href="endorsements.html">Endorsements</a>
+    <a class="nav-lang" href="/es/behavioral-health" lang="es" hreflang="es"><span class="ln-long">Español</span><span class="ln-short">ES</span></a>
     <details class="gi">
       <summary class="btn btn-red">Get involved <svg width="11" height="7" viewBox="0 0 11 7" aria-hidden="true"><path d="M1 1l4.5 4.5L10 1" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
       <div class="gi-menu">

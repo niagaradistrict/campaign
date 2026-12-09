@@ -12,6 +12,7 @@
 <meta property="og:description" content="Five things Matthew Zayas will work on as the Niagara District's member of the Buffalo Common Council.">
 <meta property="og:image" content="https://westside2027.com/og.png?v=2">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="es" href="https://westside2027.com/es/agenda">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-23.5 0 115 115'%3E%3Crect width='68' height='96' fill='%231F6FB2'/%3E%3Crect y='99' width='68' height='16' fill='%23C8102E'/%3E%3Cpolygon points='34,30 37.9,42.1 50.6,42.1 40.4,49.6 44.3,61.7 34,54.2 23.7,61.7 27.6,49.6 17.4,42.1 30.1,42.1' fill='%23FBF8F1'/%3E%3C/svg%3E">
 <style>
 :root { --blue: #1F6FB2; --red: #C8102E; --red-dark: #a50d26; --cream: #FBF8F1; --navy: #12233F; --muted: #4c5a72; --line: #e4ded0;
@@ -81,7 +82,17 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ask .x { position: absolute; right: 8px; top: 6px; width: 36px; height: 36px; background: none; border: 0; color: #fff; font-size: 24px; line-height: 1; }
 .toast { position: fixed; left: 50%; white-space: nowrap; top: 64px; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 8px 14px; border-radius: 6px; font-size: 14px; font-weight: 600; z-index: 30; }
 @media (prefers-reduced-motion: reduce) { .ask, .prog { transition: none; } #deck { scroll-behavior: auto !important; } }
-@media (max-width: 560px) { .hint { display: none; } .brand { gap: 7px; } .brand span { font-size: 15px; } .top { padding: 8px 10px; gap: 6px; } .top .btn { padding: 8px 9px; font-size: 13px; } .top .btn-line { padding: 6.5px 8px; } .s { padding: 8px; } }
+@media (max-width: 560px) { .hint { display: none; } .brand { gap: 7px; } .brand span { font-size: 15px; } .top { padding: 8px 10px; gap: 6px; } .top .btn { padding: 0 8px; height: 38px; display: inline-flex; align-items: center; font-size: 13px; } .top .btn-line { padding: 6.5px 8px; } .s { padding: 8px; } }
+
+/* Language switch: the same page in Spanish */
+.top nav > a:not(.btn) { white-space: nowrap; }
+@media (min-width: 761px) and (max-width: 900px) { .top nav { gap: 9px; } .top nav a:not(.btn) { font-size: 13px; } .brand { font-size: 16px; } }
+.top nav a.nav-lang { border: 1.5px solid var(--navy); border-radius: 6px; padding: 5px 10px; font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.top nav a.nav-lang:hover { background: var(--navy); color: #fff; }
+@media (max-width: 760px) { .top nav a.nav-lang:not(.btn) { display: block; order: 1; margin-left: auto; padding: 0 8px; height: 38px; display: inline-flex; align-items: center; font-size: 13px; } .top nav a.nav-lang ~ .gi { margin-left: 0; } }
+@media (max-width: 1100px) { .top nav a.nav-lang .ln-long { display: none; } }
+@media (min-width: 1101px) { .top nav a.nav-lang .ln-short { display: none; } }
+@media (max-width: 430px) { .top { padding-left: 12px; padding-right: 12px; column-gap: 6px; } .brand { font-size: 15px; } .top nav .gi > summary.btn { padding-left: 11px; padding-right: 11px; } .top nav a.nav-lang:not(.btn) { padding: 0 7px; } }
 </style>
 <script defer src="/stats.js" data-exclude-hash="true" data-website-id="578e0cf4-957c-458b-b1f6-d227dd0006be"></script>
 </head>

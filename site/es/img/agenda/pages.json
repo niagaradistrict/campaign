@@ -1,0 +1,38 @@
+{
+ "pages": 24,
+ "width": 1275,
+ "height": 1650,
+ "v": "1796788745",
+ "sections": [
+  {
+   "from": 5,
+   "to": 10,
+   "name": "Desalojo por causa justificada",
+   "href": "good-cause.html"
+  },
+  {
+   "from": 11,
+   "to": 14,
+   "name": "Fideicomiso comunitario de tierras",
+   "href": "land-trust.html"
+  },
+  {
+   "from": 15,
+   "to": 17,
+   "name": "Equipo de salud conductual",
+   "href": "behavioral-health.html"
+  },
+  {
+   "from": 18,
+   "to": 20,
+   "name": "Corredores comerciales",
+   "href": "corridors.html"
+  },
+  {
+   "from": 21,
+   "to": 23,
+   "name": "Coaliciones de desarrollo econ\u00f3mico",
+   "href": "coalitions.html"
+  }
+ ]
+}
