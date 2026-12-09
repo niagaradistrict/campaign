@@ -745,7 +745,7 @@ window.addEventListener('message', function (e) {
       // Middle of the space between the last line above and the "Agenda" heading.
       var w = blue.parentNode.getBoundingClientRect(), h = agenda.querySelector('h2'), prev = agenda.previousElementSibling;
       var last = prev && prev.querySelector('.bio-why'), top = agenda.offsetTop;
-      if (h && last) top = (last.getBoundingClientRect().bottom + h.getBoundingClientRect().top) / 2 - w.top;
+      if (h && last) top = (last.getBoundingClientRect().bottom + h.getBoundingClientRect().top) / 2 - w.top + 22; // 22px lower than the middle, 2026-12-09
       blue.style.setProperty('--mark-top', top + 'px');
     }
   }
