@@ -52,7 +52,9 @@ const money = v => { const n = Number(String(v == null ? "" : v).replace(/[$,\s]
 const today = (plus = 0) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(Date.now() + plus * 864e5));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-module.exports = function actblue({ pool, json, store, clean }) {
+// A thank-you email goes only to gifts made in the last few days, so a first sync or a catch-up never writes to old donors.
+const THANK_WITHIN_DAYS = 7;
+module.exports = function actblue({ pool, json, store, clean, email }) {
   let running = null;
 
   async function creds() {
@@ -98,6 +100,7 @@ module.exports = function actblue({ pool, json, store, clean }) {
     try {
       const paid = await report(c, "paid_contributions", from, to);
       const back = await report(c, "refunded_contributions", from, to);
+      const fresh = [];
       const db = await pool.connect();
       try {
         await db.query("begin");
@@ -112,22 +115,27 @@ module.exports = function actblue({ pool, json, store, clean }) {
             [day, amount, fee >= 0 ? fee : 0, clean(ref, 80), clean(g.first, 80), clean(g.last, 80), clean([g.addr1, g.addr2].filter(Boolean).join(", "), 200), clean(g.city, 80),
               clean(g.state, 20).toUpperCase(), clean(g.zip, 12), clean(g.email, 200).toLowerCase(), clean(g.phone, 40), clean(g.employer, 120), clean(g.occupation, 120),
               !!refundedOn, refundedOn || null, g.refcode ? "Came through the link tagged: " + clean(g.refcode, 80) : ""]);
+          if (r.rowCount && !refundedOn && g.email && Date.now() - new Date(day + "T12:00:00Z") < THANK_WITHIN_DAYS * 864e5)
+            fresh.push({ ref, email: clean(g.email, 200).toLowerCase(), name: clean(g.first, 80), amount });
           return r.rowCount;
         };
         for (const g of paid) { out.seen++; out.added += await put(g, null); }
         for (const g of back) {
           const ref = g.receipt || g.lineitem; if (!ref) continue;
+          const i = fresh.findIndex(f => f.ref === ref); if (i >= 0) fresh.splice(i, 1);   // refunded already: no thank-you
           const on = dayOf(g.refundDate) || today();
           const r = await db.query("update donations set refunded = true, refunded_on = coalesce(refunded_on, $2), updated_at = now() where method = 'actblue' and source_ref = $1 and not refunded returning id", [clean(ref, 80), on]);
           if (r.rowCount) out.refunded++; else out.refunded += await put(g, on);
         }
         await db.query("commit");
       } catch (e) { await db.query("rollback").catch(() => {}); throw e; } finally { db.release(); }
+      // Only after the gifts are saved. A gift is thanked once: the next sync finds it already there.
+      if (email) for (const g of fresh) if (await email.sendDonationThanks(g)) out.thanked = (out.thanked || 0) + 1;
     } catch (e) {
       out.ok = false; out.error = e.message; console.error("[actblue]", e.message);
     }
     await saveStatus(out, by).catch(e => console.error("[actblue] status:", e.message));
-    if (out.ok) console.log("[actblue] sync:", out.seen, "in the report,", out.added, "new,", out.refunded, "refunded");
+    if (out.ok) console.log("[actblue] sync:", out.seen, "in the report,", out.added, "new,", out.refunded, "refunded,", out.thanked || 0, "thanked");
     return out;
   }
   // One sync at a time; a second request joins the one in flight.

@@ -214,6 +214,7 @@ module.exports = function settings({ pool, json, readBody, clean, auth, email, s
       const sample = key === "pledge_thanks" ? { name: (who.name || "Maria Lopez"), carry: true }
         : key === "rsvp_confirm" ? { name: (who.name || "Maria Lopez"), guests: 2, event: { slug: "example-event", title: "Coffee with Matthew on Grant Street",
             event_start: new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10) + "T15:00:00Z", event_end: new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10) + "T17:00:00Z", location: "220 Grant Street, Buffalo" } }
+        : key === "donation_thanks" ? { name: (who.name || "Maria Lopez"), amount: 25 }
         : { name: "Maria Lopez", inviter: who.name || who.email, link: SITE + "/office?invite=example" };
       if (req.method === "POST" && m[2] === "/preview") return json(res, 200, await email.build(key, sample, draft));
       if (req.method === "POST" && m[2] === "/test") {

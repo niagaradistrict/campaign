@@ -209,7 +209,7 @@ const email = require("./email")({ store });
 const settings = settingsMod({ pool, json, readBody, clean, auth, email, store });
 const assetsRoute = require("./assets").routes({ pool, json, readBody, clean });
 const statsRoute = require("./stats")({ json });
-const actblueRoute = require("./actblue")({ pool, json, store, clean });
+const actblueRoute = require("./actblue")({ pool, json, store, clean, email });
 
 // The office reviews map reports through here, so the map's own key stays on the server.
 function mapProxy(req, res, url) {

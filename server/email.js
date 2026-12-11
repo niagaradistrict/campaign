@@ -8,6 +8,7 @@ const FROM = process.env.EMAIL_FROM || "Zayas for Niagara <niagaradistrict@wests
 const REPLY_TO = process.env.EMAIL_REPLY_TO || "niagaradistrict@westside2027.com";
 
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const dollars = n => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const firstName = name => String(name || "").trim().split(/\s+/)[0] || "";
 
 // Each email: what it is, the words someone can edit, and their defaults. {first_name} and {inviter} are filled in when sent.
@@ -50,6 +51,23 @@ const TEMPLATES = {
     ],
     why: "You're getting this because you sent an RSVP at westside2027.com.",
   },
+  donation_thanks: {
+    label: "Thanks for giving",
+    when: "Sent to a donor once their gift comes in from ActBlue. The office checks ActBlue every two hours, so it can arrive a few hours after the gift. ActBlue sends its own receipt right away; that one can't be turned off.",
+    canTurnOff: true,
+    vars: ["{first_name}", "{amount}"],
+    subject: "Thank you for your gift",
+    fields: [
+      { k: "preheader", label: "Preview line (shown after the subject in most inboxes)", def: "Your gift to West Side for Zayas came through." },
+      { k: "heading", label: "Heading", def: "Thank you, {first_name}." },
+      { k: "intro", label: "Opening paragraph", long: true, def: "Your gift of {amount} to West Side for Zayas came through. This campaign is paid for by neighbors." },
+      { k: "receipt_note", label: "Note about the receipt", long: true, def: "ActBlue takes the payment and has sent your receipt in a separate email. Keep that one for your records." },
+      { k: "next_heading", label: "Second heading", def: "Pledge to sign the petition" },
+      { k: "next_text", label: "Second paragraph", long: true, def: "Enrolled Democrats in the Niagara District can sign the petition that puts Matthew on the June 2027 primary ballot. Pledge now, and we will bring the petition to you when signing opens." },
+      { k: "button", label: "Button", def: "Pledge to sign" },
+    ],
+    why: "You're getting this because you gave to West Side for Zayas through ActBlue.",
+  },
   team_invite: {
     label: "Team invite",
     when: "Sent when an admin invites someone to the office. Always on: invites need it.",
@@ -78,7 +96,7 @@ function withDefaults(key, saved) {
 function fill(s, vars) {
   let out = String(s || "");
   if (!vars.first_name) out = out.replace(/,?\s*\{first_name\}/g, "");
-  return out.replace(/\{(first_name|inviter|event)\}/g, (_, k) => vars[k] || "");
+  return out.replace(/\{(first_name|inviter|event|amount)\}/g, (_, k) => vars[k] || "");
 }
 
 const F = "Georgia, 'Times New Roman', serif", S = "-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif";
@@ -124,7 +142,7 @@ const button = (href, label) => `<table role="presentation" cellpadding="0" cell
 // Build an email. data: pledge_thanks { name, carry }, team_invite { name, inviter, link }.
 function render(key, saved, data) {
   const t = TEMPLATES[key], w = withDefaults(key, saved);
-  const vars = { first_name: firstName(data.name), inviter: data.inviter || "The campaign", event: data.event ? data.event.title : "" };
+  const vars = { first_name: firstName(data.name), inviter: data.inviter || "The campaign", event: data.event ? data.event.title : "", amount: data.amount != null ? dollars(data.amount) : "" };
   const f = {}; for (const k in w.fields) f[k] = fill(w.fields[k], vars);
   const subject = fill(w.subject, vars);
   let body, text;
@@ -166,6 +184,16 @@ function render(key, saved, data) {
       <p style="margin:18px 0 0;font-size:15px;color:#4c5a72;">${esc(f.change_note)}</p>
       <p style="margin:12px 0 0;font-size:15px;color:#4c5a72;">The event's page: <a href="${esc(page)}" style="color:#1F6FB2;">${esc(page.replace(/^https?:\/\//, ""))}</a></p>`;
     text = [f.heading, "", f.intro, "", e.title, when, e.location || "", party, "", f.button + ": " + SITE + "/api/news/" + e.slug + "/event.ics", "", f.change_note, "", "The event's page: " + page, ""];
+  } else if (key === "donation_thanks") {
+    body = `
+      <h1 style="margin:0 0 14px;font-family:${F};font-size:32px;line-height:1.15;color:#12233F;">${esc(f.heading)}</h1>
+      ${para(f.intro, f.receipt_note ? "18px" : "24px")}
+      ${f.receipt_note ? `<p style="margin:0 0 26px;padding:14px 16px;background:#FBF8F1;border-left:4px solid #1F6FB2;font-size:15px;">${esc(f.receipt_note)}</p>` : ""}
+      <h2 style="margin:0 0 8px;font-family:${F};font-size:22px;line-height:1.2;color:#12233F;">${esc(f.next_heading)}</h2>
+      ${para(f.next_text, "18px")}
+      ${button(SITE + "/pledge", f.button)}
+      <p style="margin:18px 0 0;font-size:15px;color:#4c5a72;">Or read the agenda at <a href="${SITE}" style="color:#1F6FB2;">westside2027.com</a>.</p>`;
+    text = [f.heading, "", f.intro, "", ...(f.receipt_note ? [f.receipt_note, ""] : []), f.next_heading, "", f.next_text, "", f.button + ": " + SITE + "/pledge", ""];
   } else if (key === "team_invite") {
     body = `
       <h1 style="margin:0 0 14px;font-family:${F};font-size:32px;line-height:1.15;color:#12233F;">${esc(f.heading)}</h1>
@@ -216,7 +244,17 @@ module.exports = function email({ store }) {
       console.log("[email] rsvp confirmation sent", d.id || "");
     })().catch(e => console.error("[email] rsvp confirmation failed:", e.message));
   }
-  return { send, build, sendPledgeThanks, sendRsvpConfirm, TEMPLATES, withDefaults };
+  // Called by the ActBlue sync for each new gift. Never throws: a failed email must not stop the sync.
+  async function sendDonationThanks(g) {
+    try {
+      const t = await store.template("donation_thanks");
+      if (!t.enabled || !g.email) return false;
+      const d = await send({ to: g.email, ...render("donation_thanks", t, g) });
+      console.log("[email] donation thanks sent", d.id || "");
+      return true;
+    } catch (e) { console.error("[email] donation thanks failed:", e.message); return false; }
+  }
+  return { send, build, sendPledgeThanks, sendRsvpConfirm, sendDonationThanks, TEMPLATES, withDefaults };
 };
 module.exports.TEMPLATES = TEMPLATES;
 module.exports.render = render;
