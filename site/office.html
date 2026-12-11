@@ -124,6 +124,18 @@ td .sub { display: block; color: var(--muted); font-size: 13px; }
 /* Settings */
 .set-h { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
 .set-h .btn { margin: 0 0 10px; }
+.st-nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; border-bottom: 1px solid var(--line); }
+.st-nav button { font: inherit; font-weight: 700; font-size: 15px; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; margin-bottom: -1px; cursor: pointer; }
+.st-nav button:hover { color: var(--navy); }
+.st-nav button[aria-selected="true"] { color: var(--navy); border-bottom-color: var(--red); }
+.st-nav button span { font-weight: 400; font-size: 13px; color: var(--muted); margin-left: 4px; }
+.st-card { margin-bottom: 14px; }
+.st-card-h { padding: 16px 18px; border-bottom: 1px solid var(--line); }
+.st-card-h b { font-size: 17px; margin-right: 8px; }
+.st-card-h .sub { display: block; color: var(--muted); font-size: 14px; margin-top: 4px; max-width: 52em; }
+.st-addr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; }
+.st-addr code { background: var(--cream, #FBF8F1); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; overflow-wrap: anywhere; }
+.st-card .st-row { padding: 12px 18px; }
 .st-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
 .st-row:last-child { border-bottom: 0; }
 .st-row b { font-size: 16px; }
@@ -433,18 +445,32 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
 <section data-view="settings" hidden>
   <div class="ph"><div><h1>Settings</h1><p>Who can use the office, the keys that connect it to other services, and the wording of the emails the campaign sends automatically. Only admins see this tab.</p></div></div>
 
+  <div class="st-nav" id="st-nav" role="tablist" aria-label="Settings sections">
+    <button type="button" role="tab" data-st="team">Team <span id="st-n-team"></span></button>
+    <button type="button" role="tab" data-st="conn">Connections <span id="st-n-conn"></span></button>
+    <button type="button" role="tab" data-st="mail">Emails <span id="st-n-mail"></span></button>
+  </div>
+
+  <div data-st-sec="team">
   <div class="set-h"><h2 class="h2">Team</h2><button class="btn red" type="button" id="st-invite">Invite someone</button></div>
   <p class="msg" style="margin:-4px 0 10px">Admins can do everything. Staff can do everything except Settings and opening or closing the public site.</p>
   <div class="panel tw"><table>
     <thead><tr><th>Person</th><th>Role</th><th>Last signed in</th></tr></thead>
     <tbody id="st-team"></tbody>
   </table></div>
+  </div>
 
+  <div data-st-sec="conn" hidden>
   <h2 class="h2">Connections</h2>
-  <div class="panel" id="st-conn"></div>
+  <p class="msg" style="margin:-4px 0 10px">The services the office is connected to. Keys are stored encrypted, and the office only shows their last four characters.</p>
+  <div id="st-conn"></div>
+  </div>
 
+  <div data-st-sec="mail" hidden>
   <h2 class="h2">Emails</h2>
+  <p class="msg" style="margin:-4px 0 10px">The emails the campaign sends on its own. Each can be reworded, tested and switched on or off.</p>
   <div class="panel" id="st-mail"></div>
+  </div>
 </section>
 
 </main>
@@ -1333,7 +1359,22 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
   // ── Settings (admins) ──────────────────────────────────────────────────────
   var ST = null;
   var whenAgo = function (d) { return d ? ago(d) : 'Never'; };
-  async function settingsView() { ST = await api('/api/office/settings'); stTeam(); stConn(); stMail(); }
+  async function settingsView() { ST = await api('/api/office/settings'); stTeam(); stConn(); stMail(); stNav(); }
+  // Settings shows one section at a time; the choice is kept for the visit.
+  function stNav(pick) {
+    var cur = pick || sessionStorage.getItem('st-sec') || 'team'; if (!document.querySelector('[data-st-sec="' + cur + '"]')) cur = 'team';
+    sessionStorage.setItem('st-sec', cur);
+    [].forEach.call(document.querySelectorAll('[data-st-sec]'), function (d) { d.hidden = d.getAttribute('data-st-sec') !== cur; });
+    [].forEach.call($('st-nav').querySelectorAll('button'), function (b) { b.setAttribute('aria-selected', b.dataset.st === cur ? 'true' : 'false'); });
+    if (!ST) return;
+    var groups = ST.groups || [], on = groups.filter(function (g) { return stGroupKeys(g).every(stHas); }).length;
+    $('st-n-team').textContent = ST.users.filter(function (u) { return !u.disabled; }).length;
+    $('st-n-conn').textContent = on + ' of ' + groups.length + ' connected';
+    $('st-n-mail').textContent = ST.emails.filter(function (m) { return m.enabled; }).length + ' of ' + ST.emails.length + ' on';
+  }
+  [].forEach.call($('st-nav').querySelectorAll('button'), function (b) { b.addEventListener('click', function () { stNav(b.dataset.st); }); });
+  function stHas(c) { return c.saved || c.fromServerFile; }
+  function stGroupKeys(g) { return ST.connections.filter(function (c) { return c.group === g.key; }); }
 
   function stTeam() {
     var rows = ST.users.map(function (u) {
@@ -1417,25 +1458,33 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
   }
 
   function stConn() {
-    $('st-conn').innerHTML = ST.connections.map(function (c) {
-      var state = c.saved ? '<span class="tag on">Saved</span> ending in <b>…' + esc(c.hint) + '</b> · ' + esc(c.updated_by) + ', ' + esc(ago(c.updated_at))
-        : c.fromServerFile ? '<span class="tag on">Connected</span> using the key in the server\'s settings file' : '<span class="tag off">Not connected</span>';
-      return '<div class="st-row"><div><b>' + esc(c.label) + '</b><span class="sub">' + esc(c.what) + '</span><span class="sub" style="margin-top:6px">' + state + '</span></div>' +
-        '<div class="st-act"><button class="btn" type="button" data-c="' + c.key + '">' + (c.saved || c.fromServerFile ? 'Replace key' : 'Add key') + '</button>' +
-        (c.saved ? '<button class="btn quiet" type="button" data-rm="' + c.key + '">Remove</button>' : '') + '</div></div>';
+    $('st-conn').innerHTML = (ST.groups || []).map(function (g) {
+      var keys = stGroupKeys(g), have = keys.filter(stHas).length;
+      var tag = have === keys.length ? '<span class="tag on">Connected</span>' : have ? '<span class="tag pending">' + have + ' of ' + keys.length + ' saved</span>' : '<span class="tag off">Not connected</span>';
+      return '<div class="panel st-card"><div class="st-card-h"><b>' + esc(g.label) + '</b>' + tag + '<span class="sub">' + esc(g.what) + '</span>' +
+        (g.address ? '<div class="st-addr"><span>Address for ActBlue:</span><code>' + esc(g.address) + '</code><button class="btn quiet" type="button" data-copy="' + esc(g.address) + '">Copy</button></div>' : '') + '</div>' +
+        keys.map(function (c) {
+          var state = c.saved ? '<span class="tag on">Saved</span> ending in <b>…' + esc(c.hint) + '</b> · ' + esc(c.updated_by) + ', ' + esc(ago(c.updated_at))
+            : c.fromServerFile ? '<span class="tag on">Connected</span> using the one in the server\'s settings file' : '<span class="tag off">Not added</span>';
+          return '<div class="st-row"><div><b>' + esc(c.label) + '</b><span class="sub">' + esc(c.what) + '</span><span class="sub" style="margin-top:6px">' + state + '</span></div>' +
+            '<div class="st-act"><button class="btn" type="button" data-c="' + c.key + '">' + (stHas(c) ? 'Replace' : 'Add') + '</button>' +
+            (c.saved ? '<button class="btn quiet" type="button" data-rm="' + c.key + '">Remove</button>' : '') + '</div></div>';
+        }).join('') + '</div>';
     }).join('');
+    [].forEach.call($('st-conn').querySelectorAll('[data-copy]'), function (b) { b.addEventListener('click', function () { navigator.clipboard.writeText(b.dataset.copy).then(function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1500); }); }); });
     [].forEach.call($('st-conn').querySelectorAll('[data-c]'), function (b) { b.addEventListener('click', function () { stKey(ST.connections.find(function (c) { return c.key === b.dataset.c; })); }); });
     [].forEach.call($('st-conn').querySelectorAll('[data-rm]'), function (b) { b.addEventListener('click', async function () {
-      if (!confirm('Remove this key? Anything that uses it stops working until a new one is added.')) return;
+      if (!confirm('Remove this? Anything that uses it stops working until a new one is added.')) return;
       try { await api('/api/office/settings/connections/' + b.dataset.rm, 'DELETE'); settingsView(); } catch (e) { if (e.message !== 'locked') alert(e.message); }
     }); });
   }
   function stKey(c) {
-    openDrawer(c.label + ' key', esc(c.what),
+    var noun = c.noun || 'key';
+    openDrawer(c.label, esc(c.what),
       (ST.canSaveKeys ? '' : '<p class="err">The server isn\'t set up to store keys yet.</p>') +
-      '<form class="form" id="ky-f"><label>Paste the key <input type="password" id="ky-v" autocomplete="off" spellcheck="false" required></label>' +
-      '<p class="msg" style="margin:0">It is stored encrypted. After saving, the office only shows its last four characters. To change it later, paste a new one here.</p>' +
-      '<p class="err" id="ky-err" hidden></p><button class="btn red" type="submit" style="justify-self:start">Save key</button></form>');
+      '<form class="form" id="ky-f"><label>' + (noun === 'key' ? 'Paste the key' : 'Enter the ' + noun) + ' <input type="' + (noun === 'username' ? 'text' : 'password') + '" id="ky-v" autocomplete="off" spellcheck="false" required></label>' +
+      '<p class="msg" style="margin:0">It is stored encrypted. After saving, the office only shows its last four characters. To change it later, enter a new one here.</p>' +
+      '<p class="err" id="ky-err" hidden></p><button class="btn red" type="submit" style="justify-self:start">Save</button></form>');
     $('ky-f').addEventListener('submit', async function (e) {
       e.preventDefault(); $('ky-err').hidden = true;
       try { await api('/api/office/settings/connections/' + c.key, 'PUT', { value: $('ky-v').value }); $('ky-v').value = ''; closeDrawer(); settingsView(); }

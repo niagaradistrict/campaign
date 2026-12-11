@@ -209,7 +209,7 @@ const email = require("./email")({ store });
 const settings = settingsMod({ pool, json, readBody, clean, auth, email, store });
 const assetsRoute = require("./assets").routes({ pool, json, readBody, clean });
 const statsRoute = require("./stats")({ json });
-const actblueRoute = require("./actblue")({ pool, json, store, clean, email });
+const actblueRoute = require("./actblue")({ pool, json, store, clean, email, readBody });
 
 // The office reviews map reports through here, so the map's own key stays on the server.
 function mapProxy(req, res, url) {
@@ -286,6 +286,7 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, "http://x");
     if (url.pathname.startsWith("/api/news")) { if (await news(req, res, url) !== false) return; }
     if (url.pathname.startsWith("/api/office/")) {
+      if (url.pathname === "/api/office/actblue/webhook") return actblueRoute.webhook(req, res);   // ActBlue signs in with its own username and password
       if (await auth.route(req, res, url) !== false) return;
       if (await settings.publicRoute(req, res, url) !== false) return;
       const who = await auth.user(req);

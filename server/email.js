@@ -61,7 +61,7 @@ const TEMPLATES = {
       { k: "preheader", label: "Preview line (shown after the subject in most inboxes)", def: "Your gift to West Side for Zayas came through." },
       { k: "heading", label: "Heading", def: "Thank you, {first_name}." },
       { k: "intro", label: "Opening paragraph", long: true, def: "Your gift of {amount} to West Side for Zayas came through. This campaign is paid for by neighbors." },
-      { k: "receipt_note", label: "Note about the receipt", long: true, def: "ActBlue takes the payment and has sent your receipt in a separate email. Keep that one for your records." },
+      { k: "receipt_note", label: "Note under the gift's details (amount, date and receipt number are filled in above it)", long: true, def: "ActBlue takes the payment and has sent your receipt in a separate email. Keep that one for your records." },
       { k: "next_heading", label: "Second heading", def: "Pledge to sign the petition" },
       { k: "next_text", label: "Second paragraph", long: true, def: "Enrolled Democrats in the Niagara District can sign the petition that puts Matthew on the June 2027 primary ballot. Pledge now, and we will bring the petition to you when signing opens." },
       { k: "button", label: "Button", def: "Pledge to sign" },
@@ -124,7 +124,7 @@ function frame({ preheader, body, why }) {
       ${body}
     </td></tr>
     <tr><td style="background:#12233F;padding:24px 32px;font-family:${S};font-size:13px;line-height:1.6;color:#d5dbe6;">
-      <div style="font-family:${F};font-size:17px;color:#FBF8F1;font-weight:700;margin-bottom:6px;">Zayas <span style="font-weight:400;font-style:italic;">for Niagara</span></div>
+      <div style="margin-bottom:10px;"><span style="display:inline-block;font-family:${F};font-size:17px;line-height:1.2;color:#FBF8F1;font-weight:700;padding-bottom:5px;border-bottom:3px solid #C8102E;">Zayas <span style="font-weight:400;font-style:italic;">for Niagara</span></span></div>
       Buffalo Common Council &middot; Niagara District &middot; 2027 primary<br>
       Questions? Reply to this email or write to <a href="mailto:${REPLY_TO}" style="color:#FBF8F1;">${REPLY_TO}</a>.<br>
       ${why ? esc(why) + "<br>" : ""}
@@ -185,15 +185,22 @@ function render(key, saved, data) {
       <p style="margin:12px 0 0;font-size:15px;color:#4c5a72;">The event's page: <a href="${esc(page)}" style="color:#1F6FB2;">${esc(page.replace(/^https?:\/\//, ""))}</a></p>`;
     text = [f.heading, "", f.intro, "", e.title, when, e.location || "", party, "", f.button + ": " + SITE + "/api/news/" + e.slug + "/event.ics", "", f.change_note, "", "The event's page: " + page, ""];
   } else if (key === "donation_thanks") {
+    // The gift's details, from ActBlue's report. data.day is YYYY-MM-DD.
+    const rows = [["Amount", vars.amount]];
+    if (data.day) rows.push(["Date", new Date(data.day + "T12:00:00Z").toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" })]);
+    if (data.ref) rows.push(["ActBlue receipt number", data.ref]);
     body = `
       <h1 style="margin:0 0 14px;font-family:${F};font-size:32px;line-height:1.15;color:#12233F;">${esc(f.heading)}</h1>
-      ${para(f.intro, f.receipt_note ? "18px" : "24px")}
-      ${f.receipt_note ? `<p style="margin:0 0 26px;padding:14px 16px;background:#FBF8F1;border-left:4px solid #1F6FB2;font-size:15px;">${esc(f.receipt_note)}</p>` : ""}
+      ${para(f.intro, "18px")}
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 26px;"><tr><td style="background:#FBF8F1;border-left:6px solid #1F6FB2;padding:14px 20px;">
+        <table role="presentation" cellpadding="0" cellspacing="0" style="font-size:16px;line-height:1.5;">${rows.map(r => `<tr><td style="padding:2px 18px 2px 0;color:#4c5a72;vertical-align:top;">${esc(r[0])}</td><td style="padding:2px 0;font-weight:700;vertical-align:top;overflow-wrap:anywhere;">${esc(r[1])}</td></tr>`).join("")}</table>
+        ${f.receipt_note ? `<div style="font-size:15px;color:#4c5a72;margin-top:10px;">${esc(f.receipt_note)}</div>` : ""}
+      </td></tr></table>
       <h2 style="margin:0 0 8px;font-family:${F};font-size:22px;line-height:1.2;color:#12233F;">${esc(f.next_heading)}</h2>
       ${para(f.next_text, "18px")}
       ${button(SITE + "/pledge", f.button)}
       <p style="margin:18px 0 0;font-size:15px;color:#4c5a72;">Or read the agenda at <a href="${SITE}" style="color:#1F6FB2;">westside2027.com</a>.</p>`;
-    text = [f.heading, "", f.intro, "", ...(f.receipt_note ? [f.receipt_note, ""] : []), f.next_heading, "", f.next_text, "", f.button + ": " + SITE + "/pledge", ""];
+    text = [f.heading, "", f.intro, "", ...rows.map(r => r[0] + ": " + r[1]), "", ...(f.receipt_note ? [f.receipt_note, ""] : []), f.next_heading, "", f.next_text, "", f.button + ": " + SITE + "/pledge", ""];
   } else if (key === "team_invite") {
     body = `
       <h1 style="margin:0 0 14px;font-family:${F};font-size:32px;line-height:1.15;color:#12233F;">${esc(f.heading)}</h1>

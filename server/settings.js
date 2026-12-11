@@ -13,12 +13,23 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Connections the office can hold. env is the older server-file setting, used until a key is saved here.
 const CONNECTIONS = {
-  resend_api_key: { label: "Resend", what: "Sends the campaign's emails: invites, and thanks for pledging. Use a send-only key.", env: "RESEND_API_KEY", check: v => /^re_[A-Za-z0-9_]{10,}$/.test(v) ? "" : "A Resend key starts with re_." },
-  actblue_client_uuid: { label: "ActBlue: client UUID", what: "First half of the ActBlue credential (Admin → API Credentials in ActBlue). With the secret below, it brings gifts into the Donations tab. It can only read reports.", env: "ACTBLUE_CLIENT_UUID",
+  resend_api_key: { group: "email", label: "Resend key", what: "From resend.com. Use a send-only key.", env: "RESEND_API_KEY", check: v => /^re_[A-Za-z0-9_]{10,}$/.test(v) ? "" : "A Resend key starts with re_." },
+  actblue_client_uuid: { group: "actblue_report", label: "Client UUID", what: "First half of the credential, from Admin → API Credentials in ActBlue.", env: "ACTBLUE_CLIENT_UUID",
     check: v => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v) ? "" : "The client UUID looks like 928759de-17a4-11eb-adc1-0242ac120002. Paste the UUID here and the secret in the row below." },
-  actblue_client_secret: { label: "ActBlue: client secret", what: "Second half of the ActBlue credential. ActBlue shows it once, when the credential is made.", env: "ACTBLUE_CLIENT_SECRET",
+  actblue_client_secret: { group: "actblue_report", label: "Client secret", what: "Second half of the credential. ActBlue shows it once, when the credential is made.", env: "ACTBLUE_CLIENT_SECRET",
     check: v => v.length >= 12 && !/\s/.test(v) ? "" : "Paste the client secret ActBlue showed when the credential was made." },
+  actblue_webhook_user: { group: "actblue_notice", label: "Username", what: "A username you make up. Enter the same one in ActBlue when you create the webhook.", env: "ACTBLUE_WEBHOOK_USER", noun: "username",
+    check: v => /^[^\s:]{4,80}$/.test(v) ? "" : "Use 4 or more characters, with no spaces or colons." },
+  actblue_webhook_password: { group: "actblue_notice", label: "Password", what: "A long password you make up, used only for this. Enter the same one in ActBlue.", env: "ACTBLUE_WEBHOOK_PASSWORD", noun: "password",
+    check: v => v.length >= 16 && !/\s/.test(v) ? "" : "Use 16 or more characters, with no spaces." },
 };
+// How the Connections section groups them: one card per service, connected once every key in it is saved.
+const GROUPS = [
+  { key: "email", label: "Email", what: "Sends the campaign's emails through Resend: invites, and thanks for pledging, RSVPs and gifts." },
+  { key: "actblue_report", label: "ActBlue report", what: "Reads ActBlue's report every two hours and brings gifts, fees and refunds into the Donations tab. It can only read." },
+  { key: "actblue_notice", label: "ActBlue instant notices", what: "ActBlue tells the office the moment a gift is made, so it shows in Donations and the thank-you email goes out right away. In ActBlue, create a webhook of type \"ActBlue Default\" with the address below and this username and password.",
+    address: SITE + "/api/office/actblue/webhook" },
+];
 
 function cipherKey() {
   const hex = process.env.SETTINGS_SECRET || "";
@@ -127,7 +138,7 @@ module.exports = function settings({ pool, json, readBody, clean, auth, email, s
         from office_invites where accepted_at is null and revoked_at is null and created_at > now() - interval '30 days' order by created_at desc`)).rows;
       const saved = Object.fromEntries((await pool.query("select key, hint, updated_by, updated_at from app_settings where secret")).rows.map(r => [r.key, r]));
       const connections = Object.entries(CONNECTIONS).map(([key, c]) => ({
-        key, label: c.label, what: c.what,
+        key, group: c.group, noun: c.noun || "key", label: c.label, what: c.what,
         saved: !!saved[key], hint: saved[key] ? saved[key].hint : "", updated_by: saved[key] ? saved[key].updated_by : "", updated_at: saved[key] ? saved[key].updated_at : null,
         fromServerFile: !saved[key] && !!(c.env && process.env[c.env]),
       }));
@@ -138,7 +149,7 @@ module.exports = function settings({ pool, json, readBody, clean, auth, email, s
           subject: w.subject, fields: w.fields, defaults: { subject: T[key].subject, fields: Object.fromEntries(T[key].fields.map(f => [f.k, f.def])) },
           spec: T[key].fields.map(f => ({ k: f.k, label: f.label, long: !!f.long })), updated_by: t.updated_by || "", updated_at: t.updated_at || null });
       }
-      return json(res, 200, { me: who, users, invites, connections, emails, canSaveKeys: /^[0-9a-f]{64}$/i.test(process.env.SETTINGS_SECRET || "") });
+      return json(res, 200, { me: who, users, invites, connections, groups: GROUPS, emails, canSaveKeys: /^[0-9a-f]{64}$/i.test(process.env.SETTINGS_SECRET || "") });
     }
 
     // Team
@@ -214,7 +225,7 @@ module.exports = function settings({ pool, json, readBody, clean, auth, email, s
       const sample = key === "pledge_thanks" ? { name: (who.name || "Maria Lopez"), carry: true }
         : key === "rsvp_confirm" ? { name: (who.name || "Maria Lopez"), guests: 2, event: { slug: "example-event", title: "Coffee with Matthew on Grant Street",
             event_start: new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10) + "T15:00:00Z", event_end: new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10) + "T17:00:00Z", location: "220 Grant Street, Buffalo" } }
-        : key === "donation_thanks" ? { name: (who.name || "Maria Lopez"), amount: 25 }
+        : key === "donation_thanks" ? { name: (who.name || "Maria Lopez"), amount: 25, day: new Date().toISOString().slice(0, 10), ref: "AB123456789" }
         : { name: "Maria Lopez", inviter: who.name || who.email, link: SITE + "/office?invite=example" };
       if (req.method === "POST" && m[2] === "/preview") return json(res, 200, await email.build(key, sample, draft));
       if (req.method === "POST" && m[2] === "/test") {
