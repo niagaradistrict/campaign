@@ -2,11 +2,380 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex">
-<title>Zayas for Niagara</title>
-<!-- Donations are off until the committee's bank account is open. The real page is kept in site-off/donate.html. -->
-<meta http-equiv="refresh" content="0; url=/">
-<script>location.replace("/");</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Donate | Zayas for Niagara</title>
+<link rel="canonical" href="https://westside2027.com/donate">
+<meta name="description" content="Give to the campaign of Matthew Zayas for the Niagara District seat on the Buffalo Common Council. Payment is handled by ActBlue.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://westside2027.com/donate">
+<meta property="og:title" content="Give to West Side for Zayas">
+<meta property="og:description" content="Give to the campaign of Matthew Zayas for the Niagara District seat on the Buffalo Common Council. Payment is handled by ActBlue.">
+<meta property="og:image" content="https://westside2027.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="es" href="https://westside2027.com/es/donate">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-23.5 0 115 115'%3E%3Crect width='68' height='96' fill='%231F6FB2'/%3E%3Crect y='99' width='68' height='16' fill='%23C8102E'/%3E%3Cpolygon points='34,30 37.9,42.1 50.6,42.1 40.4,49.6 44.3,61.7 34,54.2 23.7,61.7 27.6,49.6 17.4,42.1 30.1,42.1' fill='%23FBF8F1'/%3E%3C/svg%3E">
+<style>
+:root {
+  --blue: #1F6FB2;
+  --blue-dark: #185a92;
+  --red: #C8102E;
+  --red-dark: #a50d26;
+  --cream: #FBF8F1;
+  --navy: #12233F;
+  --muted: #4c5a72;
+  --line: #e4ded0;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  --bar: 14px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #fff; color: var(--navy); font-family: var(--sans); font-size: 17px; line-height: 1.6; }
+h1, h2, h3 { font-family: var(--serif); line-height: 1.15; margin: 0; }
+em { font-style: italic; font-weight: 400; }
+a { color: var(--blue); }
+.wrap { max-width: 1060px; margin: 0 auto; padding: 72px 24px; }
+section[id] { scroll-margin-top: 72px; }
+
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 24px; background: #fff; border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-weight: 700; font-size: 21px; color: var(--navy); text-decoration: none; }
+.top nav { display: flex; align-items: center; gap: 22px; }
+.top nav a:not(.btn) { color: var(--navy); text-decoration: none; font-size: 15px; }
+.top nav a:not(.btn):hover { color: var(--blue); }
+.top nav a[aria-current="page"] { color: var(--blue); font-weight: 700; }
+
+.btn { display: inline-block; border: 0; border-radius: 6px; padding: 10px 18px; font: 600 15px var(--sans); text-decoration: none; cursor: pointer; }
+.btn-red { background: var(--red); color: #fff; }
+.btn-red:hover { background: var(--red-dark); }
+.btn-white { background: var(--cream); color: var(--red); }
+.btn-white:hover { background: #fff; }
+
+.hero { display: grid; grid-template-columns: minmax(90px, 24%) 1fr; gap: var(--bar); background: #fff; }
+.hero > div { color: var(--cream); }
+.h-star { background: var(--blue); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.h-star svg { width: min(70%, 200px); }
+.h-main { background: var(--blue); padding: clamp(40px, 8vw, 96px) clamp(24px, 5vw, 64px); }
+.h-main h1 { font-size: clamp(54px, 11vw, 136px); letter-spacing: -0.01em; }
+.h-main h1 em { display: block; font-size: 0.42em; margin-top: 0.12em; }
+.h-theme { font-family: var(--serif); font-size: clamp(19px, 2.4vw, 26px); line-height: 1.35; max-width: 22em; margin: 28px 0 0; }
+.h-red { background: var(--red); }
+.h-band { background: var(--red); padding: 22px clamp(24px, 5vw, 64px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+.h-band p { margin: 0; font-weight: 600; letter-spacing: 0.02em; }
+
+.eyebrow { display: none; margin: 0 0 8px; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); }
+h2 { font-size: clamp(30px, 4.4vw, 44px); max-width: 18em; }
+.lead { font-size: 19px; color: var(--muted); max-width: 40em; margin: 18px 0 0; }
+
+.planks { list-style: none; counter-reset: plank; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; }
+.planks li { counter-increment: plank; position: relative; padding: 26px 0 26px 56px; border-top: 2px solid var(--navy); }
+.planks li::before { content: counter(plank); position: absolute; left: 0; top: 22px; font: 700 30px var(--serif); color: var(--red); }
+.planks h3 { font-size: 23px; }
+.planks p { margin: 10px 0 0; color: var(--muted); }
+
+.band-cream { background: var(--cream); border-top: var(--bar) solid var(--blue); }
+.two { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 56px; align-items: start; }
+.two h2 { margin-bottom: 20px; }
+.bio p { margin: 0 0 14px; max-width: 34em; }
+
+.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 36px; }
+.way { border-top: 6px solid var(--blue); padding-top: 14px; }
+.way h3 { font-size: 21px; }
+.way p { margin: 8px 0 0; color: var(--muted); }
+
+.signup { margin-top: 44px; max-width: 560px; display: grid; gap: 16px; }
+.signup label { display: grid; gap: 6px; font-size: 15px; font-weight: 600; }
+.signup input[type=text], .signup input[type=email], .signup input[type=tel], .signup textarea { font: 17px var(--sans); padding: 11px 12px; border: 1px solid #b9c1cf; border-radius: 6px; color: var(--navy); }
+.signup input:focus-visible, .btn:focus-visible, a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.hp { position: absolute; left: -9999px; }
+.opt { font-weight: 400; color: var(--muted); font-size: 14px; }
+.signup textarea { resize: vertical; width: 100%; }
+.h-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.h-link { color: var(--cream); font-weight: 600; font-size: 15px; }
+.signup fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.signup legend { font-size: 15px; font-weight: 600; padding: 0; margin-bottom: 6px; }
+.signup .check { display: flex; justify-self: start; align-items: center; gap: 8px; font-weight: 400; font-size: 16px; }
+.signup .check input { width: 18px; height: 18px; accent-color: var(--blue); }
+.signup .btn { justify-self: start; padding: 12px 26px; font-size: 16px; }
+
+footer { background: var(--navy); color: var(--cream); border-top: var(--bar) solid var(--red); }
+.foot { padding-top: 40px; padding-bottom: 40px; display: grid; gap: 12px; }
+footer .brand { color: var(--cream); }
+footer a { color: var(--cream); }
+.contact { margin: 0; }
+.paid { font-size: 14px; }
+
+/* Draft markers: content still to be written. Remove before publishing. */
+.tbd { background: #fff3a6; color: #4a3d00; border: 1px dashed #b89b00; border-radius: 4px; padding: 8px 12px; font: 400 14px var(--sans); margin: 12px 0 0; justify-self: start; }
+
+@media (max-width: 760px) {
+  :root { --bar: 9px; }
+  .wrap { padding: 52px 20px; }
+  .top { padding: 8px 16px; }
+  .top nav a:not(.btn) { display: none; }
+  .top { flex-wrap: wrap; row-gap: 6px; }
+  .top nav { display: contents; }
+  .top nav .btn { order: 1; margin-left: auto; }
+  .top nav a.nav-key:not(.btn) { display: block; order: 2; flex: 1 1 40%; text-align: center; padding: 4px 0 2px; font-size: 14px; font-weight: 600; }
+  .brand { font-size: 16px; gap: 8px; white-space: nowrap; }
+  .brand svg { width: 17px; height: 28px; }
+  .top .btn { padding: 8px 11px; font-size: 13px; white-space: nowrap; }
+  .hero { grid-template-columns: 64px 1fr; }
+  .h-star { padding: 10px; align-items: flex-start; padding-top: 44px; }
+  .h-star svg { width: 100%; }
+  .planks, .two, .ways { grid-template-columns: minmax(0, 1fr); }
+  .two { gap: 36px; }
+  .ways { gap: 24px; }
+  .planks li { padding-left: 44px; }
+}
+
+/* Eight menu items: tighten the header between phone and wide desktop */
+@media (min-width: 761px) and (max-width: 1080px) { .top nav { gap: 14px; } .top nav a:not(.btn) { font-size: 14px; } .brand, .top .btn { white-space: nowrap; } }
+
+/* Get involved menu */
+.gi { position: relative; }
+.gi > summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.gi > summary::-webkit-details-marker { display: none; }
+.gi > summary svg { transition: transform .15s; }
+.gi[open] > summary svg { transform: rotate(180deg); }
+.gi-menu { position: absolute; right: 0; top: calc(100% + 8px); z-index: 10; width: 270px; display: grid; padding: 6px; background: #fff; border: 1px solid #e4ded0; border-top: 3px solid #C8102E; box-shadow: 0 10px 28px rgba(18,35,63,.18); }
+.top nav .gi-menu a:not(.btn) { display: block; padding: 10px 12px; border-radius: 4px; color: #12233F; font-size: 15px; font-weight: 700; line-height: 1.3; text-decoration: none; }
+.top nav .gi-menu a:not(.btn) span { display: block; margin-top: 2px; color: #4c5a72; font-size: 13px; font-weight: 400; }
+.top nav .gi-menu a:not(.btn):hover, .top nav .gi-menu a:not(.btn):focus-visible { background: #FBF8F1; color: #12233F; }
+.top nav .gi-menu a[aria-current="page"] { color: #1F6FB2; }
+/* Phone menu: the page links, which the header has no room to show in a row */
+.mn { display: none; }
+.mn > summary { list-style: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 38px; border: 1.5px solid #12233F; border-radius: 6px; background: #fff; color: #12233F; cursor: pointer; }
+.mn > summary::-webkit-details-marker { display: none; }
+.mn[open] > summary { background: #12233F; color: #fff; }
+.top nav .mn .gi-menu a:not(.btn) { padding: 12px 12px; font-size: 16px; }
+@media (max-width: 760px) {
+  .top nav .gi.mn { display: block; order: 2; margin-left: 0; position: static; }
+  .top { column-gap: 8px; }
+  .top { position: sticky; }
+  .top nav .mn .gi-menu { left: 12px; right: 12px; top: 100%; width: auto; }
+}
+@media (max-width: 359px) { .top { padding-left: 10px; padding-right: 10px; } .top nav .gi > summary.btn { padding-left: 10px; padding-right: 10px; font-size: 13px; gap: 5px; } .top nav .gi > summary.btn svg { display: none; } .brand { font-size: 14px; gap: 5px; } .mn > summary { width: 36px; } }
+@media (max-width: 760px) { .top nav .gi { order: 1; margin-left: auto; } .gi-menu { width: min(270px, calc(100vw - 32px)); } }
+
+/* Short pages: keep the footer at the bottom of the window */
+body { min-height: 100vh; display: flex; flex-direction: column; }
+body > main { flex: 1 0 auto; width: 100%; }
+
+/* Pledge pages */
+.pg-hero .h-main { padding: clamp(36px, 6vw, 72px) clamp(24px, 5vw, 64px); }
+.pg-hero .h-main h1 { font-size: clamp(44px, 7.5vw, 92px); }
+.pg-hero .h-star svg { width: min(60%, 150px); }
+.pl-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 64px; align-items: start; }
+.pl-grid h2 { font-size: clamp(28px, 3.4vw, 36px); }
+.steps { list-style: none; counter-reset: st; margin: 28px 0 0; padding: 0; display: grid; gap: 0; }
+.steps li { counter-increment: st; position: relative; padding: 20px 0 20px 52px; border-top: 2px solid var(--navy); }
+.steps li::before { content: counter(st); position: absolute; left: 0; top: 16px; font: 700 30px var(--serif); color: var(--red); }
+.steps h3 { font-size: 21px; }
+.steps p { margin: 6px 0 0; color: var(--muted); }
+.pl-card { background: #fff; border: 1px solid var(--line); border-top: 6px solid var(--red); padding: 28px 28px 30px; }
+.pl-card h2 { font-size: 26px; }
+.pl-card .signup { margin-top: 20px; max-width: none; }
+.signup .check { align-items: flex-start; }
+.signup .check input { flex: none; margin-top: 4px; }
+.share-band { background: var(--cream); color: var(--navy); }
+.share-band .wrap { padding-top: 52px; padding-bottom: 56px; }
+.share-band h2 { color: var(--navy); font-size: clamp(28px, 3.6vw, 38px); }
+.share-band .share-sub { margin: 10px 0 0; max-width: 36em; color: var(--muted); }
+.share-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.sh { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border: 1.5px solid var(--navy); border-radius: 6px; background: #fff; color: var(--navy); font: 600 15px var(--sans); text-decoration: none; cursor: pointer; }
+.sh svg { width: 18px; height: 18px; flex: none; }
+.sh:hover { background: var(--cream); border-color: var(--blue); }
+.sh:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.sh-main { background: var(--red); border-color: var(--red); color: #fff; }
+.sh-main:hover { background: var(--red-dark); border-color: var(--red-dark); color: #fff; }
+.share-ig { margin: 20px 0 0; font-size: 15px; color: var(--muted); max-width: 40em; }
+.share-ig a { color: var(--blue); font-weight: 600; }
+.back { margin: 0; padding: 28px 0 0; }
+@media (max-width: 760px) {
+  .pl-grid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .pl-card { padding: 22px 18px 24px; }
+  .share-row { display: grid; grid-template-columns: 1fr 1fr; }
+  .sh { justify-content: center; padding: 11px 10px; }
+  .sh-main { grid-column: 1 / -1; }
+}
+
+/* Language switch: the same page in Spanish */
+.top nav > a:not(.btn) { white-space: nowrap; }
+@media (min-width: 761px) and (max-width: 900px) { .top nav { gap: 9px; } .top nav a:not(.btn) { font-size: 13px; } .brand { font-size: 16px; } }
+.top nav a.nav-lang { border: 1.5px solid var(--navy); border-radius: 6px; padding: 5px 10px; font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.top nav a.nav-lang:hover { background: var(--navy); color: #fff; }
+@media (max-width: 760px) { .top nav a.nav-lang:not(.btn) { display: block; order: 1; margin-left: auto; padding: 0 8px; height: 38px; display: inline-flex; align-items: center; font-size: 13px; } .top nav a.nav-lang ~ .gi { margin-left: 0; } }
+@media (max-width: 1100px) { .top nav a.nav-lang .ln-long { display: none; } }
+@media (min-width: 1101px) { .top nav a.nav-lang .ln-short { display: none; } }
+@media (max-width: 430px) { .top { padding-left: 12px; padding-right: 12px; column-gap: 6px; } .brand { font-size: 15px; } .top nav .gi > summary.btn { padding-left: 11px; padding-right: 11px; } .top nav a.nav-lang:not(.btn) { padding: 0 7px; } }
+
+/* Donate page */
+.give .wrap { padding-bottom: 56px; }
+.give h1 { font-size: clamp(34px, 5vw, 52px); }
+.tiles { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; max-width: 860px; }
+.tile { display: block; height: 100%; padding: 18px 20px 20px; border: 2px solid var(--navy); border-top: 8px solid var(--red); background: #fff; color: var(--navy); text-decoration: none; }
+.tile b { display: block; font: 700 40px/1.1 var(--serif); }
+.tile span { display: block; margin-top: 6px; color: var(--muted); font-size: 16px; line-height: 1.35; }
+.tile:hover, .tile:focus-visible { background: var(--navy); color: var(--cream); }
+.tile:hover span, .tile:focus-visible span { color: var(--cream); }
+.tile-other { border-top-color: var(--blue); }
+.tile-note { margin: 16px 0 0; font-size: 14px; color: var(--muted); }
+.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.bio-why { font-family: var(--serif); font-size: 20px; line-height: 1.4; border-left: 4px solid var(--red); padding-left: 16px; }
+.ag { margin: 0; padding: 0; list-style: none; counter-reset: ag; }
+.ag li { counter-increment: ag; position: relative; padding: 14px 0 14px 40px; border-top: 2px solid var(--navy); }
+.ag li::before { content: counter(ag); position: absolute; left: 0; top: 10px; font: 700 26px var(--serif); color: var(--red); }
+.ag a { display: block; font: 700 19px/1.25 var(--serif); color: var(--navy); text-decoration: none; }
+.ag a:hover { color: var(--blue); }
+.ag span { display: block; margin-top: 4px; color: var(--muted); font-size: 15px; line-height: 1.45; }
+.ag-more { margin: 16px 0 0; font-weight: 600; }
+.pl-notes { max-width: 560px; border-top: 2px solid var(--navy); padding-top: 6px; }
+.pl-notes p { margin: 14px 0 0; font-size: 15px; color: var(--muted); }
+.pl-notes b { color: var(--navy); }
+@media (max-width: 760px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 26px; } .tile { padding: 14px 14px 16px; } .tile b { font-size: 32px; } .tile span { font-size: 14px; } .two { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<script defer src="/stats.js" data-website-id="578e0cf4-957c-458b-b1f6-d227dd0006be"></script>
 </head>
-<body><p><a href="/">Zayas for Niagara</a></p></body>
+<body>
+<header class="top">
+  <a class="brand" href="/" aria-label="Zayas for Niagara, home">
+    <svg viewBox="0 0 68 115" width="20" height="34" aria-hidden="true"><rect width="68" height="96" fill="#1F6FB2"/><rect y="99" width="68" height="16" fill="#C8102E"/><polygon points="34,30 37.9,42.1 50.6,42.1 40.4,49.6 44.3,61.7 34,54.2 23.7,61.7 27.6,49.6 17.4,42.1 30.1,42.1" fill="#FBF8F1"/></svg>
+    <span>Zayas <em>for Niagara</em></span>
+  </a>
+  <nav aria-label="Main">
+    <a href="/#district">District</a>
+    <a href="/#about">About</a>
+    <a href="/#platform">Agenda</a>
+    <a href="/#experience">Experience</a>
+    <a href="news.html">News</a>
+    <a href="endorsements.html">Endorsements</a>
+    <a class="nav-lang" href="/es/donate" lang="es" hreflang="es"><span class="ln-long">Español</span><span class="ln-short">ES</span></a>
+    <details class="gi">
+      <summary class="btn btn-red">Get involved <svg width="11" height="7" viewBox="0 0 11 7" aria-hidden="true"><path d="M1 1l4.5 4.5L10 1" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+      <div class="gi-menu">
+        <a href="/#join">Join the campaign<span>Get updates and volunteer</span></a>
+        <a href="pledge.html">Pledge to sign<span>Commit to signing the petition in 2027</span></a>
+        <a href="donate.html" aria-current="page">Donate<span>Give to West Side for Zayas</span></a>
+      </div>
+    </details>
+    <details class="gi mn">
+      <summary aria-label="Menu"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M0 1h18M0 7h18M0 13h18" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary>
+      <div class="gi-menu">
+        <a href="/#district">District</a>
+        <a href="/#about">About</a>
+        <a href="/#platform">Agenda</a>
+        <a href="/#experience">Experience</a>
+        <a href="news.html">News</a>
+        <a href="endorsements.html">Endorsements</a>
+      </div>
+    </details>
+  </nav>
+</header>
+<main>
+<section class="give">
+  <div class="wrap">
+    <h1>Give to West Side for Zayas</h1>
+    <p class="lead">This campaign is paid for by neighbors. Choose an amount below. You will finish on ActBlue, which takes the payment.</p>
+    <ul class="tiles" aria-label="Choose an amount"><li><a class="tile" href="https://secure.actblue.com/donate/matthew-zayas-1?amount=10"><b>$10</b><span>prints 28 palm cards</span></a></li><li><a class="tile" href="https://secure.actblue.com/donate/matthew-zayas-1?amount=25"><b>$25</b><span>buys 2 yard signs with stakes</span></a></li><li><a class="tile" href="https://secure.actblue.com/donate/matthew-zayas-1?amount=50"><b>$50</b><span>prints 115 door hangers</span></a></li><li><a class="tile" href="https://secure.actblue.com/donate/matthew-zayas-1?amount=100"><b>$100</b><span>buys 8 yard signs</span></a></li><li><a class="tile" href="https://secure.actblue.com/donate/matthew-zayas-1?amount=250"><b>$250</b><span>buys 20 yard signs</span></a></li><li><a class="tile tile-other" href="https://secure.actblue.com/donate/matthew-zayas-1"><b>Other</b><span>choose your own amount</span></a></li></ul>
+    <p class="tile-note">What each amount pays for is figured at our printer's prices.</p>
+  </div>
+</section>
+<section class="band-cream">
+  <div class="wrap two">
+    <div>
+      <h2>Matthew Zayas</h2>
+      <div class="bio">
+        <p>I am a long-time resident of the Grant-Ferry area of Buffalo's West Side. I wasn't born here, but I've spent half my life here. Buffalo has raised me.</p>
+        <p>I completed my undergraduate and graduate studies in Buffalo, purchased my first home on the West Side, started my business on Grant Street, and raised my daughter here. The West Side has provided me with community and opportunity.</p>
+        <p class="bio-why">I'm running to represent the Niagara District because I want everyone who calls the West Side home to find community and opportunity here too, no matter where they come from.</p>
+      </div>
+    </div>
+    <div>
+      <h2>Agenda</h2>
+      <ol class="ag">
+        <li><a href="good-cause.html">Pass good cause eviction.</a><span>Adopt the state law that protects renters from eviction without a reason.</span></li>
+        <li><a href="land-trust.html">Create a West Side community land trust.</a><span>Hold public land in trust so homes, rentals and storefronts stay within reach.</span></li>
+        <li><a href="behavioral-health.html">Expand the behavioral health team.</a><span>Longer hours, more staff and lasting funding for crisis response.</span></li>
+        <li><a href="corridors.html">Revitalize business corridors.</a><span>Get Grant Street's state money to its small businesses, and build on it to revitalize every corridor in the district.</span></li>
+        <li><a href="coalitions.html">Convene economic development coalitions.</a><span>One table for owners, neighbors, lenders and nonprofits, run from the council office.</span></li>
+      </ol>
+      <p class="ag-more"><a href="agenda.html">Read the full agenda</a></p>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <div class="pl-notes">
+      <p><b>Who can give.</b> Gifts must come from your own money and be made in your own name. People who are not U.S. citizens or lawful permanent residents cannot give.</p>
+      <p><b>Limits.</b> New York limits how much one person can give to a candidate.</p>
+      <p><b>Not tax deductible.</b> Gifts to a political campaign cannot be deducted on your taxes.</p>
+      <p><b>Public record.</b> The campaign reports gifts to the New York State Board of Elections, and those reports are public.</p>
+      <p><b>Payment.</b> ActBlue processes the payment and sends your receipt by email.</p>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+// A link such as donate.html?amount=25 goes straight to ActBlue with that amount chosen.
+(function () {
+  var a = new URLSearchParams(location.search).get('amount');
+  if (a && /^\d{1,4}$/.test(a)) location.replace('https://secure.actblue.com/donate/matthew-zayas-1?amount=' + a);
+})();
+</script>
+<footer>
+  <div class="wrap foot">
+    <div class="brand"><span>Zayas <em>for Niagara</em></span></div>
+    <p class="contact">Contact: <a href="mailto:niagaradistrict@westside2027.com">niagaradistrict@westside2027.com</a></p>
+    <p class="paid">Paid for by West Side for Zayas</p>
+  </div>
+</footer>
+<script>
+// Header menus: only one open at a time; a tap outside, a tap on a link, or Escape closes them.
+(function () {
+  var all = [].slice.call(document.querySelectorAll('details.gi')); if (!all.length) return;
+  all.forEach(function (d) { d.addEventListener('toggle', function () { if (d.open) all.forEach(function (o) { if (o !== d) o.open = false; }); }); });
+  document.addEventListener('click', function (e) { all.forEach(function (d) { if (d.open && (!d.contains(e.target) || e.target.closest('.gi-menu a'))) d.open = false; }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') all.forEach(function (d) { if (d.open) { d.open = false; d.querySelector('summary').focus(); } }); });
+})();
+</script>
+<script>
+(function () {
+  var box = document.querySelector('.share'); if (!box) return;
+  var url = box.getAttribute('data-url'), text = box.getAttribute('data-text'), e = encodeURIComponent;
+  var links = {
+    sms: 'sms:?&body=' + e(text + ' ' + url),
+    wa: 'https://wa.me/?text=' + e(text + ' ' + url),
+    fb: 'https://www.facebook.com/sharer/sharer.php?u=' + e(url),
+    x: 'https://twitter.com/intent/tweet?text=' + e(text) + '&url=' + e(url),
+    mail: 'mailto:?subject=' + e('Pledge to sign the petition for Zayas') + '&body=' + e(text + '\n\n' + url)
+  };
+  [].forEach.call(box.querySelectorAll('a[data-k]'), function (a) { var k = a.getAttribute('data-k'); if (links[k]) a.href = links[k]; });
+  var phone = window.matchMedia('(pointer: coarse)').matches;
+  if (phone) box.querySelector('[data-k="sms"]').hidden = false;
+  var nat = box.querySelector('[data-k="native"]');
+  if (navigator.share) {
+    nat.hidden = false;
+    nat.addEventListener('click', function () { navigator.share({ title: 'Pledge to sign for Zayas', text: text, url: url }).catch(function () {}); });
+  }
+  var copy = box.querySelector('[data-k="copy"]');
+  copy.addEventListener('click', function () {
+    var lab = copy.querySelector('span'); function done() { lab.textContent = 'Link copied'; setTimeout(function () { lab.textContent = 'Copy link'; }, 2500); }
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, function () { prompt('Copy this link', url); });
+    else prompt('Copy this link', url);
+  });
+  var ig = box.querySelector('[data-k="ig"]'), img = '/pledge-story.png?v=7', name = 'zayas-pledge-story.png';
+  function save() { var a = document.createElement('a'); a.href = img; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+  ig.addEventListener('click', function () {
+    if (!(phone && navigator.canShare && window.File)) return save();
+    fetch(img).then(function (r) { return r.blob(); }).then(function (b) {
+      var f = new File([b], name, { type: 'image/png' });
+      if (navigator.canShare({ files: [f] })) return navigator.share({ files: [f] }).catch(function () {});
+      save();
+    }).catch(save);
+  });
+})();
+</script>
+</body>
 </html>
