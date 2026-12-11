@@ -2,6 +2,10 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<script>
+// A link such as /donate?amount=25 goes straight to ActBlue, before the page is drawn.
+(function () { var a = new URLSearchParams(location.search).get('amount'); if (a && /^\d{1,4}$/.test(a)) location.replace('https://secure.actblue.com/donate/matthew-zayas-1?amount=' + a); })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Donar | Zayas por Niagara</title>
 <link rel="canonical" href="https://westside2027.com/es/donate">
@@ -289,7 +293,7 @@ body > main { flex: 1 0 auto; width: 100%; }
     <h1>Contribuya a West Side for Zayas</h1>
     <p class="lead">Esta campaña la pagan los vecinos. Escoja una cantidad. Terminará en ActBlue, que procesa el pago. El formulario de ActBlue está en inglés.</p>
     <ul class="tiles" aria-label="Escoja una cantidad"><li><a class="tile" href="https://secure.actblue.com/donate/matthew-zayas-1?amount=10"><b>$10</b><span>imprime 28 tarjetas de campaña</span></a></li><li><a class="tile" href="https://secure.actblue.com/donate/matthew-zayas-1?amount=25"><b>$25</b><span>compra 2 letreros para el patio con estacas</span></a></li><li><a class="tile" href="https://secure.actblue.com/donate/matthew-zayas-1?amount=50"><b>$50</b><span>imprime 115 colgantes para puertas</span></a></li><li><a class="tile" href="https://secure.actblue.com/donate/matthew-zayas-1?amount=100"><b>$100</b><span>compra 8 letreros para el patio</span></a></li><li><a class="tile" href="https://secure.actblue.com/donate/matthew-zayas-1?amount=250"><b>$250</b><span>compra 20 letreros para el patio</span></a></li><li><a class="tile tile-other" href="https://secure.actblue.com/donate/matthew-zayas-1"><b>Otra</b><span>escoja su propia cantidad</span></a></li></ul>
-    <p class="tile-note">Lo que paga cada cantidad se calcula con los precios de nuestra imprenta.</p>
+    <p class="tile-note">Lo que paga cada cantidad se calcula con los precios de nuestra imprenta sindicalizada.</p>
   </div>
 </section>
 <section class="band-cream">
@@ -327,13 +331,6 @@ body > main { flex: 1 0 auto; width: 100%; }
   </div>
 </section>
 </main>
-<script>
-// A link such as donate.html?amount=25 goes straight to ActBlue with that amount chosen.
-(function () {
-  var a = new URLSearchParams(location.search).get('amount');
-  if (a && /^\d{1,4}$/.test(a)) location.replace('https://secure.actblue.com/donate/matthew-zayas-1?amount=' + a);
-})();
-</script>
 <footer>
   <div class="wrap foot">
     <div class="brand"><span>Zayas <em>por Niagara</em></span></div>
