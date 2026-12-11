@@ -788,5 +788,47 @@ window.addEventListener('message', function (e) {
   if (document.fonts) document.fonts.ready.then(place);
 })();
 </script>
+<!-- Donate pop-up: shows once per visit, after 30 seconds of the page being open and visible AND half the page scrolled.
+     To change when it shows, edit SECONDS and SHARE below. To reword it, edit the text here. -->
+<style>
+.ask { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translate(-50%, 24px); width: min(460px, calc(100vw - 24px)); background: var(--navy); color: #fff;
+  border-top: 6px solid var(--red); border-radius: 8px; padding: 18px 20px 18px; box-shadow: 0 10px 34px rgba(18,35,63,.45); opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 60; }
+.ask.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.ask h2 { font: 700 21px/1.2 var(--serif); margin: 0 28px 0 0; color: #fff; }
+.ask p { margin: 6px 0 0; font-size: 15px; color: #dfe6f1; }
+.ask-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.ask .later { background: none; border: 0; color: #fff; text-decoration: underline; padding: 8px 4px; font: inherit; font-size: 15px; cursor: pointer; }
+.ask .x { position: absolute; right: 8px; top: 6px; width: 36px; height: 36px; background: none; border: 0; color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .ask { transition: none; } }
+</style>
+<div class="ask" id="ask" role="region" aria-label="De la campaña" aria-live="polite">
+  <button class="x" type="button" id="ask-x" aria-label="Cerrar">&times;</button>
+  <h2>Contribuya a West Side for Zayas</h2>
+  <p>Esta campaña la pagan los vecinos.</p>
+  <div class="ask-acts"><a class="btn btn-red" id="ask-b" href="donate.html" data-umami-event="donate-open" data-umami-event-from="home-popup">Donar</a><button class="later" type="button" id="ask-later">Seguir leyendo</button></div>
+</div>
+<script>
+(function () {
+  var SECONDS = 30, SHARE = 0.5, KEY = 'home-ask-donate';
+  try { if (sessionStorage.getItem(KEY)) return; } catch (e) {}
+  var box = document.getElementById('ask'), secs = 0, far = false, done = false;
+  var track = function (name, data, n) { try { if (window.umami) window.umami.track(name, data); else if ((n || 0) < 20) setTimeout(function () { track(name, data, (n || 0) + 1); }, 250); } catch (e) {} };
+  function depth() { var d = document.documentElement, room = d.scrollHeight - innerHeight; if (room <= 0 || scrollY / room >= SHARE) far = true; }
+  function busy() { var a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); }   // never over someone filling in the form
+  function hide() { box.classList.remove('on'); }
+  var timer = setInterval(function () {
+    if (done) return;
+    if (!document.hidden) secs++;
+    depth();
+    if (secs < SECONDS || !far || busy()) return;
+    done = true; clearInterval(timer);
+    try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+    box.classList.add('on'); track('home-popup', { ask: 'donate' });
+  }, 1000);
+  addEventListener('scroll', depth, { passive: true });
+  document.getElementById('ask-x').addEventListener('click', hide);
+  document.getElementById('ask-later').addEventListener('click', hide);
+})();
+</script>
 </body>
 </html>
