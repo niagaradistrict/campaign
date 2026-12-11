@@ -61,12 +61,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .end .paid { font-size: 13px; margin-top: 28px; }
 
 /* Bottom bar */
-.bar { flex: none; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
+.bar { flex: none; display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
 .nav { display: flex; align-items: center; gap: 4px; }
 .nav button { width: 40px; height: 40px; border: 1.5px solid var(--navy); border-radius: 6px; background: #fff; font-size: 20px; line-height: 1; }
 .nav button[disabled] { opacity: .3; cursor: default; }
 .count { min-width: 74px; text-align: center; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .ctx { min-width: 0; text-align: center; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-give { height: 40px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; justify-self: end; font-size: 15px; }
 .hint { font-size: 13px; color: var(--muted); white-space: nowrap; }
 .prog { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--red); width: 0; transition: width .2s; }
 .top { position: relative; }
@@ -118,6 +119,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     <button type="button" id="next" aria-label="Next page">&#8250;</button>
   </div>
   <a class="ctx" id="ctx" href="#" hidden></a>
+  <a class="btn btn-line bar-give" href="donate.html" data-ask="bar-donate" data-umami-event="donate-open" data-umami-event-from="agenda">Donate</a>
   <span class="hint" id="hint">Tap a page to zoom</span>
 </footer>
 
@@ -166,7 +168,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   }
   html += '<section class="s end" aria-label="What you can do"><div class="end-in"><h2>What you can do</h2>' +
     '<p>Enrolled Democrats in the Niagara District can pledge to sign the petition that puts Matthew on the June 2027 primary ballot. Anyone can join the campaign or pass the agenda on.</p>' +
-    '<div class="end-acts"><a class="btn btn-red" href="pledge.html" data-ask="end-pledge">Pledge to sign</a><a class="btn btn-line" href="/#join" data-ask="end-join">Join the campaign</a>' +
+    '<div class="end-acts"><a class="btn btn-red" href="pledge.html" data-ask="end-pledge">Pledge to sign</a><a class="btn btn-line" href="/#join" data-ask="end-join">Join the campaign</a><a class="btn btn-line" href="donate.html" data-ask="end-donate" data-umami-event="donate-open" data-umami-event-from="agenda">Donate</a>' +
     '<button class="btn btn-line" type="button" id="share2">Share the agenda</button></div>' +
     '<h3>How each part would work, in examples</h3><ul>' +
     info.sections.map(function (s) { return '<li><a href="' + s.href + '" data-ask="end-examples">' + s.name + '</a></li>'; }).join('') + '</ul>' +

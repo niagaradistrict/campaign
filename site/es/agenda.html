@@ -62,12 +62,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .end .paid { font-size: 13px; margin-top: 28px; }
 
 /* Bottom bar */
-.bar { flex: none; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
+.bar { flex: none; display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); }
 .nav { display: flex; align-items: center; gap: 4px; }
 .nav button { width: 40px; height: 40px; border: 1.5px solid var(--navy); border-radius: 6px; background: #fff; font-size: 20px; line-height: 1; }
 .nav button[disabled] { opacity: .3; cursor: default; }
 .count { min-width: 74px; text-align: center; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .ctx { min-width: 0; text-align: center; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-give { height: 40px; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; justify-self: end; font-size: 15px; }
 .hint { font-size: 13px; color: var(--muted); white-space: nowrap; }
 .prog { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--red); width: 0; transition: width .2s; }
 .top { position: relative; }
@@ -129,6 +130,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     <button type="button" id="next" aria-label="Página siguiente">&#8250;</button>
   </div>
   <a class="ctx" id="ctx" href="#" hidden></a>
+  <a class="btn btn-line bar-give" href="donate.html" data-ask="bar-donate" data-umami-event="donate-open" data-umami-event-from="agenda">Donar</a>
   <span class="hint" id="hint">Toque una página para ampliarla</span>
 </footer>
 
@@ -177,7 +179,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   }
   html += '<section class="s end" aria-label="Qué puede hacer"><div class="end-in"><h2>Qué puede hacer</h2>' +
     '<p>Los demócratas inscritos del distrito Niagara pueden comprometerse a firmar la petición que pone a Matthew en la boleta de las primarias de junio de 2027. Cualquier persona puede unirse a la campaña o compartir la agenda.</p>' +
-    '<div class="end-acts"><a class="btn btn-red" href="pledge.html" data-ask="end-pledge">Comprométase a firmar</a><a class="btn btn-line" href="index.html#join" data-ask="end-join">Únase a la campaña</a>' +
+    '<div class="end-acts"><a class="btn btn-red" href="pledge.html" data-ask="end-pledge">Comprométase a firmar</a><a class="btn btn-line" href="index.html#join" data-ask="end-join">Únase a la campaña</a><a class="btn btn-line" href="donate.html" data-ask="end-donate" data-umami-event="donate-open" data-umami-event-from="agenda">Donar</a>' +
     '<button class="btn btn-line" type="button" id="share2">Compartir la agenda</button></div>' +
     '<h3>Cómo funcionaría cada parte, con ejemplos</h3><ul>' +
     info.sections.map(function (s) { return '<li><a href="' + s.href + '" data-ask="end-examples">' + s.name + '</a></li>'; }).join('') + '</ul>' +
