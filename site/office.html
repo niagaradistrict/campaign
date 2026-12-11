@@ -320,6 +320,7 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
     <div><h1>Donations</h1><p>Every gift, with what a filing needs: date, amount, fee, who gave and their address, employer and occupation.</p></div>
     <div class="acts">
       <button class="btn red" type="button" id="dn-new">Record a gift</button>
+      <button class="btn" type="button" id="dn-sync" hidden>Sync from ActBlue</button>
       <button class="btn" type="button" id="dn-imp">Import a CSV</button>
       <button class="btn" type="button" id="dn-csv">Download for this period (CSV)</button>
     </div>
@@ -333,6 +334,7 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
     <input type="date" id="dn-from" aria-label="From"> <span class="count">to</span> <input type="date" id="dn-to" aria-label="To">
     <input type="search" id="dn-q" placeholder="Search donor, receipt, employer" aria-label="Search donations">
   </div>
+  <p class="note" id="dn-ab" hidden style="margin:0 0 12px"></p>
   <div class="sum" id="dn-sum"></div>
   <div class="panel">
     <div class="sub-tabs" role="tablist">
@@ -746,7 +748,26 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
   var GIFTS = [], dnSub = 'gifts';
   var METHOD = { actblue: 'ActBlue', check: 'Check', cash: 'Cash', card: 'Card', in_kind: 'In-kind', other: 'Other' };
   var CTYPE = { individual: 'Individual', organization: 'Organization', llc: 'LLC', pac: 'PAC or committee', union: 'Union', other: 'Other' };
-  async function donations() { GIFTS = (await api('/api/office/donations')).donations; dnShow(); }
+  async function donations() { GIFTS = (await api('/api/office/donations')).donations; dnShow(); actblue(); }
+  // ActBlue: gifts arrive on their own every two hours once an admin has saved the credential in Settings.
+  async function actblue(note) {
+    var a; try { a = await api('/api/office/actblue'); } catch (e) { return; }
+    $('dn-sync').hidden = !a.connected; $('dn-ab').hidden = false;
+    var l = a.last;
+    $('dn-ab').textContent = note || (!a.connected ? 'ActBlue is not connected. An admin can add the two ActBlue keys in Settings, and gifts will then arrive here on their own.'
+      : !l ? 'ActBlue is connected. Gifts arrive here on their own every two hours.'
+      : l.ok ? 'ActBlue: last checked ' + ago(l.at) + '. ' + l.added + ' new' + (l.refunded ? ', ' + l.refunded + ' refunded' : '') + '. Checked again every two hours.'
+      : 'ActBlue: the last check ' + ago(l.at) + ' did not work. ' + l.error);
+  }
+  $('dn-sync').addEventListener('click', async function () {
+    var b = this; b.disabled = true; $('dn-ab').hidden = false; $('dn-ab').textContent = 'Asking ActBlue for its report. This can take a few minutes…';
+    try {
+      var r = await api('/api/office/actblue/sync', 'POST', {});
+      GIFTS = (await api('/api/office/donations')).donations; dnShow();
+      actblue('ActBlue: checked just now. ' + r.added + ' new' + (r.refunded ? ', ' + r.refunded + ' refunded' : '') + '. ActBlue refreshes its report every two hours, so a gift made in the last two hours may not show yet.');
+    } catch (x) { if (x.message !== 'locked') $('dn-ab').textContent = 'ActBlue: ' + x.message; }
+    b.disabled = false;
+  });
   var who = function (d) { return d.contributor_type === 'individual' ? (d.first_name + ' ' + d.last_name).trim() : d.org_name; };
   var donorKey = function (d) { return (d.email || '').toLowerCase() || who(d).toLowerCase() + '|' + (d.zip || ''); };
   var addr = function (d) { return [d.address, d.city, [d.state, d.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '); };

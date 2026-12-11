@@ -14,6 +14,10 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Connections the office can hold. env is the older server-file setting, used until a key is saved here.
 const CONNECTIONS = {
   resend_api_key: { label: "Resend", what: "Sends the campaign's emails: invites, and thanks for pledging. Use a send-only key.", env: "RESEND_API_KEY", check: v => /^re_[A-Za-z0-9_]{10,}$/.test(v) ? "" : "A Resend key starts with re_." },
+  actblue_client_uuid: { label: "ActBlue: client UUID", what: "First half of the ActBlue credential (Admin → API Credentials in ActBlue). With the secret below, it brings gifts into the Donations tab. It can only read reports.", env: "ACTBLUE_CLIENT_UUID",
+    check: v => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v) ? "" : "The client UUID looks like 928759de-17a4-11eb-adc1-0242ac120002. Paste the UUID here and the secret in the row below." },
+  actblue_client_secret: { label: "ActBlue: client secret", what: "Second half of the ActBlue credential. ActBlue shows it once, when the credential is made.", env: "ACTBLUE_CLIENT_SECRET",
+    check: v => v.length >= 12 && !/\s/.test(v) ? "" : "Paste the client secret ActBlue showed when the credential was made." },
 };
 
 function cipherKey() {

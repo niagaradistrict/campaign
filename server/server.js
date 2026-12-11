@@ -16,6 +16,7 @@
 //      MEDIA_DIR (where news photos are saved; nginx serves it at /media/),
 //      ASSETS_DIR (the office's Assets files; private, never served by nginx; see assets.js),
 //      STATS_DATABASE_URL + STATS_WEBSITE_ID (optional: the campaign's own Umami database, read-only, for the Overview's Website panel; see stats.js),
+//      ACTBLUE_* are not needed here: the ActBlue credential is saved in the office (Settings → Connections); see actblue.js,
 //      STATIC_DIR (optional, local testing only: also serve the site's files from this folder).
 const http = require("http");
 const fs = require("fs");
@@ -208,6 +209,7 @@ const email = require("./email")({ store });
 const settings = settingsMod({ pool, json, readBody, clean, auth, email, store });
 const assetsRoute = require("./assets").routes({ pool, json, readBody, clean });
 const statsRoute = require("./stats")({ json });
+const actblueRoute = require("./actblue")({ pool, json, store, clean });
 
 // The office reviews map reports through here, so the map's own key stays on the server.
 function mapProxy(req, res, url) {
@@ -294,6 +296,7 @@ const server = http.createServer(async (req, res) => {
       if (url.pathname === "/api/office/site") return siteRoute(req, res, who);
       if (await assetsRoute(req, res, url, who) !== false) return;
       if (await statsRoute(req, res, url) !== false) return;
+      if (await actblueRoute(req, res, url, who) !== false) return;
       if (/^\/api\/office\/map(\/|$)/.test(url.pathname)) return mapProxy(req, res, url);
       return await officeRoute(req, res, url);
     }
