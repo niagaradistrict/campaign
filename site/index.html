@@ -64,6 +64,13 @@ section[id] { scroll-margin-top: 72px; }
 .h-red { background: var(--red); }
 .h-band { background: var(--red); padding: 22px clamp(24px, 5vw, 64px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
 .h-band p { margin: 0; font-weight: 600; letter-spacing: 0.02em; }
+/* Slim top band (replaces the tall blue section): name, office line and the two links. */
+.hero-slim { display: block; background: var(--blue); border-bottom: var(--bar) solid var(--red); }
+.hs { max-width: 1100px; margin: 0 auto; padding: 26px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 28px; }
+.hs h1 { margin: 0; font-size: clamp(34px, 4.6vw, 54px); line-height: 1.05; letter-spacing: -0.01em; color: var(--cream); }
+.hs h1 em { font-weight: 400; font-size: .7em; }
+.hs-office { margin: 8px 0 0; font-weight: 600; font-size: 15px; letter-spacing: 0.02em; }
+
 
 .eyebrow { display: none; margin: 0 0 8px; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); }
 h2 { font-size: clamp(30px, 4.4vw, 44px); max-width: 18em; }
@@ -328,6 +335,8 @@ footer a { color: var(--cream); }
 /* Phone: the red star of the watermark sits in the gap above "Join the campaign", clear of any text.
    The script at the end of the page sets --mark-top to where that gap is. */
 @media (max-width: 760px) { .cw-red .bf-mark { top: var(--mark-top, 50%); } }
+/* Desktop: same rule, so the red star sits in the gap above "Join the campaign" instead of on the Experience text. */
+@media (min-width: 761px) { .cw-red .bf-mark { top: var(--mark-top, 50%); } }
 
 /* Combined join and pledge form */
 .signup .check { align-items: flex-start; }
@@ -435,17 +444,12 @@ footer a { color: var(--cream); }
 
 <main id="top">
 
-<section class="hero" aria-label="Zayas for Niagara">
-  <div class="h-star" aria-hidden="true">
-    <svg viewBox="0 0 100 100"><polygon points="50,6 60.3,37.8 93.8,38.2 66.9,58.2 76.9,90.2 50,71 23.1,90.2 33.1,58.2 6.2,38.2 39.7,37.8" fill="#FBF8F1"/></svg>
-  </div>
-  <div class="h-main">
-    <h1>Zayas <em>for Niagara</em></h1>
-    <p class="h-theme">A New <em>Opportunity</em> for the West Side.</p>
-  </div>
-  <div class="h-red" aria-hidden="true"></div>
-  <div class="h-band">
-    <p>Buffalo Common Council · Niagara District · 2027 primary</p>
+<section class="hero hero-slim" aria-label="Zayas for Niagara">
+  <div class="hs">
+    <div>
+      <h1>Zayas <em>for Niagara</em></h1>
+      <p class="hs-office">Buffalo Common Council · Niagara District · 2027 primary</p>
+    </div>
     <span class="h-actions"><a class="btn btn-white" href="#join">Join the campaign</a> <a class="h-link" href="#platform">Read the agenda</a></span>
   </div>
 </section>
