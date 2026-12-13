@@ -251,6 +251,8 @@ body > main { flex: 1 0 auto; width: 100%; }
     <form class="signup" method="POST" action="/api/endorse" aria-label="Respalde la campaña">
       <input type="hidden" name="lang" value="es">
       <p class="hp" aria-hidden="true"><label>Deje esto en blanco <input name="website" tabindex="-1" autocomplete="off"></label></p>
+    <!-- Bots post the form within a second or two of loading the page and do not run scripts. This records how long the visitor took; the server drops posts without it or under 4 seconds. -->
+    <input type="hidden" name="took"><script>(function(){var f=document.currentScript.closest('form'),t=Date.now();f.addEventListener('submit',function(){f.took.value=Math.round((Date.now()-t)/1000);});})();</script>
       <fieldset class="en-kind"><legend>Respalda como</legend>
         <label><input type="radio" name="kind" value="organization" checked> Una organización</label>
         <label><input type="radio" name="kind" value="business"> Un negocio</label>

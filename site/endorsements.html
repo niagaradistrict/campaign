@@ -242,6 +242,8 @@ body > main { flex: 1 0 auto; width: 100%; }
     <p class="lead" style="margin-top:12px">If your organization, your business, or you yourself would like to endorse Matthew, tell us here. The campaign will confirm with you before anything is listed.</p>
     <form class="signup" method="POST" action="/api/endorse" aria-label="Endorse the campaign">
       <p class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
+    <!-- Bots post the form within a second or two of loading the page and do not run scripts. This records how long the visitor took; the server drops posts without it or under 4 seconds. -->
+    <input type="hidden" name="took"><script>(function(){var f=document.currentScript.closest('form'),t=Date.now();f.addEventListener('submit',function(){f.took.value=Math.round((Date.now()-t)/1000);});})();</script>
       <fieldset class="en-kind"><legend>Endorsing as</legend>
         <label><input type="radio" name="kind" value="organization" checked> An organization</label>
         <label><input type="radio" name="kind" value="business"> A business</label>

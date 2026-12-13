@@ -360,6 +360,23 @@ const server = http.createServer(async (req, res) => {
     // Hidden field real people never see. Bots fill it; pretend it worked.
     if (clean(b.website, 200)) { res.writeHead(303, { Location: L(isEndorse ? "/endorsed.html" : isPledge ? "/pledged.html" : "/thanks.html") }); return res.end(); }
 
+    // Second bot check (added 2026-12-13 after a run of fake sign-ups): the forms record how many seconds the visitor took.
+    // Bots post within a second or two and do not run the page's script. Too fast: pretend it worked, save nothing, send nothing.
+    // Missing (scripts off, or a post made straight to this address): say so plainly, in case it is a real person.
+    const took = String(b.took == null ? "" : b.took).trim();
+    {
+      const back = isEndorse ? "/endorsements.html#endorse" : isPledge ? "/pledge" : "/#join";
+      if (!/^\d{1,7}$/.test(took)) {
+        console.log("signup dropped: no timing field", url.pathname, ip);
+        return es ? page(res, 400, "No pudimos recibir el formulario", "Este formulario necesita JavaScript. Actívelo en su navegador, vuelva a cargar la página e inténtelo de nuevo.", "/es" + back, true)
+          : page(res, 400, "The form could not be received", "This form needs JavaScript. Turn it on in your browser, reload the page, and try again.", back);
+      }
+      if (+took < 4) {
+        console.log("signup dropped: sent in " + took + "s", url.pathname, ip);
+        res.writeHead(303, { Location: L(isEndorse ? "/endorsed.html" : isPledge ? "/pledged.html" : "/thanks.html") }); return res.end();
+      }
+    }
+
     // An endorsement from the /endorsements page. Nothing is listed until the campaign confirms it.
     if (isEndorse) {
       const yes = v => ["on", "true", "1", "yes"].includes(String(v).toLowerCase());

@@ -272,6 +272,8 @@ body > main { flex: 1 0 auto; width: 100%; }
       <h2>Your pledge</h2>
       <form class="signup" method="POST" action="/api/pledge" aria-label="Pledge to sign the petition">
         <p class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
+    <!-- Bots post the form within a second or two of loading the page and do not run scripts. This records how long the visitor took; the server drops posts without it or under 4 seconds. -->
+    <input type="hidden" name="took"><script>(function(){var f=document.currentScript.closest('form'),t=Date.now();f.addEventListener('submit',function(){f.took.value=Math.round((Date.now()-t)/1000);});})();</script>
         <label>Name <input type="text" name="name" autocomplete="name" required placeholder="First and last name"></label>
         <label>Email <input type="email" name="email" autocomplete="email" required placeholder="Email address"></label>
         <label><span>Mobile number <span class="opt">optional</span></span> <input type="tel" name="phone" autocomplete="tel" placeholder="Phone number"></label>

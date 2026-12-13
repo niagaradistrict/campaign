@@ -571,6 +571,8 @@ footer a { color: var(--cream); }
   <form class="signup" method="POST" action="/api/join" aria-label="Únase a la campaña">
     <input type="hidden" name="lang" value="es">
     <p class="hp" aria-hidden="true"><label>Deje esto en blanco <input name="website" tabindex="-1" autocomplete="off"></label></p>
+    <!-- Bots post the form within a second or two of loading the page and do not run scripts. This records how long the visitor took; the server drops posts without it or under 4 seconds. -->
+    <input type="hidden" name="took"><script>(function(){var f=document.currentScript.closest('form'),t=Date.now();f.addEventListener('submit',function(){f.took.value=Math.round((Date.now()-t)/1000);});})();</script>
     <label>Nombre <input type="text" name="name" autocomplete="name" required placeholder="Nombre y apellido"></label>
     <label>Correo electrónico <input type="email" name="email" autocomplete="email" required placeholder="Dirección de correo electrónico"></label>
     <label><span>Número de celular <span class="opt">opcional</span></span> <input type="tel" name="phone" autocomplete="tel" placeholder="Número de teléfono"></label>
