@@ -1135,28 +1135,32 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
     if (pinMark) { lmap.removeLayer(pinMark); pinMark = null; } cur = null; mpList(); mpPins();
     placing = true;
     var h = '<div style="display:flex;justify-content:space-between;gap:8px"><h3 style="font-size:20px">Add to the map</h3><button class="x" type="button" data-close aria-label="Close">×</button></div>' +
-      '<p class="fine">Type the address and pick it from the list, or click the map where it goes. It goes up right away, marked as added by the campaign.</p>' +
+      '<p class="fine">Type the address and the pin goes there, or click the map where it goes. It goes up right away, marked as added by the campaign.</p>' +
       '<form id="mf" class="form"><label>What is it <select name="kind"><option value="add">A business</option><option value="empty">An empty storefront</option><option value="note">A note about a spot</option></select></label>' +
       fields({ kind: 'add', name: '', cat: '', type_label: '', address: '', note: '' }) +
       '<div class="acts"><button class="btn red" type="submit">Put it on the map</button><span class="msg" id="mf-msg"></span></div></form>';
-    $('mp-card').innerHTML = h; $('mp-card').hidden = false; $('mp-hint').textContent = 'Click the map where it goes'; $('mp-hint').hidden = false;
+    $('mp-card').innerHTML = h; $('mp-card').hidden = false; $('mp-hint').textContent = 'Type the address, or click the map where it goes'; $('mp-hint').hidden = false;
     $('mp-card').querySelector('[data-close]').addEventListener('click', closeCard);
     var f = $('mf');
+    f.kind.parentNode.after(f.address.parentNode);   // the address comes right after the kind: it places the pin
     // The address field finds the spot (the same lookup the public map uses, from city parcel records).
-    var sg = document.createElement('div'), found = []; sg.className = 'mp-sug'; sg.hidden = true; f.address.parentNode.after(sg);
+    var sg = document.createElement('div'), found = [], autoT = null; sg.className = 'mp-sug'; sg.hidden = true; f.address.parentNode.after(sg);
     f.address.addEventListener('input', async function () {
-      var q = f.address.value; await wsbAddr.load('corridor-map/addresses.json'); if (q !== f.address.value) return;
+      clearTimeout(autoT); var q = f.address.value; await wsbAddr.load('corridor-map/addresses.json'); if (q !== f.address.value) return;
       found = wsbAddr.find(q) || [];
       sg.innerHTML = found.map(function (x, i) { return '<button type="button" data-i="' + i + '">' + x.n + ' ' + esc(x.street) + (x.exact ? '' : ' <small>closest address on record</small>') + '</button>'; }).join('');
-      sg.hidden = !found.length;
+      sg.hidden = !found.length || (found.length < 2 && found[0].exact);
+      if (found.length) autoT = setTimeout(function () { place(0, true); }, 600);   // the pin goes to the best match by itself
     });
-    sg.addEventListener('click', function (e) { var b = e.target.closest('button'), x = b && found[Number(b.dataset.i)]; if (!x) return; var ll = L.latLng(x.lat, x.lon); setPin(ll); pinMark.setIcon(icon(f.kind.value, true)); lmap.setView(ll, 18); sg.hidden = true; });
+    function place(i, auto) { var x = found[i]; if (!x || !f.isConnected) return; clearTimeout(autoT); var ll = L.latLng(x.lat, x.lon); setPin(ll); pinMark.setIcon(icon(f.kind.value, true)); lmap.setView(ll, 18); if (!auto) sg.hidden = true; $('mp-hint').textContent = 'Pin at ' + x.n + ' ' + x.street + (x.exact ? '' : ', the closest address on record') + '. Drag it to fine-tune it'; }
+    sg.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) place(Number(b.dataset.i)); });
     f.address.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !sg.hidden) { e.preventDefault(); sg.querySelector('button').click(); } });
     function shape() { var k = f.kind.value; f.querySelector('[data-nm]').hidden = k !== 'add'; f.querySelector('[data-cat]').hidden = k !== 'add'; if (pinMark) pinMark.setIcon(icon(k, true)); }
     f.kind.addEventListener('change', shape); shape();
     f.addEventListener('submit', async function (e) {
       e.preventDefault();
-      if (!pinMark) { $('mf-msg').textContent = 'Pick the address from the list or click the map to place the pin first.'; return; }
+      if (!pinMark && f.address.value.trim()) { await wsbAddr.load('corridor-map/addresses.json'); found = wsbAddr.find(f.address.value) || []; place(0, true); }
+      if (!pinMark) { $('mf-msg').textContent = 'Type the address or click the map to place the pin first.'; return; }
       var ll = pinMark.getLatLng(), k = f.kind.value;
       var b = { kind: k, lat: ll.lat, lon: ll.lng, address: f.address.value, note: f.note.value };
       if (k === 'add') { b.name = f.name.value; b.cat = f.cat.value; b.type_label = f.type_label.value; }

@@ -212,7 +212,7 @@ header.top nav a.nav-lang span.ln-short { display: inline; } header.top nav a.na
   </nav>
   <div class="mapbox">
     <div id="map" role="application" aria-label="Mapa de los corredores comerciales del West Side de Buffalo"></div>
-    <p class="hint" id="hint" hidden>Toque el lugar, o escriba la dirección</p>
+    <p class="hint" id="hint" hidden>Escriba la dirección, o toque el lugar</p>
     <p class="credit">Datos del mapa &copy; colaboradores de <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>. Aparecer en la lista no significa un respaldo.</p>
   </div>
 
@@ -232,7 +232,7 @@ header.top nav a.nav-lang span.ln-short { display: inline; } header.top nav a.na
         <p class="flt-n"><span id="cor-n"></span><button type="button" class="linkbtn" id="cor-reset" hidden>Mostrar todo</button></p>
       </div>
       <ol class="steps">
-        <li>Toque un punto, o toque <b>Añadir al mapa</b> y luego el lugar.</li>
+        <li>Toque un punto, o toque <b>Añadir al mapa</b> y escriba la dirección.</li>
         <li>Diga qué hay allí.</li>
         <li>Alguien lo revisa, y luego aparece en el mapa.</li>
       </ol>
@@ -290,7 +290,7 @@ header.top nav a.nav-lang span.ln-short { display: inline; } header.top nav a.na
         <div class="where" id="f-where">
           <label id="f-addr"><span>Dirección</span> <input type="text" name="address" maxlength="160" autocomplete="off" placeholder="220 Grant St"></label>
           <div class="sug" id="f-sug" hidden></div>
-          <p class="fine" id="f-where-msg" aria-live="polite">Escriba la dirección y escójala de la lista, o toque el lugar en el mapa.</p>
+          <p class="fine" id="f-where-msg" aria-live="polite">Escriba la dirección y el marcador se pone allí. También puede tocar el lugar en el mapa.</p>
         </div>
         <fieldset class="kinds" id="f-kinds">
           <legend>¿Qué hay en este lugar?</legend>
@@ -620,15 +620,15 @@ header.top nav a.nav-lang span.ln-short { display: inline; } header.top nav a.na
   });
 
   // ---- Reporting ----
-  var T = {"note_fix": "¿Qué está mal?", "note_closed": "¿Qué sabe usted? <span class=\"opt\">opcional</span>", "note_note": "¿Qué debe saber la gente sobre este lugar?", "note_empty": "¿Qué sabe usted del lugar? <span class=\"opt\">opcional</span>", "note_add": "Algo más <span class=\"opt\">opcional</span>", "note_photo": "¿Algo que decir sobre la foto? <span class=\"opt\">opcional</span>", "name_fix": null, "name_add": null, "t_closed": "Reportar un negocio cerrado", "t_fix": "Corregir un negocio de la lista", "t_photo": "Añadir una foto", "t_add": "Añadir al mapa", "where": "Escriba la dirección y escójala de la lista, o toque el lugar en el mapa.", "pinned": "El marcador está puesto. Arrástrelo o toque el mapa para moverlo.", "nomatch": "Esa dirección no está en los registros de la ciudad para esta zona. Toque el lugar en el mapa.", "closest": "la dirección más cercana en el registro", "e_where": "Escriba la dirección y escójala de la lista, o toque el lugar en el mapa.", "e_name": "Escriba el nombre del negocio.", "e_cat": "Escoja qué tipo de lugar es.", "e_note": "Escriba lo que la gente debe saber sobre este lugar.", "e_fix": "Cambie un dato, o escriba qué está mal.", "e_photo": "Escoja una foto.", "e_many": "Hasta 3 fotos.", "e_read": "No se pudo leer esa foto. Pruebe con otra.", "e_big": "Es demasiado para enviar de una vez. Quite una foto e inténtelo de nuevo.", "e_send": "No se pudo enviar. Inténtelo de nuevo.", "e_conn": "No se pudo enviar. Revise su conexión e inténtelo de nuevo.", "remove": "Quitar la foto", "photo_of": "Foto"};
+  var T = {"note_fix": "¿Qué está mal?", "note_closed": "¿Qué sabe usted? <span class=\"opt\">opcional</span>", "note_note": "¿Qué debe saber la gente sobre este lugar?", "note_empty": "¿Qué sabe usted del lugar? <span class=\"opt\">opcional</span>", "note_add": "Algo más <span class=\"opt\">opcional</span>", "note_photo": "¿Algo que decir sobre la foto? <span class=\"opt\">opcional</span>", "name_fix": null, "name_add": null, "t_closed": "Reportar un negocio cerrado", "t_fix": "Corregir un negocio de la lista", "t_photo": "Añadir una foto", "t_add": "Añadir al mapa", "where": "Escriba la dirección y el marcador se pone allí. También puede tocar el lugar en el mapa.", "pinned": "El marcador está puesto. Arrástrelo o toque el mapa para moverlo.", "nomatch": "Esa dirección no está en los registros de la ciudad para esta zona. Toque el lugar en el mapa.", "closest": "la dirección más cercana en el registro", "e_where": "Escriba la dirección, o toque el lugar en el mapa.", "e_name": "Escriba el nombre del negocio.", "e_cat": "Escoja qué tipo de lugar es.", "e_note": "Escriba lo que la gente debe saber sobre este lugar.", "e_fix": "Cambie un dato, o escriba qué está mal.", "e_photo": "Escoja una foto.", "e_many": "Hasta 3 fotos.", "e_read": "No se pudo leer esa foto. Pruebe con otra.", "e_big": "Es demasiado para enviar de una vez. Quite una foto e inténtelo de nuevo.", "e_send": "No se pudo enviar. Inténtelo de nuevo.", "e_conn": "No se pudo enviar. Revise su conexión e inténtelo de nuevo.", "remove": "Quitar la foto", "photo_of": "Foto", "pinned_at": "El marcador está en {a}. Arrástrelo o toque el mapa para moverlo.", "pinned_near": "El marcador está en {a}, la dirección más cercana en el registro. Arrástrelo o toque el mapa para moverlo."};
   var form = $('form'), pin = null, state = null;      // state: { kind, place } while the form is open
   function show(which) { ['p-home', 'p-form', 'p-done'].forEach(function (id) { $(id).hidden = id !== which; }); }
   function placing(on) { $('hint').hidden = !on; $('map').classList.toggle('placing', on); }
   function clearPin() { if (pin) { map.removeLayer(pin); pin = null; } }
-  function setPin(ll, zoom) {
+  function setPin(ll, zoom, keepList) {
     if (pin) pin.setLatLng(ll); else pin = L.marker(ll, { icon: icon('mk-pin', 28), draggable: true }).addTo(map);
     if (zoom || map.getZoom() < 17) map.setView(ll, Math.max(map.getZoom(), zoom || 17));
-    $('hint').hidden = true; $('f-sug').hidden = true; $('f-where-msg').textContent = T.pinned; $('f-err').hidden = true;
+    $('hint').hidden = true; if (!keepList) $('f-sug').hidden = true; $('f-where-msg').textContent = T.pinned; $('f-err').hidden = true;
   }
   function fields() {
     var kind = state.place ? state.kind : form.kind.value;
@@ -669,22 +669,27 @@ header.top nav a.nav-lang span.ln-short { display: inline; } header.top nav a.na
   // ---- Address to pin ----
   // The lookup is in addr.js (the office uses it too). Nothing typed here leaves the page until the report is sent.
   var loadAddr = function () { return wsbAddr.load('../../corridor-map/addresses.json'); }, findAddr = wsbAddr.find;
-  var sugs = [];
+  var sugs = [], autoT = null;   // the pin goes to the best match by itself after a short pause in typing
   async function suggest() {
     if (!state || state.place) return;
-    var q = form.address.value; await loadAddr();
+    clearTimeout(autoT); var q = form.address.value; await loadAddr();
     if (q !== form.address.value || !state) return;
     var r = findAddr(q);
     sugs = r || [];
     if (!r) { $('f-sug').hidden = true; if (!pin) $('f-where-msg').textContent = T.where; return; }
     if (!r.length) { $('f-sug').hidden = true; $('f-where-msg').textContent = T.nomatch; return; }
     $('f-sug').innerHTML = r.map(function (x, i) { return '<button type="button" data-i="' + i + '">' + x.n + ' ' + esc(x.street) + (x.exact ? '' : '<small>' + T.closest + '</small>') + '</button>'; }).join('');
-    $('f-sug').hidden = false; if (!pin) $('f-where-msg').textContent = T.where;
+    $('f-sug').hidden = r.length < 2 && r[0].exact; if (!pin) $('f-where-msg').textContent = T.where;
+    autoT = setTimeout(function () { pickSug(0, true); }, 600);
   }
-  function pickSug(i) { var x = sugs[i]; if (!x) return; setPin(L.latLng(x.lat, x.lon), 18); }
+  function pickSug(i, auto) {
+    var x = sugs[i]; if (!x || !state || state.place) return; clearTimeout(autoT);
+    setPin(L.latLng(x.lat, x.lon), 18, auto);
+    $('f-where-msg').textContent = (x.exact ? T.pinned_at : T.pinned_near).replace('{a}', x.n + ' ' + x.street);
+  }
   form.address.addEventListener('input', suggest);
   form.address.addEventListener('focus', loadAddr);
-  form.address.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (!$('f-sug').hidden) pickSug(0); } });
+  form.address.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); pickSug(0); } });
   $('f-sug').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) pickSug(Number(b.dataset.i)); });
 
   // ---- Photos ----
@@ -722,6 +727,9 @@ header.top nav a.nav-lang span.ln-short { display: inline; } header.top nav a.na
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
     var kind = state.place ? state.kind : form.kind.value, at = state.place ? { lat: state.place.lat, lng: state.place.lon } : pin ? pin.getLatLng() : null;
+    if (!at && form.address.value.trim()) {   // sent before the pause ran out: place the pin from the address now
+      await loadAddr(); sugs = findAddr(form.address.value) || []; pickSug(0, true); if (pin) at = pin.getLatLng();
+    }
     if (!at) { $('f-err').textContent = T.e_where; $('f-err').hidden = false; form.address.focus(); return; }
     var body = { kind: kind, lat: at.lat, lon: at.lng, place_id: state.place ? state.place.id : '', website: form.website.value,
       name: form.name.value, cat: form.cat.value, type_label: form.type_label.value, address: form.address.value, note: form.note.value,
