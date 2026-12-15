@@ -168,6 +168,7 @@ footer p { margin: 0; }
   .embed #map { height: 460px; }
   .intro { padding: 24px 16px 16px; } .intro p { font-size: 17px; }
   .work { grid-template-columns: minmax(0, 1fr); padding: 0 16px 40px; gap: 20px; }
+  .work.adding .panel { order: 1; } .work.adding .mapbox { order: 2; }
   #map { height: 62vh; min-height: 380px; }
 }
 
@@ -623,7 +624,9 @@ header.top nav a.nav-lang span.ln-short { display: inline; } header.top nav a.na
   var T = {"note_fix": "¿Qué está mal?", "note_closed": "¿Qué sabe usted? <span class=\"opt\">opcional</span>", "note_note": "¿Qué debe saber la gente sobre este lugar?", "note_empty": "¿Qué sabe usted del lugar? <span class=\"opt\">opcional</span>", "note_add": "Algo más <span class=\"opt\">opcional</span>", "note_photo": "¿Algo que decir sobre la foto? <span class=\"opt\">opcional</span>", "name_fix": null, "name_add": null, "t_closed": "Reportar un negocio cerrado", "t_fix": "Corregir un negocio de la lista", "t_photo": "Añadir una foto", "t_add": "Añadir al mapa", "where": "Escriba la dirección y el marcador se pone allí. También puede tocar el lugar en el mapa.", "pinned": "El marcador está puesto. Arrástrelo o toque el mapa para moverlo.", "nomatch": "Esa dirección no está en los registros de la ciudad para esta zona. Toque el lugar en el mapa.", "closest": "la dirección más cercana en el registro", "e_where": "Escriba la dirección, o toque el lugar en el mapa.", "e_name": "Escriba el nombre del negocio.", "e_cat": "Escoja qué tipo de lugar es.", "e_note": "Escriba lo que la gente debe saber sobre este lugar.", "e_fix": "Cambie un dato, o escriba qué está mal.", "e_photo": "Escoja una foto.", "e_many": "Hasta 3 fotos.", "e_read": "No se pudo leer esa foto. Pruebe con otra.", "e_big": "Es demasiado para enviar de una vez. Quite una foto e inténtelo de nuevo.", "e_send": "No se pudo enviar. Inténtelo de nuevo.", "e_conn": "No se pudo enviar. Revise su conexión e inténtelo de nuevo.", "remove": "Quitar la foto", "photo_of": "Foto", "pinned_at": "El marcador está en {a}. Arrástrelo o toque el mapa para moverlo.", "pinned_near": "El marcador está en {a}, la dirección más cercana en el registro. Arrástrelo o toque el mapa para moverlo."};
   var form = $('form'), pin = null, state = null;      // state: { kind, place } while the form is open
   function show(which) { ['p-home', 'p-form', 'p-done'].forEach(function (id) { $(id).hidden = id !== which; }); }
-  function placing(on) { $('hint').hidden = !on; $('map').classList.toggle('placing', on); }
+  // While something new is being added, the map takes taps as the spot, and on a phone the form sits above the map
+  // so the address field is the first thing under the button. (The old banner over the map asking for a tap is no longer shown.)
+  function placing(on) { $('map').classList.toggle('placing', on); document.querySelector('.work').classList.toggle('adding', on); }
   function clearPin() { if (pin) { map.removeLayer(pin); pin = null; } }
   function setPin(ll, zoom, keepList) {
     if (pin) pin.setLatLng(ll); else pin = L.marker(ll, { icon: icon('mk-pin', 28), draggable: true }).addTo(map);
@@ -647,7 +650,9 @@ header.top nav a.nav-lang span.ln-short { display: inline; } header.top nav a.na
     $('f-about').hidden = !place;
     if (place) { $('f-about').innerHTML = '<b>' + esc(place.name) + '</b>' + esc(place.type || ''); if (kind === 'fix') { form.name.value = place.name; form.cat.value = place.cat; form.type_label.value = place.type || ''; } }
     fields(); show('p-form');
-    $('p-form').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    document.querySelector('.work').classList.toggle('adding', !place);
+    $('p-form').scrollIntoView({ block: place ? 'nearest' : 'start', behavior: 'smooth' });
+    if (!place && matchMedia('(min-width: 901px)').matches) form.address.focus({ preventScroll: true });
   }
   form.addEventListener('change', function (e) { if (e.target.name === 'kind') fields(); });
 
@@ -752,7 +757,7 @@ header.top nav a.nav-lang span.ln-short { display: inline; } header.top nav a.na
       $('f-send').disabled = false;
     }
     if (err) { $('f-err').textContent = err; $('f-err').hidden = false; return; }
-    clearPin(); placing(false); state = null; show('p-done');
+    clearPin(); placing(false); state = null; show('p-done'); $('p-done').scrollIntoView({ block: 'nearest' });
   });
 
   // Inside another page: tell it how tall this page is, so it can size the frame.
