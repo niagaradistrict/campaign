@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <script>
 // A link such as /donate?amount=25 goes straight to ActBlue, before the page is drawn.
-(function () { var a = new URLSearchParams(location.search).get('amount'); if (a && /^\d{1,4}$/.test(a)) location.replace('https://secure.actblue.com/donate/westsideforzayas?amount=' + a + '&refcode=website_es'); })();
+// A link such as /donate?from=portrait says which post or flyer sent the person. That word travels to ActBlue
+// as the gift's reference code, and the office shows it on the gift ("Came through the link tagged: portrait").
+var GIFT_FROM = (function () { var f = (new URLSearchParams(location.search).get('from') || '').toLowerCase(); return /^[a-z0-9_-]{1,30}$/.test(f) ? f : 'website_es'; })();
+(function () { var a = new URLSearchParams(location.search).get('amount'); if (a && /^\d{1,4}$/.test(a)) location.replace('https://secure.actblue.com/donate/westsideforzayas?amount=' + a + '&refcode=' + GIFT_FROM); })();
+document.addEventListener('DOMContentLoaded', function () { if (GIFT_FROM === 'website_es') return; [].forEach.call(document.querySelectorAll('a[href*="secure.actblue.com/donate/"]'), function (l) { l.href = l.href.replace(/refcode=[^&#]*/, 'refcode=' + GIFT_FROM); }); });
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Donar | Zayas por Niagara</title>
