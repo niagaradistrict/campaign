@@ -23,3 +23,18 @@ create table if not exists reports (
   user_agent   text not null default ''
 );
 create index if not exists reports_status on reports (status, created_at desc);
+
+-- A sixth kind: a photo of a place that is already on the map.
+alter table reports drop constraint if exists reports_kind_check;
+alter table reports add constraint reports_kind_check check (kind in ('add', 'fix', 'closed', 'empty', 'note', 'photo'));
+
+-- Photos sent with a report (up to 3, JPEG, made smaller in the browser). Kept in the database so the
+-- map's data stays in one place. A photo is public only while its report is approved.
+create table if not exists report_photos (
+  id         bigserial primary key,
+  report_id  bigint not null references reports(id) on delete cascade,
+  name       text not null unique,          -- random; the photo's address is /api/reports/photo/<name>.jpg
+  bytes      bytea not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists report_photos_report on report_photos (report_id);

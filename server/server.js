@@ -217,7 +217,9 @@ function mapProxy(req, res, url) {
   if (!key) return json(res, 503, { error: "The map's review key isn't set on the server (MAP_REVIEW_KEY)." });
   const target = base + url.pathname.replace(/^\/api\/office\/map/, "/api/review") + url.search;
   const up = http.request(target, { method: req.method, headers: { "content-type": "application/json", "x-review-key": key } }, r => {
-    res.writeHead(r.statusCode === 401 ? 503 : r.statusCode, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+    // A photo sent with a report comes back as the picture itself; everything else is JSON.
+    const photo = r.statusCode === 200 && /^image\/jpeg/.test(r.headers["content-type"] || "");
+    res.writeHead(r.statusCode === 401 ? 503 : r.statusCode, { "Content-Type": photo ? "image/jpeg" : "application/json; charset=utf-8", "Cache-Control": photo ? "private, no-store" : "no-store", "X-Content-Type-Options": "nosniff" });
     if (r.statusCode === 401) { r.resume(); return res.end(JSON.stringify({ error: "The map service refused the review key set on the server." })); }
     r.pipe(res);
   });

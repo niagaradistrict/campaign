@@ -228,6 +228,14 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
 .mp-list { max-height: calc(100vh - 220px); overflow: auto; }
 .mp-item { border-top: 1px solid var(--line); padding: 12px 14px; display: grid; gap: 6px; cursor: pointer; }
 .mp-item:first-child { border-top: 0; }
+.mp-ph { display: flex; flex-wrap: wrap; gap: 10px; }
+.mp-ph label { display: grid; gap: 4px; font-weight: 400; font-size: 13px; }
+.mp-ph img { display: block; width: 120px; height: 120px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
+.mp-ph span { display: flex; gap: 5px; align-items: center; }
+.mp-sug { display: grid; gap: 6px; }
+.mp-sug[hidden] { display: none; }
+.mp-sug button { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 8px 10px; font: inherit; font-weight: 600; cursor: pointer; }
+.mp-sug button small { font-weight: 400; color: var(--muted); }
 .mp-item[aria-current="true"] { background: var(--cream); box-shadow: inset 4px 0 0 var(--red); }
 .mp-item b { font-size: 15.5px; }
 .mp-item p { margin: 0; font-size: 14px; }
@@ -485,6 +493,7 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
 <div class="as-drop" id="as-drop" hidden>Drop files to add them</div>
 
 <script src="corridor-map/vendor/leaflet.js"></script>
+<script src="corridor-map/addr.js"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -1017,9 +1026,9 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
   // ── Map ────────────────────────────────────────────────────────────────────
   // Reports live in the map's own service (/api/review), which has its own key.
   var REPORTS = [], mpSt = 'pending', cur = null, lmap = null, layer = null, pinMark = null, placing = false, DATA = null;
-  var MKIND = { add: 'New business', fix: 'Correction', closed: 'Closed', empty: 'Empty storefront', note: 'Note' };
+  var MKIND = { add: 'New business', fix: 'Correction', closed: 'Closed', empty: 'Empty storefront', note: 'Note', photo: 'Photo' };
   var CATS = { food: 'Food and drink', shop: 'Shop', service: 'Service', community: 'Community' };
-  var COLOR = { add: '#1F6FB2', fix: '#7a5a00', closed: '#555', empty: '#C8102E', note: '#12233F' };
+  var COLOR = { add: '#1F6FB2', fix: '#7a5a00', closed: '#555', empty: '#C8102E', note: '#12233F', photo: '#0F8B8D' };
   // Through the campaign server, which holds the map service's key.
   function mapi(path, body) { return api(path.replace(/^\/api\/review/, '/api/office/map'), body ? 'POST' : 'GET', body); }
   var mapErr = '';
@@ -1061,7 +1070,7 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
       return '<div class="mp-item" tabindex="0" data-id="' + r.id + '" aria-current="' + (!!cur && String(cur.id) === String(r.id)) + '"><div><span class="tag" style="background:' + COLOR[r.kind] + ';color:#fff">' + MKIND[r.kind] + '</span>' +
         (r.review_note === 'Added by the campaign' ? '<span class="tag">Added by you</span>' : '') + '</div><b>' + esc(title(r)) + '</b>' +
         (r.note ? '<p>' + esc(r.note.length > 160 ? r.note.slice(0, 160) + '…' : r.note) + '</p>' : '') +
-        '<span class="meta">' + esc(ago(r.created_at)) + (r.contact_name || r.contact ? ' · from ' + esc(r.contact_name || r.contact) : '') + '</span></div>';
+        '<span class="meta">' + esc(ago(r.created_at)) + (r.contact_name || r.contact ? ' · from ' + esc(r.contact_name || r.contact) : '') + (r.photos && r.photos.length ? ' · ' + r.photos.length + (r.photos.length === 1 ? ' photo' : ' photos') : '') + '</span></div>';
     }).join('') || '<p class="empty">' + { pending: 'Nothing waiting. New reports from the map land here.', approved: 'Nothing approved yet.', rejected: 'Nothing turned down.' }[mpSt] + '</p>';
   }
   function icon(kind, big) { var s = big ? 24 : 16; return L.divIcon({ className: '', html: '<div class="pin" style="width:' + s + 'px;height:' + s + 'px;background:' + COLOR[kind] + '"></div>', iconSize: [s, s], iconAnchor: [s / 2, s / 2] }); }
@@ -1082,7 +1091,7 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
     $('mp-hint').textContent = 'Drag the pin to fine-tune it';
   }
   function fields(r) {
-    var isFix = r.kind === 'fix' || r.kind === 'closed';
+    var isFix = r.kind === 'fix' || r.kind === 'closed' || r.kind === 'photo';
     return (r.kind === 'add' || r.kind === 'fix' || !r.id ? '<label data-nm>Business name <input type="text" name="name" value="' + esc(r.name) + '"></label>' : '') +
       (r.kind === 'add' || r.kind === 'fix' || !r.id ? '<div class="row" data-cat><label>Kind <select name="cat"><option value="">—</option>' + Object.keys(CATS).map(function (k) { return '<option value="' + k + '"' + (k === r.cat ? ' selected' : '') + '>' + CATS[k] + '</option>'; }).join('') + '</select></label>' +
         '<label>Type <input type="text" name="type_label" value="' + esc(r.type_label) + '" placeholder="Bakery, barber"></label></div>' : '') +
@@ -1098,6 +1107,7 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
       (r.place_id ? '<p class="fine">About the listing: <b>' + esc(placeName(r.place_id)) + '</b></p>' : '') +
       (r.contact_name || r.contact ? '<p class="fine">Sent by ' + esc([r.contact_name, r.contact].filter(Boolean).join(', ')) + ' · never shown on the map</p>' : '<p class="fine">Sent ' + esc(ago(r.created_at)) + ', no contact left</p>') +
       '<form id="rf" class="form">' + fields(r) +
+      (r.photos && r.photos.length ? '<div class="mp-ph">' + r.photos.map(function (n) { var u = '/api/office/map/photo/' + n + '.jpg'; return '<label><a href="' + u + '" target="_blank" rel="noopener"><img src="' + u + '" alt="Photo sent with this report"></a><span><input type="checkbox" name="drop" value="' + n + '"> Delete this photo</span></label>'; }).join('') + '</div><p class="fine">Photos show on the map once the report is approved. A deleted photo is gone for good.</p>' : '') +
       '<label>Review note <span class="opt">for the campaign only</span><input type="text" name="review_note" value="' + esc(r.review_note) + '"></label>' +
       '<p class="fine" id="rf-moved"></p>' +
       '<div class="acts">' + (r.status !== 'approved' ? '<button class="btn red" type="submit" data-st="approved">Approve</button>' : '<button class="btn red" type="submit" data-st="approved">Save</button>') +
@@ -1116,6 +1126,7 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
       e.preventDefault(); var f = this, b = { status: which, review_note: f.review_note.value, address: f.address.value, note: f.note.value };
       if (f.name) b.name = f.name.value; if (f.cat) { b.cat = f.cat.value; b.type_label = f.type_label.value; }
       if (pinMark) { var ll = pinMark.getLatLng(); b.lat = ll.lat; b.lon = ll.lng; }
+      b.drop_photos = [].map.call(f.querySelectorAll('input[name=drop]:checked'), function (x) { return x.value; });
       try { await mapi('/api/review/' + r.id, b); closeCard(); await mpLoad(); } catch (x) { if (x.message !== 'locked') $('rf-msg').textContent = x.message; }
     });
   }
@@ -1124,18 +1135,28 @@ progress { width: 100%; height: 8px; accent-color: var(--red); }
     if (pinMark) { lmap.removeLayer(pinMark); pinMark = null; } cur = null; mpList(); mpPins();
     placing = true;
     var h = '<div style="display:flex;justify-content:space-between;gap:8px"><h3 style="font-size:20px">Add to the map</h3><button class="x" type="button" data-close aria-label="Close">×</button></div>' +
-      '<p class="fine">Click the map where it goes. It goes up right away, marked as added by the campaign.</p>' +
+      '<p class="fine">Type the address and pick it from the list, or click the map where it goes. It goes up right away, marked as added by the campaign.</p>' +
       '<form id="mf" class="form"><label>What is it <select name="kind"><option value="add">A business</option><option value="empty">An empty storefront</option><option value="note">A note about a spot</option></select></label>' +
       fields({ kind: 'add', name: '', cat: '', type_label: '', address: '', note: '' }) +
       '<div class="acts"><button class="btn red" type="submit">Put it on the map</button><span class="msg" id="mf-msg"></span></div></form>';
     $('mp-card').innerHTML = h; $('mp-card').hidden = false; $('mp-hint').textContent = 'Click the map where it goes'; $('mp-hint').hidden = false;
     $('mp-card').querySelector('[data-close]').addEventListener('click', closeCard);
     var f = $('mf');
+    // The address field finds the spot (the same lookup the public map uses, from city parcel records).
+    var sg = document.createElement('div'), found = []; sg.className = 'mp-sug'; sg.hidden = true; f.address.parentNode.after(sg);
+    f.address.addEventListener('input', async function () {
+      var q = f.address.value; await wsbAddr.load('corridor-map/addresses.json'); if (q !== f.address.value) return;
+      found = wsbAddr.find(q) || [];
+      sg.innerHTML = found.map(function (x, i) { return '<button type="button" data-i="' + i + '">' + x.n + ' ' + esc(x.street) + (x.exact ? '' : ' <small>closest address on record</small>') + '</button>'; }).join('');
+      sg.hidden = !found.length;
+    });
+    sg.addEventListener('click', function (e) { var b = e.target.closest('button'), x = b && found[Number(b.dataset.i)]; if (!x) return; var ll = L.latLng(x.lat, x.lon); setPin(ll); pinMark.setIcon(icon(f.kind.value, true)); lmap.setView(ll, 18); sg.hidden = true; });
+    f.address.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !sg.hidden) { e.preventDefault(); sg.querySelector('button').click(); } });
     function shape() { var k = f.kind.value; f.querySelector('[data-nm]').hidden = k !== 'add'; f.querySelector('[data-cat]').hidden = k !== 'add'; if (pinMark) pinMark.setIcon(icon(k, true)); }
     f.kind.addEventListener('change', shape); shape();
     f.addEventListener('submit', async function (e) {
       e.preventDefault();
-      if (!pinMark) { $('mf-msg').textContent = 'Click the map to place the pin first.'; return; }
+      if (!pinMark) { $('mf-msg').textContent = 'Pick the address from the list or click the map to place the pin first.'; return; }
       var ll = pinMark.getLatLng(), k = f.kind.value;
       var b = { kind: k, lat: ll.lat, lon: ll.lng, address: f.address.value, note: f.note.value };
       if (k === 'add') { b.name = f.name.value; b.cat = f.cat.value; b.type_label = f.type_label.value; }

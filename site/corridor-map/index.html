@@ -119,6 +119,23 @@ input[type=text]:focus-visible, input[type=email]:focus-visible, select:focus-vi
 .fine { font-size: 13px; color: var(--muted); margin: 0; }
 .err { color: var(--red); font-weight: 600; font-size: 14px; margin: 0; }
 .hp { position: absolute; left: -9999px; }
+/* Address pick list, photos on the form, photos in a pop-up */
+.where { display: grid; gap: 8px; }
+.sug { display: grid; gap: 6px; }
+.sug[hidden] { display: none; }
+.sug button { text-align: left; border: 1px solid #b9c1cf; background: #fff; border-radius: 6px; padding: 9px 11px; font: 600 15px var(--sans); color: var(--navy); cursor: pointer; }
+.sug button:hover, .sug button:focus-visible { border-color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); outline: none; }
+.sug button small { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+.ph { display: grid; gap: 8px; }
+.ph input[type=file] { font: 15px var(--sans); max-width: 100%; }
+.ph-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.ph-list:empty { display: none; }
+.ph-list span { position: relative; display: block; }
+.ph-list img { display: block; width: 84px; height: 84px; object-fit: cover; border-radius: 6px; border: 1px solid #b9c1cf; }
+.ph-list button { position: absolute; top: -7px; right: -7px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; background: var(--navy); color: #fff; font: 700 15px/1 var(--sans); cursor: pointer; padding: 0; }
+.pop-ph { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pop-ph img { display: block; width: 76px; height: 76px; object-fit: cover; border-radius: 4px; }
+
 .done { background: var(--cream); border-left: 4px solid var(--red); padding: 14px 16px; margin-top: 16px; }
 .done h3 { font-size: 20px; }
 [hidden] { display: none !important; }
@@ -188,7 +205,7 @@ header.top nav a.nav-lang span.ln-short { display: inline; } header.top nav a.na
   </nav>
   <div class="mapbox">
     <div id="map" role="application" aria-label="Map of business corridors on Buffalo's West Side"></div>
-    <p class="hint" id="hint" hidden>Tap the spot on the map</p>
+    <p class="hint" id="hint" hidden>Tap the spot, or type the address</p>
     <p class="credit">Map data &copy; <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors. Being listed is not an endorsement.</p>
   </div>
 
@@ -263,6 +280,11 @@ header.top nav a.nav-lang span.ln-short { display: inline; } header.top nav a.na
       <p class="about" id="f-about" hidden></p>
       <form id="form" novalidate>
         <p class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></p>
+        <div class="where" id="f-where">
+          <label id="f-addr"><span>Address</span> <input type="text" name="address" maxlength="160" autocomplete="off" placeholder="220 Grant St"></label>
+          <div class="sug" id="f-sug" hidden></div>
+          <p class="fine" id="f-where-msg" aria-live="polite">Type the address and pick it from the list, or tap the spot on the map.</p>
+        </div>
         <fieldset class="kinds" id="f-kinds">
           <legend>What is at this spot?</legend>
           <label><input type="radio" name="kind" value="add" checked><span><b>A business or place that is missing</b><small>It is open and not on the map.</small></span></label>
@@ -273,11 +295,11 @@ header.top nav a.nav-lang span.ln-short { display: inline; } header.top nav a.na
         <label id="f-cat">What kind of place is it?
           <select name="cat"><option value="">Choose one</option><option value="food">Food and drink</option><option value="shop">Shop</option><option value="service">Service</option><option value="community">Community or nonprofit</option></select></label>
         <label id="f-type"><span>In a word or two <span class="opt">optional</span></span> <input type="text" name="type_label" maxlength="60" placeholder="Bakery, barber, church"></label>
-        <label id="f-addr"><span>Address or cross streets <span class="opt">optional</span></span> <input type="text" name="address" maxlength="160" autocomplete="off"></label>
         <label id="f-note"><span id="f-note-l">Anything else</span> <textarea name="note" rows="3" maxlength="1000"></textarea></label>
+        <div class="ph" id="f-ph"><label><span>Photos <span class="opt">optional, up to 3</span></span> <input type="file" id="f-photos" accept="image/*" multiple></label><div class="ph-list" id="f-ph-list"></div></div>
         <label><span>Your name <span class="opt">optional</span></span> <input type="text" name="contact_name" maxlength="120" autocomplete="name"></label>
         <label><span>Email or phone <span class="opt">optional</span></span> <input type="text" name="contact" maxlength="200" autocomplete="email"></label>
-        <p class="fine">Your name and contact are never shown on the map. They are used only if someone needs to ask you about this report. Reports are held by the campaign and read by the people who review them. Once approved, what you wrote about the spot is public.</p>
+        <p class="fine">Your name and contact are never shown on the map. They are used only if someone needs to ask you about this report. Reports are held by the campaign and read by the people who review them. Once approved, what you wrote about the spot and any photos you sent are public.</p>
         <p class="err" id="f-err" hidden></p>
         <div class="acts"><button class="btn btn-red" type="submit" id="f-send">Send</button><button class="btn btn-line" type="button" id="f-cancel">Cancel</button></div>
       </form>
@@ -297,6 +319,7 @@ header.top nav a.nav-lang span.ln-short { display: inline; } header.top nav a.na
 </div></footer>
 
 <script src="vendor/leaflet.js"></script>
+<script src="addr.js"></script>
 <script>
 (async function () {
   var COL = { food: '#D9730D', shop: '#12233F', service: '#7A4FA3', community: '#2E7D4F' };
@@ -324,15 +347,19 @@ header.top nav a.nav-lang span.ln-short { display: inline; } header.top nav a.na
   // Listings: the OpenStreetMap start, plus approved additions; approved fixes and closures applied on top.
   var places = data.places.map(function (p) { return Object.assign({}, p); });
   reports.filter(function (r) { return r.kind === 'add'; }).forEach(function (r) {
-    places.push({ id: 'r-' + r.id, name: r.name, cat: r.cat || 'shop', type: r.type_label, lat: r.lat, lon: r.lon, corridor: nearest(r.lat, r.lon), added: true });
+    places.push({ id: 'r-' + r.id, photos: (r.photos || []).slice(), name: r.name, cat: r.cat || 'shop', type: r.type_label, lat: r.lat, lon: r.lon, corridor: nearest(r.lat, r.lon), added: true });
   });
   var byId = {}; places.forEach(function (p) { byId[p.id] = p; });
   reports.forEach(function (r) {
     var p = byId[r.place_id]; if (!p) return;
+    if (r.photos && r.photos.length) p.photos = (p.photos || []).concat(r.photos);
     if (r.kind === 'closed') p.closed = true;
     if (r.kind === 'fix') { if (r.name) p.name = r.name; if (r.type_label) p.type = r.type_label; if (r.cat) p.cat = r.cat; }
   });
 
+  function popPhotos(list, what) {
+    return list && list.length ? '<div class="pop-ph">' + list.slice(0, 6).map(function (n) { var u = '/api/reports/photo/' + n + '.jpg'; return '<a href="' + u + '" target="_blank" rel="noopener"><img src="' + u + '" alt="Photo: ' + esc(what) + '" loading="lazy"></a>'; }).join('') + '</div>' : '';
+  }
   function nearest(lat, lon) {
     var best = -1, bd = 45;                                  // metres
     data.corridors.forEach(function (c, i) {
@@ -348,7 +375,8 @@ header.top nav a.nav-lang span.ln-short { display: inline; } header.top nav a.na
       var cor = p.corridor >= 0 ? data.corridors[p.corridor].name : '';
       return '<h3>' + esc(p.name) + '</h3><p>' + esc([p.type, cor].filter(Boolean).join(' · ')) + '</p>' +
         (p.closed ? '<p class="pop-flag">Reported closed</p>' : '') +
-        '<div class="pop-acts"><button type="button" data-act="fix" data-id="' + esc(p.id) + '">Details are wrong</button>' +
+        popPhotos(p.photos, p.name) +
+        '<div class="pop-acts"><button type="button" data-act="photo" data-id="' + esc(p.id) + '">Add a photo</button><button type="button" data-act="fix" data-id="' + esc(p.id) + '">Details are wrong</button>' +
         (p.closed ? '' : '<button type="button" data-act="closed" data-id="' + esc(p.id) + '">It has closed</button>') + '</div>';
     });
     m.addTo(dots); p.marker = m;
@@ -358,11 +386,11 @@ header.top nav a.nav-lang span.ln-short { display: inline; } header.top nav a.na
   var empties = reports.filter(function (r) { return r.kind === 'empty'; });
   empties.forEach(function (r) {
     var m = L.marker([r.lat, r.lon], { icon: icon('mk-empty', 20) }); m.kind = 'empty'; m.corridor = nearest(r.lat, r.lon); m.addTo(repLayer);
-    m.bindPopup('<h3>Empty storefront</h3><p>' + esc(r.address) + '</p>' + (r.note ? '<p>' + esc(r.note) + '</p>' : ''));
+    m.bindPopup('<h3>Empty storefront</h3><p>' + esc(r.address) + '</p>' + (r.note ? '<p>' + esc(r.note) + '</p>' : '') + popPhotos(r.photos, r.address));
   });
   reports.filter(function (r) { return r.kind === 'note'; }).forEach(function (r) {
     var m = L.marker([r.lat, r.lon], { icon: icon('mk-note', 16) }); m.kind = 'note'; m.corridor = nearest(r.lat, r.lon); m.addTo(repLayer);
-    m.bindPopup('<h3>Note</h3><p>' + esc(r.address) + '</p><p>' + esc(r.note) + '</p>');
+    m.bindPopup('<h3>Note</h3><p>' + esc(r.address) + '</p><p>' + esc(r.note) + '</p>' + popPhotos(r.photos, r.address));
   });
 
   // ---- Filters for the corridors map: corridor, type of business, kind. ----
@@ -581,24 +609,30 @@ header.top nav a.nav-lang span.ln-short { display: inline; } header.top nav a.na
   });
 
   // ---- Reporting ----
+  var T = {"note_fix": "What is wrong?", "note_closed": "What do you know? <span class=\"opt\">optional</span>", "note_note": "What should people know about this spot?", "note_empty": "What do you know about it? <span class=\"opt\">optional</span>", "note_add": "Anything else <span class=\"opt\">optional</span>", "note_photo": "Anything to say about it? <span class=\"opt\">optional</span>", "name_fix": "Correct name ", "name_add": "Name of the business ", "t_closed": "Report a closed business", "t_fix": "Correct a listing", "t_photo": "Add a photo", "t_add": "Add to the map", "where": "Type the address and pick it from the list, or tap the spot on the map.", "pinned": "The pin is placed. Drag it or tap the map to move it.", "nomatch": "That address is not in the city records for this area. Tap the spot on the map instead.", "closest": "closest address on record", "e_where": "Type the address and pick it from the list, or tap the spot on the map.", "e_name": "Enter the name of the business.", "e_cat": "Choose what kind of place it is.", "e_note": "Write what people should know about this spot.", "e_fix": "Change a detail, or write what is wrong.", "e_photo": "Choose a photo.", "e_many": "Up to 3 photos.", "e_read": "That photo could not be read. Try another one.", "e_big": "That is too much to send at once. Take a photo off and try again.", "e_send": "That did not go through. Try again.", "e_conn": "That did not go through. Check your connection and try again.", "remove": "Remove photo", "photo_of": "Photo"};
   var form = $('form'), pin = null, state = null;      // state: { kind, place } while the form is open
   function show(which) { ['p-home', 'p-form', 'p-done'].forEach(function (id) { $(id).hidden = id !== which; }); }
   function placing(on) { $('hint').hidden = !on; $('map').classList.toggle('placing', on); }
   function clearPin() { if (pin) { map.removeLayer(pin); pin = null; } }
+  function setPin(ll, zoom) {
+    if (pin) pin.setLatLng(ll); else pin = L.marker(ll, { icon: icon('mk-pin', 28), draggable: true }).addTo(map);
+    if (zoom || map.getZoom() < 17) map.setView(ll, Math.max(map.getZoom(), zoom || 17));
+    $('hint').hidden = true; $('f-sug').hidden = true; $('f-where-msg').textContent = T.pinned; $('f-err').hidden = true;
+  }
   function fields() {
     var kind = state.place ? state.kind : form.kind.value;
     $('f-kinds').hidden = !!state.place;
     $('f-name').hidden = !(kind === 'add' || kind === 'fix');
     $('f-cat').hidden = $('f-type').hidden = !(kind === 'add' || kind === 'fix');
-    $('f-addr').hidden = !!state.place;
-    $('f-name').firstChild.textContent = kind === 'fix' ? 'Correct name ' : 'Name of the business ';
-    $('f-note-l').innerHTML = kind === 'fix' ? 'What is wrong?' : kind === 'closed' ? 'What do you know? <span class="opt">optional</span>' :
-      kind === 'note' ? 'What should people know about this spot?' : kind === 'empty' ? 'What do you know about it? <span class="opt">optional</span>' : 'Anything else <span class="opt">optional</span>';
+    $('f-where').hidden = !!state.place;
+    if (T.name_add) $('f-name').firstChild.textContent = kind === 'fix' ? T.name_fix : T.name_add;
+    $('f-note-l').innerHTML = T['note_' + kind] || T.note_add;
   }
   function openForm(place, kind) {
     state = { place: place || null, kind: kind || 'add' };
-    form.reset(); $('f-err').hidden = true;
-    $('f-title').textContent = place ? (kind === 'closed' ? 'Report a closed business' : 'Correct a listing') : 'Add to the map';
+    form.reset(); $('f-err').hidden = true; photos = []; drawPhotos();
+    $('f-sug').hidden = true; $('f-where-msg').textContent = T.where;
+    $('f-title').textContent = place ? (T['t_' + kind] || T.t_fix) : T.t_add;
     $('f-about').hidden = !place;
     if (place) { $('f-about').innerHTML = '<b>' + esc(place.name) + '</b>' + esc(place.type || ''); if (kind === 'fix') { form.name.value = place.name; form.cat.value = place.cat; form.type_label.value = place.type || ''; } }
     fields(); show('p-form');
@@ -606,14 +640,9 @@ header.top nav a.nav-lang span.ln-short { display: inline; } header.top nav a.na
   }
   form.addEventListener('change', function (e) { if (e.target.name === 'kind') fields(); });
 
-  $('b-add').addEventListener('click', function () { map.closePopup(); clearPin(); placing(true); $('map').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
-  map.on('click', function (e) {
-    if ($('hint').hidden) return;
-    placing(false); clearPin();
-    pin = L.marker(e.latlng, { icon: icon('mk-pin', 28), draggable: true }).addTo(map);
-    if (map.getZoom() < 17) map.setView(e.latlng, 17);
-    openForm(null);
-  });
+  // Adding something new: the form opens at once. The spot comes from a typed address or a tap on the map.
+  $('b-add').addEventListener('click', function () { map.closePopup(); clearPin(); openForm(null); placing(true); loadAddr(); });
+  map.on('click', function (e) { if (state && !state.place) setPin(e.latlng); });
   map.on('popupopen', function (e) {
     e.popup.getElement().addEventListener('click', function (ev) {
       var b = ev.target.closest('button[data-act]'); if (!b) return;
@@ -626,29 +655,85 @@ header.top nav a.nav-lang span.ln-short { display: inline; } header.top nav a.na
   $('d-more').addEventListener('click', function () { home(); $('b-add').click(); });
   $('b-add2').addEventListener('click', function () { home(); $('b-add').click(); });
 
+  // ---- Address to pin ----
+  // The lookup is in addr.js (the office uses it too). Nothing typed here leaves the page until the report is sent.
+  var loadAddr = function () { return wsbAddr.load('addresses.json'); }, findAddr = wsbAddr.find;
+  var sugs = [];
+  async function suggest() {
+    if (!state || state.place) return;
+    var q = form.address.value; await loadAddr();
+    if (q !== form.address.value || !state) return;
+    var r = findAddr(q);
+    sugs = r || [];
+    if (!r) { $('f-sug').hidden = true; if (!pin) $('f-where-msg').textContent = T.where; return; }
+    if (!r.length) { $('f-sug').hidden = true; $('f-where-msg').textContent = T.nomatch; return; }
+    $('f-sug').innerHTML = r.map(function (x, i) { return '<button type="button" data-i="' + i + '">' + x.n + ' ' + esc(x.street) + (x.exact ? '' : '<small>' + T.closest + '</small>') + '</button>'; }).join('');
+    $('f-sug').hidden = false; if (!pin) $('f-where-msg').textContent = T.where;
+  }
+  function pickSug(i) { var x = sugs[i]; if (!x) return; setPin(L.latLng(x.lat, x.lon), 18); }
+  form.address.addEventListener('input', suggest);
+  form.address.addEventListener('focus', loadAddr);
+  form.address.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (!$('f-sug').hidden) pickSug(0); } });
+  $('f-sug').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) pickSug(Number(b.dataset.i)); });
+
+  // ---- Photos ----
+  // Each photo is redrawn smaller in the browser before it is sent (longest side 1600), which also drops
+  // what the camera wrote into the file, such as where the photo was taken.
+  var photos = [];
+  function shrink(file) {
+    return new Promise(function (ok, no) {
+      var img = new Image(), u = URL.createObjectURL(file);
+      img.onload = function () {
+        var k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(u);
+        var d = c.toDataURL('image/jpeg', 0.82); if (d.length > 1800000) d = c.toDataURL('image/jpeg', 0.6);
+        d.length > 1900000 || d.indexOf('data:image/jpeg') !== 0 ? no() : ok(d);
+      };
+      img.onerror = function () { URL.revokeObjectURL(u); no(); };
+      img.src = u;
+    });
+  }
+  function drawPhotos() {
+    $('f-ph-list').innerHTML = photos.map(function (d, i) { return '<span><img src="' + d + '" alt="' + T.photo_of + ' ' + (i + 1) + '"><button type="button" data-i="' + i + '" aria-label="' + T.remove + ' ' + (i + 1) + '">×</button></span>'; }).join('');
+  }
+  $('f-photos').addEventListener('change', async function () {
+    var files = [].slice.call(this.files), err = ''; this.value = '';
+    for (var i = 0; i < files.length; i++) {
+      if (photos.length >= 3) { err = T.e_many; break; }
+      try { photos.push(await shrink(files[i])); } catch (x) { err = T.e_read; }
+    }
+    drawPhotos(); $('f-err').textContent = err; $('f-err').hidden = !err;
+  });
+  $('f-ph-list').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { photos.splice(Number(b.dataset.i), 1); drawPhotos(); } });
+
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
-    var kind = state.place ? state.kind : form.kind.value, at = state.place ? { lat: state.place.lat, lng: state.place.lon } : pin.getLatLng();
+    var kind = state.place ? state.kind : form.kind.value, at = state.place ? { lat: state.place.lat, lng: state.place.lon } : pin ? pin.getLatLng() : null;
+    if (!at) { $('f-err').textContent = T.e_where; $('f-err').hidden = false; form.address.focus(); return; }
     var body = { kind: kind, lat: at.lat, lon: at.lng, place_id: state.place ? state.place.id : '', website: form.website.value,
       name: form.name.value, cat: form.cat.value, type_label: form.type_label.value, address: form.address.value, note: form.note.value,
-      contact_name: form.contact_name.value, contact: form.contact.value };
+      contact_name: form.contact_name.value, contact: form.contact.value,
+      photos: photos.map(function (d) { return d.slice(d.indexOf(',') + 1); }) };
     var err = '';
-    if (kind === 'add' && !body.name.trim()) err = 'Enter the name of the business.';
-    if (kind === 'add' && !body.cat) err = err || 'Choose what kind of place it is.';
-    if (kind === 'note' && !body.note.trim()) err = 'Write what people should know about this spot.';
-    if (kind === 'fix' && !body.note.trim() && body.name === state.place.name && body.cat === state.place.cat && body.type_label === (state.place.type || '')) err = 'Change a detail, or write what is wrong.';
+    if (kind === 'add' && !body.name.trim()) err = T.e_name;
+    if (kind === 'add' && !body.cat) err = err || T.e_cat;
+    if (kind === 'note' && !body.note.trim()) err = T.e_note;
+    if (kind === 'photo' && !photos.length) err = T.e_photo;
+    if (kind === 'fix' && !body.note.trim() && !photos.length && body.name === state.place.name && body.cat === state.place.cat && body.type_label === (state.place.type || '')) err = T.e_fix;
     if (kind !== 'add' && kind !== 'fix') { body.name = ''; body.cat = ''; body.type_label = ''; }
     if (!err) {
       $('f-send').disabled = true;
       try {
         var r = await fetch('/api/reports', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         var j = await r.json().catch(function () { return {}; });
-        if (!r.ok) err = j.error || 'That did not go through. Try again.';
-      } catch (x) { err = 'That did not go through. Check your connection and try again.'; }
+        if (!r.ok) err = r.status === 413 ? T.e_big : (true && j.error) || T.e_send;
+      } catch (x) { err = T.e_conn; }
       $('f-send').disabled = false;
     }
     if (err) { $('f-err').textContent = err; $('f-err').hidden = false; return; }
-    clearPin(); state = null; show('p-done');
+    clearPin(); placing(false); state = null; show('p-done');
   });
 
   // Inside another page: tell it how tall this page is, so it can size the frame.
