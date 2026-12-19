@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /office
+Disallow: /news-editor
+Disallow: /api/
+
+Sitemap: https://westside2027.com/sitemap.xml
